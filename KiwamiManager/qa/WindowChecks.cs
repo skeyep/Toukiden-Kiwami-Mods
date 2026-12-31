@@ -174,7 +174,7 @@ class WindowChecks {
         var mod=Modules.Hits;
         string cfg=Path.Combine(win.GameRoot,@"KiwamiHits\settings.ini");
         var original=File.ReadAllBytes(cfg);
-        Expect(((Entry)win.RowButtons[0].Tag).Version=="1.0.2","Expected previous release");
+        Expect(((Entry)win.RowButtons[0].Tag).CanUpdate,"Expected previous release");
         Invoke(win.RowButtons[0]);
         Capture("update-menu");
         var update=Option("更新");
@@ -186,7 +186,9 @@ class WindowChecks {
         Expect(At<TextBlock>("Prompt").Text.Contains("更新伤害跳字"),"Update prompt missing");
         Capture("update-ask");Invoke(At<Button>("Cancel"));
         Expect(Modules.Read(win.GameRoot,mod).CanUpdate,"Cancelled update changed files");
-        win.ImportFile(Path.Combine(zipDir,mod.Archive));
+        if(Packages.Locate(mod)!=null){
+            Invoke(win.RowButtons[0]);Invoke(Option("更新"));
+        }else win.ImportFile(Path.Combine(zipDir,mod.Archive));
         Invoke(At<Button>("Accept"));Settle();
         Expect(Modules.Read(win.GameRoot,mod).Version==mod.Version,"Wrong version after update");
         Expect(original.SequenceEqual(File.ReadAllBytes(cfg)),"Upgrade changed settings");

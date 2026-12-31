@@ -85,25 +85,41 @@ namespace KiwamiManager {
 
     public sealed class HitsModule : Module {
         const string Dll="D3DCompiler_43.dll";
-        const string Payload="649B5C47F8FB5D9D0E70BE427E5FE60698404D6391B7E804D945EE8D2632D279";
-        const string OldPayload="7115DEB057C16423A77ACCB0F4FBD9B47213929A7CE66F379E6B1E523FCA60E1";
         const string Script="262119F46DA5BA22A9BFF6593B55C82EB9030F26B34ACB52A470A3AAFBA5BE48";
         const string Index=@"bin\files.sha256";
-        const string ListHash="D60C77FD3B62630C1FB4A07FB87F2D568DA361FAE004A8D9C849E7412AC567EF";
-        const string OldList="1EC6599B20F225247B1A692AD20DDDF2EF75AB833B82BF97540027550E8C78D5";
-        public HitsModule():base("KiwamiHits","伤害跳字","1.0.3","KiwamiHits-1.0.3.zip",
-            "209D72DADF72980CFDECEC18B4841AC3B9F56E8A8AB09B724E2CBE0055EFE2E4") {}
+        sealed class Release {
+            public readonly string Number, List, Payload;
+            public Release(string number,string list,string payload){
+                Number=number; List=list; Payload=payload;
+            }
+        }
+        // The manifest and payload must come from the same published build.
+        static readonly Release Current=new Release("1.0.4",
+            "5808999BD802D825AB1B697BFD3387B190A0D6439B885F7DF7DD1C7C46673A3F",
+            "8222B2991D8D6AEEDF2C52C7FB03C160ABE644FDD4718020095F2A7213B4DB48");
+        static readonly Release[] Supported={Current,
+            new Release("1.0.3",
+                "D60C77FD3B62630C1FB4A07FB87F2D568DA361FAE004A8D9C849E7412AC567EF",
+                "649B5C47F8FB5D9D0E70BE427E5FE60698404D6391B7E804D945EE8D2632D279"),
+            new Release("1.0.2",
+                "1EC6599B20F225247B1A692AD20DDDF2EF75AB833B82BF97540027550E8C78D5",
+                "7115DEB057C16423A77ACCB0F4FBD9B47213929A7CE66F379E6B1E523FCA60E1")
+        };
+        public HitsModule():base("KiwamiHits","伤害跳字",Current.Number,"KiwamiHits-"+Current.Number+".zip",
+            "068BDC78F1A7F18AC63AE705A0E203DBAA18CA6609B7D743D481FA625AE11886") {}
         public override string Settings => "settings.ini";
-        internal override string InstalledVersion(string game) =>
-            Matches(Child(Home(game),Index),OldList)?"1.0.2":Version;
-        string Manager(string dir) {
+        static Release IdentifyRelease(string dir) {
+            var hash=Hash(Child(dir,Index));
+            var release=Supported.SingleOrDefault(r=>r.List==hash);
+            Require(release!=null,"跳字版本不符或清单已更改。");
+            return release;
+        }
+        internal override string InstalledVersion(string game) => IdentifyRelease(Home(game)).Number;
+        static string Manager(string dir,Release release) {
             string script=Child(dir,@"tools\manage.ps1");
-            string index=Child(dir,Index);
-            bool old=Matches(index,OldList);
-            string dll=old?OldPayload:Payload;
-            Require(Matches(script,Script) && (old || Matches(index,ListHash)) &&
-                    Matches(Child(dir,@"bin\D3DCompiler_43.dll"),dll) &&
-                    File.ReadAllText(Child(dir,@"bin\KiwamiHits.sha256")).Trim()==dll,
+            Require(Matches(script,Script) && Matches(Child(dir,Index),release.List) &&
+                    Matches(Child(dir,@"bin\D3DCompiler_43.dll"),release.Payload) &&
+                    File.ReadAllText(Child(dir,@"bin\KiwamiHits.sha256")).Trim()==release.Payload,
                 "跳字版本不符或文件已更改。");
             return script;
         }
@@ -111,9 +127,10 @@ namespace KiwamiManager {
             string home=Home(game),entry=Child(game,Dll);
             if(!Directory.Exists(home))
                 return File.Exists(entry)||Directory.Exists(entry)||File.Exists(home)?State.Unknown:State.Empty;
-            Manager(home);
+            var release=IdentifyRelease(home);
+            Manager(home,release);
             if(!File.Exists(entry)) return Directory.Exists(entry)?State.Unknown:State.Off;
-            if(!Matches(entry,InstalledVersion(game)==Version?Payload:OldPayload))return State.Unknown;
+            if(!Matches(entry,release.Payload))return State.Unknown;
             string settings=Child(home,Settings);
             if(!File.Exists(settings))return State.On;
             try { return new HitSettings(home).Value[3]==0 ? State.Hidden:State.On; }
@@ -124,16 +141,17 @@ namespace KiwamiManager {
         }
         void Update(string game,string dir,string zip) {
             State before=Inspect(game);
+            var previous=IdentifyRelease(dir);
             Require((before==State.On || before==State.Off || before==State.Hidden) &&
-                    Matches(Child(dir,Index),OldList),"仅支持从跳字 1.0.2 更新。");
+                    previous!=Current,"没有匹配的更新。");
             using(var stage=new Stage(game)){
                 stage.Unpack(zip,this);
                 string kit=Child(stage.Root,Id);
-                Manager(kit);
+                Manager(kit,Current);
                 var changes=new List<Replacement>();
                 var known=File.ReadAllLines(Child(dir,Index),Encoding.UTF8)
                     .ToDictionary(row=>row.Substring(66),row=>row.Substring(0,64),StringComparer.OrdinalIgnoreCase);
-                known.Add(Index,OldList);
+                known.Add(Index,previous.List);
                 // Destination names come only from the authenticated new ZIP.
                 // User configuration, logs and unrelated files never enter this list.
                 foreach(var source in Directory.GetFiles(kit,"*",SearchOption.AllDirectories).OrderBy(x=>x,StringComparer.Ordinal)){
@@ -146,10 +164,10 @@ namespace KiwamiManager {
                 }
                 if(before!=State.Off){
                     string slot=Child(game,Dll);
-                    Require(Matches(slot,OldPayload),"跳字入口已变更。");
+                    Require(Matches(slot,previous.Payload),"跳字入口已变更。");
                     using(var src=File.OpenRead(Child(kit,@"bin\"+Dll)))
                         changes.Add(new Replacement {Source=stage.Write("active.dll",src),Target=slot,
-                            OldHash=OldPayload,NewHash=Payload});
+                            OldHash=previous.Payload,NewHash=Current.Payload});
                 }
                 Closed(game);
                 var done=new Stack<Replacement>();
@@ -191,7 +209,7 @@ namespace KiwamiManager {
                 using(var stage=new Stage(game)) {
                     stage.Unpack(zip,this);
                     var kit=Child(stage.Root,Id);
-                    Manager(kit);
+                    Manager(kit,Current);
                     Closed(game);
                     Directory.Move(kit,dir);
                 }
@@ -205,7 +223,7 @@ namespace KiwamiManager {
                 case ActionKind.Remove:cmd="Uninstall";break;
                 default:throw new InvalidOperationException();
             }
-            var trusted=Manager(dir);
+            var trusted=Manager(dir,IdentifyRelease(dir));
             string ps=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),
                 @"WindowsPowerShell\v1.0\powershell.exe");
             Packages.Execute(ps,"-NoLogo -NoProfile -NonInteractive -File \""+trusted+"\" "+cmd+" -Unattended",game,Encoding.Default);

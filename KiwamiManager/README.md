@@ -1,6 +1,6 @@
 # 《讨鬼传 极》模组管理器
 
-[下载完整版](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.1.0/KiwamiManager-1.1.0-Full.zip) · [只下载管理器](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.1.0/KiwamiManager-1.1.0.zip) · [中英文说明](README.txt)
+[下载完整版](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.1.1/KiwamiManager-1.1.1-Full.zip) · [只下载管理器](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.1.1/KiwamiManager-1.1.1.zip) · [中英文说明](README.txt)
 
 把整个 `KiwamiManager` 文件夹解压到游戏目录外，双击 `KiwamiManager.exe`。适用 Windows x64、.NET Framework 4.8、Steam Build 791838。完整版包含跳字、简中和太刀。太刀个人测试包仅限本地单人使用，请勿公开转发。
 
@@ -14,13 +14,13 @@
 | 调整跳字 | 「伤害跳字 → 管理 → 设置」。保存约一秒后更新 |
 | 调整太刀 | 「太刀 → 管理 → 设置」。下次启动游戏生效 |
 | 查太刀派生 | 「太刀 → 管理 → 连携时机」打开离线时机表 |
-| 更新跳字 | 1.0.2 可用「管理 → 更新」升级到 1.0.3，保留配置和当前状态 |
+| 更新跳字 | 1.0.2 和 1.0.3 均可用「管理 → 更新」升级到 1.0.4，保留配置和当前状态 |
 | 检查或卸载 | 在「管理」中选择对应项。卸载须确认 |
 | 启动 | 简中开启时使用简中入口，其余情况打开原版启动器 |
 
 ## 兼容与恢复
 
-管理器 1.1.0 支持伤害跳字 1.0.3、简体中文 1.0.0 和太刀 0.9.0，也能识别已安装的跳字 1.0.2。安装时核对 ZIP 的 SHA-256。太刀使用繁中程序，搭配简中可从管理器直接启动。开发目录只读识别。自编译版使用各自的管理入口。
+管理器 1.1.1 支持伤害跳字 1.0.4、简体中文 1.0.0 和太刀 0.9.0，也能识别已安装的跳字 1.0.2 和 1.0.3。安装时核对 ZIP 的 SHA-256。太刀使用繁中程序，搭配简中可从管理器直接启动。开发目录只读识别。自编译版使用各自的管理入口。
 
 升级管理器可将新版解压到独立文件夹。关闭程序后删除其文件夹即可移除管理器。手动选择的游戏路径保存在旁边的 `KiwamiManager.path`。移除管理器会保留已经安装的 Mod。各自的还原入口见[伤害跳字](../KiwamiHits/)、[简体中文](../KiwamiZH/)和[太刀](../KiwamiLS/)。
 
@@ -35,6 +35,6 @@
 
 `build\bin` 是编译输出，`dist` 是发布包。将三份原始 ZIP 放到同一目录，使用 `.\build.ps1 -Packages $packages -OutputDir $out` 可同时生成完整版。打包前检查原包摘要，打包后重新读取每一项。为新一轮发布选择新的输出目录。
 
-`qa\test.ps1` 默认测试目录互斥、设置保存、编码、注释和外部同时修改。运行 `.\qa\test.ps1 -Packages $packages -GameRoot $game -WorkDir $newFolder` 测试窗口和三款模组的拆装，同目录额外提供跳字 1.0.2 原包可测试升级与失败回退。测试会在游戏外的新目录复制所需文件，请预留 26 GiB。使用模拟设置，无需玩家档案。保留截图和结果后可清理专用测试副本。
+`qa\test.ps1` 默认测试目录互斥、设置保存、编码、注释和外部同时修改。运行 `.\qa\test.ps1 -Packages $packages -GameRoot $game -WorkDir $newFolder` 测试窗口和三款模组的拆装，同目录额外提供跳字 1.0.2 或 1.0.3 原包可测试升级与失败回退。测试会在游戏外的新目录复制所需文件，请预留 26 GiB。使用模拟设置，无需玩家档案。保留截图和结果后可清理专用测试副本。
 
 新模组在独立适配类里声明版本、原包、状态与操作入口，并加入 `Modules.All`。太刀更新时可运行 `.\qa\read_sword.ps1 -Archive $zip` 核对安装包清单。与作者的原包摘要核对后再更新 `Longsword.cs` 中的值。用 `-Verify` 检查是否一致。每次发布使用独立的 `KiwamiManager-v版本号` 标签。

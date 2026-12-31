@@ -120,8 +120,13 @@ class Lifecycle {
     }
     static void PreviousHits(string archive){
         Require(Read(dir,Hits).State==State.Empty,"Expected empty hits slot");
+        string number;
         using(var file=File.OpenRead(archive)){
-            Require(Hash(file)=="1E29F0681A82CDA9B061D52D503A0177CC271EA6551C50369A432C3563A4B582","Wrong 1.0.2 archive");
+            switch(Hash(file)){
+                case "1E29F0681A82CDA9B061D52D503A0177CC271EA6551C50369A432C3563A4B582":number="1.0.2";break;
+                case "209D72DADF72980CFDECEC18B4841AC3B9F56E8A8AB09B724E2CBE0055EFE2E4":number="1.0.3";break;
+                default:throw new InvalidOperationException("Unsupported previous release");
+            }
             file.Position=0;
             using(var zip=new ZipArchive(file,ZipArchiveMode.Read,false,Encoding.UTF8)){
                 foreach(var entry in zip.Entries) {
@@ -132,7 +137,7 @@ class Lifecycle {
                 }
             }
         }
-        Require(Read(dir,Hits).Version=="1.0.2" && Read(dir,Hits).CanUpdate,"Legacy version detection");
+        Require(Read(dir,Hits).Version==number && Read(dir,Hits).CanUpdate,"Legacy version detection");
         Step(Hits,ActionKind.Enable,State.On);
     }
     static void Updates(string old,string next) {
@@ -163,17 +168,19 @@ class Lifecycle {
                     catch(IOException){refused=true;}catch(UnauthorizedAccessException){refused=true;}
                     Require(refused,"Expected file in use");
                 }
-                Require(baseline==CoreFiles(),"Locked DLL rollback changed the 1.0.2 installation");
+                Require(baseline==CoreFiles(),"Locked DLL rollback changed the previous installation");
                 Console.WriteLine("Modified package protected. Late failure rolled back all file changes.");
             }
             Step(Hits,ActionKind.Update,state,next);
             Require(Hash(cfg)==expected && !Read(dir,Hits).CanUpdate && Read(dir,Hits).Version==Hits.Version,
                     "Settings or state changed on update");
             Step(Hits,ActionKind.Check,state);
+            MustFail(()=>Apply(dir,Hits,ActionKind.Update,next));
+            Require(Hash(cfg)==expected,"A redundant update changed settings");
             Step(Hits,ActionKind.Remove,State.Empty);
             Require(initial==CoreFiles(),"Test fixture changed after upgrade and uninstall");
         }
-        Console.WriteLine("Enabled, disabled and hidden upgrades passed.");
+        Console.WriteLine(Path.GetFileName(old)+" to "+Hits.Version+": enabled, disabled and hidden upgrades passed.");
     }
     static string CoreFiles(){
         var list=new List<string>();

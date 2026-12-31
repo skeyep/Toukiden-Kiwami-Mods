@@ -46,12 +46,14 @@ $small=Join-Path $out 'quick\test-game'
 [IO.File]::WriteAllText("$small\unrelated.txt","fixture, preserve: extra user content")
 & "$out\Lifecycle.exe" $small sword "$pkgs\$sword"
 if($LASTEXITCODE){throw 'Independent sword operation failed'}
-if(Test-Path -LiteralPath "$pkgs\KiwamiHits-1.0.2.zip"){
-    & "$out\Lifecycle.exe" $small updates "$pkgs\KiwamiHits-1.0.2.zip" "$pkgs\KiwamiHits-1.0.3.zip"
+foreach($v in '1.0.2','1.0.3'){
+    $old="$pkgs\KiwamiHits-$v.zip"
+    if(!(Test-Path -LiteralPath $old)){continue}
+    & "$out\Lifecycle.exe" $small updates $old "$pkgs\KiwamiHits-1.0.4.zip"
     if($LASTEXITCODE){throw 'Update test failed'}
-    & "$out\Lifecycle.exe" $small previous "$pkgs\KiwamiHits-1.0.2.zip"
+    & "$out\Lifecycle.exe" $small previous $old
     if($LASTEXITCODE){throw 'Previous version setup failed'}
-    & "$out\WindowChecks.exe" $small "$out\ui-update" update $pkgs
+    & "$out\WindowChecks.exe" $small "$out\ui-update-$v" update $pkgs
     if($LASTEXITCODE){throw 'Update window test failed'}
 }
 $fixture=Join-Path $out 'test-game'
@@ -66,7 +68,7 @@ foreach($rel in $files){
 }
 [IO.File]::WriteAllText("$fixture\controller.ini","fixture, preserve: mapping")
 [IO.File]::WriteAllText("$fixture\unrelated.txt","fixture, preserve: extra user content")
-& "$out\Lifecycle.exe" $fixture install "$pkgs\KiwamiHits-1.0.3.zip" "$pkgs\KiwamiZH-1.0.0-Steam-791838.zip" "$pkgs\$sword"
+& "$out\Lifecycle.exe" $fixture install "$pkgs\KiwamiHits-1.0.4.zip" "$pkgs\KiwamiZH-1.0.0-Steam-791838.zip" "$pkgs\$sword"
 if($LASTEXITCODE){throw 'Installation check failed'}
 & "$out\WindowChecks.exe" $fixture "$out\ui" active
 if($LASTEXITCODE){throw 'Window test failed'}

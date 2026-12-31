@@ -1,4 +1,4 @@
-《讨鬼传 极》模组管理器 1.1.0
+《讨鬼传 极》模组管理器 1.1.1
 Windows x64 · .NET Framework 4.8 · Steam Build 791838
 
 启动
@@ -6,7 +6,7 @@ Windows x64 · .NET Framework 4.8 · Steam Build 791838
 自动查找不到游戏时，点「游戏目录 → 更换目录」选游戏程序，或把游戏文件夹拖进窗口。
 
 安装
-关闭游戏及启动器。完整版内含伤害跳字 1.0.3、简体中文 1.0.0 和太刀 0.9.0，点所需项目的「安装」。
+关闭游戏及启动器。完整版内含伤害跳字 1.0.4、简体中文 1.0.0 和太刀 0.9.0，点所需项目的「安装」。
 独立版可用「导入模组」，也可把本合集的原始发布 ZIP 拖进窗口。安装包保持压缩状态。
 管理器按文件内容识别版本。已有安装会自动显示。遇到同名文件，先检查来源。
 简中安装至少需要 4.1 GiB，不能创建硬链接时请预留约 20 GiB。
@@ -23,7 +23,7 @@ Windows x64 · .NET Framework 4.8 · Steam Build 791838
 
 升级和恢复
 安装、启停、更新、检查或卸载前请先退出游戏和启动器。
-跳字 1.0.2 可用「管理 → 更新」升级到 1.0.3。保留现有设置、启停与隐藏状态。
+跳字 1.0.2 和 1.0.3 均可用「管理 → 更新」升级到 1.0.4。保留现有设置、启停与隐藏状态。
 卸载跳字前如需留用设置，请另存 settings.ini。卸载太刀时改过的太刀设置会另存到
 %LOCALAPPDATA%\KiwamiLS-backups。请勿编辑 KiwamiZH\assets 中与原版共享的文件。
 显示「开发版」时只允许打开目录。「待检查」表示版本或文件不匹配，请使用原安装包的检查入口。
@@ -33,7 +33,7 @@ Windows x64 · .NET Framework 4.8 · Steam Build 791838
 
 ──────────────────────────────────────────────────────────────
 
-Toukiden Kiwami Mod Manager 1.1.0
+Toukiden Kiwami Mod Manager 1.1.1
 Windows x64 · .NET Framework 4.8 · Steam build 791838
 
 Extract the complete KiwamiManager folder to a writable location outside the game directory.
@@ -41,7 +41,7 @@ Run KiwamiManager.exe. The interface is in Simplified Chinese.
 To change the detected game, choose 游戏目录 → 更换目录 or drop the game folder on the window.
 
 Exit the game and launcher before installing, checking, changing versions, toggling or uninstalling.
-Full includes KiwamiHits 1.0.3, KiwamiZH 1.0.0 and KiwamiLS 0.9.0. Choose 安装 for the desired mod.
+Full includes KiwamiHits 1.0.4, KiwamiZH 1.0.0 and KiwamiLS 0.9.0. Choose 安装 for the desired mod.
 With the standalone manager, choose 导入模组 or drop a supported original release ZIP on the window.
 KiwamiZH requires at least 4.1 GiB free, up to 20 GiB without hard links.
 KiwamiLS uses the Traditional Chinese executable or the Simplified Chinese launch option.
@@ -53,7 +53,7 @@ Damage display changes take effect in about a second. Sword options apply on the
 连携时机 opens the offline combo timing chart. 启动游戏 uses KiwamiZH when enabled or the original
 launcher otherwise. Sign into Steam first. Use F5 to refresh, Tab or arrows to navigate and Esc to cancel.
 
-Use 管理 → 更新 to upgrade KiwamiHits 1.0.2 to 1.0.3 while keeping its settings and current state.
+Use 管理 → 更新 to upgrade KiwamiHits 1.0.2 or 1.0.3 to 1.0.4 while keeping its settings and current state.
 卸载 removes a mod after confirmation. Save a copy of KiwamiHits\settings.ini before removal if needed.
 Modified sword settings are backed up in %LOCALAPPDATA%\KiwamiLS-backups. Never edit shared files in
 KiwamiZH\assets. Removing mods does not rewind progress. All three have independent recovery tools.
