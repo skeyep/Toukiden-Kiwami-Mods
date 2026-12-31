@@ -1,4 +1,4 @@
-# KiwamiHits 1.0.3 · 《讨鬼传 极》伤害跳字
+# KiwamiHits 1.0.4 · 《讨鬼传 极》伤害跳字
 
 命中鬼时，落点上方会显示「招式名 伤害」。例如 `速攻击❷ 31` 里的圈号表示连段次序，金色数字表示这次命中的实际损失。暴击会放大数字，闪出红金斩光、星芒和火花。同一刀命中多个目标、残心同时结算多个部位时，数字会分别跳出并错开。
 
@@ -17,7 +17,7 @@
 - 优先显示本体实际扣除的生命值，击杀时最多显示剩余血量。只损失部位耐久时，默认显示这次部位伤害。每次结算最多一个数字，零损失不显示。
 - 只显示本地玩家对鬼的命中。暴击取自游戏的会心判定。这里只验证了单人游戏。
 - 原版名称参考[官方繁中手册第 16 至 24 页](https://store.steampowered.com/manual/363130/?l=tchinese#page=16)和[武器调整说明](https://www.gamecity.com.tw/toukiden/kiwami/ud1.html)。收刀起手可显示「拔刀攻击」，后续连段按段数显示。翻身斩、真空斩、解放残心等有独立名称。无法确定的原版招式显示武器名。
-- 与 KiwamiLS 同时使用时，跳字会在启动时只读识别太刀动作缓存。无论是否开启「延长刀柄」，都能区分「跳跃斩」和「跳跃气刃三连斩」。更换缓存后重启游戏。未识别的模组动作和跨动作延迟伤害可能显示通用名或当前动作名。
+- 与 KiwamiLS 同时使用时，跳字会在启动时只读识别太刀动作缓存。无论是否开启「延长刀柄」，都能区分「跳跃斩」和「跳跃气刃三连斩」。红刃兜割落地后立即接练气解放无双斩时，兜割剩余的追击仍显示「气刃兜割·落地」。更换缓存后重启游戏。未识别的动作和其他跨招延迟伤害可能显示通用名或当前动作名。
 
 ## 调整显示
 
@@ -48,7 +48,7 @@
 
 ---
 
-# KiwamiHits 1.0.3 · Damage numbers for Toukiden: Kiwami
+# KiwamiHits 1.0.4 · Damage numbers for Toukiden: Kiwami
 
 Your hits show a Simplified Chinese move name, one space and damage at the point of impact. Circled digits indicate combo stages. Critical hits use larger numbers, red-gold streaks and sparks. Multiple targets and simultaneous releases stay separate.
 
@@ -62,7 +62,7 @@ Use the complete package with the 64-bit Steam Windows build 791838 in Tradition
 
 Numbers reflect actual HP lost, capped at the remaining HP. When only part durability drops, that loss is shown once by default. Zero loss is hidden. Critical status comes from the game. Only local player hits are displayed. Tested in single-player.
 
-KiwamiLS is optional and uses a different entry point. Its motion cache is read at startup. Both the standard and extended grips support separate labels for Jumping Slash and Jumping Spirit Blade III. Restart after replacing the cache. Unknown moves and delayed effects can show a weapon name, a generic label or the current move.
+KiwamiLS is optional and uses a different entry point. Its motion cache is read at startup. Both the standard and extended grips support separate labels for Jumping Slash and Jumping Spirit Blade III. If you chain Spirit Release immediately after a red Helm Breaker, the remaining Helm Breaker hits keep their original label. Restart after replacing the cache. Unknown moves and other delayed effects can show a weapon name, a generic label or the current move.
 
 ## Settings
 

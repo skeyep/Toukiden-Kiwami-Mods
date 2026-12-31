@@ -64,6 +64,16 @@ static void check(const fs::path& folder) {
             std::cerr<<"Unexpected label on clip "<<clip.id<<", got "<<id<<"\n";
             std::exit(1);
         }
+        if(clip.id==295){
+            for(int budget:{5,11,16,23,24,25,37}){
+                int observed=-1;
+                auto raw=ls::match(actor.addr(),observed);
+                assert(raw && observed==295);
+                const auto label=ls::variant(observed,budget,raw);
+                assert(observed==(budget==25?237:295));
+                assert(std::wstring_view(label)==(budget==25?L"气刃兜割·落地":L"练气解放无双斩"));
+            }
+        }
         ++passed;
     }
     std::cout<<passed<<" native clip names matched.\n";

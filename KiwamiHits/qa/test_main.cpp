@@ -5,6 +5,7 @@
 #include <limits>
 #include <string_view>
 #include <cstdio>
+#include <cstdlib>
 
 namespace {
 using namespace kh;
@@ -115,6 +116,53 @@ void settlement() {
     for(unsigned n=1;n<=70;++n){Hit h{};h.damage=n;mailbox.send(h);}
     assert(mailbox.drain(queue)==64 && queue[0].damage==7 && queue[63].damage==70);
 }
+// Release may already be bound when the previous red helm is still landing.
+// Drive the normal sampler with independently chosen motion values, losses,
+// and critical flags. These fake blocks never reference a running game.
+void delayedHelm() {
+    auto clip=[](unsigned id)->ls::Clip& {
+        for(auto& c:ls::clips)if(c.id==id)return c;
+        std::abort();
+    };
+    auto& helm=clip(237);auto& release=clip(295);
+    helm.frames=147;release.frames=373;helm.bones=release.bones=65;
+    ls::loaded=2;
+    Fake model,active,baseClip;
+    us.link(0xa0,model);us.link(0xd8,baseClip);
+    model.link(0x98,active);model.put(0xb8,static_cast<unsigned char>(2));
+    active.put(0x18,60.f);active.put(0x1c,373u);active.put(0x20,65u);
+    active.put(0x40,Addr(release.prefix));
+    auto run=[&](unsigned build,int mv,unsigned loss,bool crit,bool late) {
+        arrangeSample(build);
+        const auto calc=event.ptr(0x88);
+        indices.put(4,static_cast<unsigned short>(2));
+        event.link(0x28,attack,2*52);event.link(0x98,attack,2*52);
+        attack.put(2*52+0xe,static_cast<unsigned short>(20));
+        event.put(0x100,float(mv)/20.f);
+        event.put(0xb0,unsigned(crit));
+        Sample s{};
+        assert(before(calc,&s) && s.mv==mv && s.clip==(late?237:295));
+        assert(std::wstring_view(s.hit.move)==(late?helm.label:release.label));
+        hpAfter=132-loss;fakeCommit(calc);
+        assert(after(calc,&s) && s.hit.damage==loss && s.hit.critical==crit);
+        wchar_t text[48]{};
+        assert(caption(s.hit,text));
+        if(late && loss==39)assert(std::wstring_view(text)==L"气刃兜割·落地 39");
+    };
+    for(unsigned lang=0;lang<3;++lang){
+        // Switching at different moments can leave any suffix of the seven hits.
+        for(int remaining=0;remaining<=7;++remaining){
+            for(int i=0;i<remaining;++i)run(lang,25,i==0?39u:7u,i%2!=0,true);
+            for(int mv:{5,6,10,11,15,16,17,22,23,24,35,37,38,39})run(lang,mv,25,false,false);
+        }
+        helm.frames=0;run(lang,25,39,false,false);
+        helm.frames=146;run(lang,25,39,false,false);
+        helm.frames=147;helm.bones=64;run(lang,25,39,false,false);
+        helm.bones=65;
+    }
+    us.put(0xa0,Addr(0));us.put(0xd8,Addr(0));ls::loadCache(nullptr);
+    std::puts("Late helm, release hits, cap, critical flags and missing/changed cache passed.");
+}
 void letters() {
     Hit hit{{0,0,.5f},L"速攻击❷",31,false,false,100};
     wchar_t line[48]{};
@@ -208,6 +256,6 @@ void geometry() {
 }
 }
 int main() {
-    settlement(); letters(); geometry();
+    settlement(); delayedHelm(); letters(); geometry();
     std::puts("Settlement, local attacker, labels, glyphs, critical FX, layout and lifetime passed.");
 }

@@ -93,9 +93,15 @@ inline int motionValue(float ratio,unsigned basePower) noexcept {
     return std::fabs(value-float(rounded))<.01f?rounded:0;
 }
 inline int distinguish(int id,int mv) noexcept {
-    // The three pairs below have byte-identical G2A motion files. Their
-    // actual strike budgets differ after the current KiwamiLS aura scaling.
     switch(id){
+        case 295:
+            // In KiwamiLS 0.9.0, only the red helm can enter release.
+            // Its remaining pulses use round(23 * 1.10) = 25. Release itself
+            // uses 5, 10, 15, 22 or 35 before scaling, never 25 after it.
+            if(mv==25)return 237;
+            break;
+        // These three pairs have byte-identical motion files, but the
+        // integer strike budgets differ after aura scaling.
         case 213: case 292:
             // Red round slash is entered at red gauge (42 * 1.10).
             if(mv==46)return 292;
@@ -125,8 +131,14 @@ inline const wchar_t* variant(int& id,int mv,const wchar_t* original) noexcept {
             if(int(c.id)==id)from=&c;
             if(int(c.id)==chosen)to=&c;
         }
-        if(from&&to&&from->frames&&from->frames==to->frames&&from->bones==to->bones&&
-           !std::memcmp(from->prefix,to->prefix,sizeof(to->prefix))){
+        if(!from || !to || !from->frames || !to->frames)return original;
+        // Keep the cross-move exception local to the known pair. No timer or
+        // target history, so a miss, a pause or a second enemy cannot shift it.
+        const bool lateHelm=id==295 && chosen==237 && from->frames==373 && to->frames==147 &&
+                            from->bones==65 && to->bones==65;
+        const bool sameMotion=from->frames==to->frames && from->bones==to->bones &&
+                              !std::memcmp(from->prefix,to->prefix,sizeof(to->prefix));
+        if(id==295 ? lateHelm : sameMotion){
             id=chosen;
             return to->label;
         }

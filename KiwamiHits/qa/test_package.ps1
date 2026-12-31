@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$Sandbox,
     [Parameter(Mandatory)][string]$GameRoot,
-    [string]$Package="$PSScriptRoot\..\dist\KiwamiHits-1.0.3.zip",
+    [string]$Package="$PSScriptRoot\..\dist\KiwamiHits-1.0.4.zip",
     [string]$BuildDir="$PSScriptRoot\..\build"
 )
 $ErrorActionPreference='Stop'
@@ -56,7 +56,7 @@ Assert-Entry $false
 Invoke-Switch '启用跳字'
 Assert-Entry $true
 if((Get-Content -LiteralPath $cfg -Raw) -ne $edited){throw 'Existing settings changed'}
-[IO.File]::WriteAllText("$kit\KiwamiHits.log",'1234/567 KiwamiHits 1.0.3 build=560897f6 motionRefs=0 enabled=1')
+[IO.File]::WriteAllText("$kit\KiwamiHits.log",'1234/567 KiwamiHits 1.0.4 build=560897f6 motionRefs=0 enabled=1')
 Invoke-FromTools 'N'
 Assert-Entry $true
 if(!(Test-Path -LiteralPath "$kit\KiwamiHits.log") -or (Get-Content -LiteralPath $cfg -Raw) -ne $edited){throw 'Cancel side effect'}

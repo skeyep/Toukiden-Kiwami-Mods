@@ -1,6 +1,6 @@
 # 维护伤害跳字
 
-[玩家说明](../README.md) · [发布包与校验值](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/tag/KiwamiHits-v1.0.3)
+[玩家说明](../README.md) · [发布包与校验值](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/tag/KiwamiHits-v1.0.4)
 
 `KiwamiHits` 是独立的 Windows x64 工程。在本目录的上一级，即包含 `build.ps1` 的目录，使用 PowerShell 7。仅构建和离线测试时，无需安装游戏、太刀或简中。
 
@@ -19,7 +19,7 @@ pwsh -NoProfile -File .\qa\test.ps1 -Python $python
 pwsh -NoProfile -File .\tools\package.ps1
 ```
 
-`qa\test.ps1` 先复核 `qa\samples` 中跳字本身的脱敏命中与绘制记录，再编译插件并运行名称、投影、结算、排版和图形测试。只编译可运行 `.\build.ps1`。DLL 输出到 `build`。打包脚本从这里读取 DLL，按 `tools\manage.ps1` 的清单生成 ZIP 到 `dist`，不覆盖同名包。构建时间戳可能影响文件哈希。对外分发使用对应 Release 中经过实机测试的原包。
+`qa\test.ps1` 先复核 `qa\samples` 中跳字本身的脱敏命中与绘制记录，再编译插件并运行名称、投影、结算、排版和图形测试。只编译可运行 `.\build.ps1`。DLL 输出到 `build`。打包脚本从这里读取 DLL，按 `tools\manage.ps1` 的清单生成 ZIP 到 `dist`，不覆盖同名包。构建时间戳可能影响文件哈希。分发时使用对应 Release 中的原包。不同版本的离线测试与实机验证范围见相应发布说明。
 
 ## 修改招式或显示
 
@@ -36,12 +36,14 @@ pwsh -NoProfile -File .\tools\package.ps1
 
 带太刀联调时，给 `qa\test.ps1` 加 `-SwordRoot` 并传入太刀安装目录或原包内的 `data`。测试从默认刀柄缓存建立索引，再用插件自己的 C++ 识别函数读取两套缓存。开发目录中有动作表时，还会核对攻击覆盖、名称、同动作分支以及各版刀柄的意外冲突。测试只读这些输入。
 
+KiwamiLS 0.9.0 的红刃兜割追击可能在练气解放无双斩动作已经开始后才结算。兜割追击的招式参数为 `round(23 × 1.10) = 25`，解放斩自身的直接命中与后续追击没有该值。只在普通太刀事件、解放斩动作及这对缓存规格都匹配时更正名称。此处的 25 是动作参数，实际显示数字仍取本次结算的扣减量。若太刀更新数值、倍率或动作文件，先核对 `combat/tables.inc`、`combat/attacks.csv` 和 `runtime/config.h`，再运行两种刀柄的测试。
+
 ## 发版前
 
 `$sandbox` 应指向游戏外的专用测试目录。以下命令只在各自新建的子目录验证打包、启停、卸载和冲突处理。读取原版英文、繁中程序作为版本校验样本，键位、存档和其他模组使用模拟文件。完成后可移除这些临时子目录。
 
 ```powershell
-$zip = (Resolve-Path '.\dist\KiwamiHits-1.0.3.zip').Path
+$zip = (Resolve-Path '.\dist\KiwamiHits-1.0.4.zip').Path
 .\qa\test_package.ps1 -GameRoot $game -Sandbox $sandbox -Package $zip
 .\qa\test_manager.ps1 -GameRoot $game -Sandbox $sandbox -Package $zip
 Get-FileHash -LiteralPath $zip
