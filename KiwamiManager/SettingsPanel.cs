@@ -6,41 +6,43 @@ using System.Windows.Automation;
 
 namespace KiwamiManager {
     public partial class MainWindow {
-        HitSettings settings;
+        IniSettings settings;
+        Module editing;
         readonly TextBlock[] numbers=new TextBlock[3];
         readonly Button[] switches=new Button[3];
-        static readonly string[] captions={"字号","停留","高度","显示跳字","会心特效","部位伤害"};
-        static readonly string[] units={"%"," ms"," px"};
-        static readonly int[] steps={5,50,1};
-
         Button Adjust(int i,int sign){
-            var b=new Button {Content=sign>0?"+":"−",FontSize=32,Height=52,Width=49,Tag=captions[i]+(sign>0?"+":"−")};
+            var field=settings.Fields[i];
+            var b=new Button {Content=sign>0?"+":"−",FontSize=32,Height=52,Width=49,Tag=field.Caption+(sign>0?"+":"−")};
             b.SetValue(FontFamilyProperty,new FontFamily("Cambria"));
-            AutomationProperties.SetName(b,(sign>0?"增加":"减少")+captions[i]);
+            AutomationProperties.SetName(b,(sign>0?"增加":"减少")+field.Caption);
             b.Click+=delegate{
-                int next=settings.Value[i]+sign*steps[i];
-                settings.Value[i]=Math.Max(HitSettings.Min[i],Math.Min(HitSettings.Max[i],next));
+                int next=settings.Value[i]+sign*field.Step;
+                settings.Value[i]=Math.Max(field.Min,Math.Min(field.Max,next));
                 DrawValues();
             };
             return b;
         }
-        void OpenSettings(){
-            settings=new HitSettings(Modules.Hits.Home(GameRoot));
+        void OpenSettings(Module mod){
+            editing=mod;
+            settings=mod==Modules.Hits?(IniSettings)new HitSettings(mod.Home(GameRoot)):new SwordSettings(mod.Home(GameRoot));
+            SettingsTitle.Text=mod==Modules.Hits?"跳字设置":"太刀设置";
             SettingsRows.Children.Clear();
             for(int i=0;i<3;i++){
                 int index=i;
                 var row=new Grid{Height=75};
-                foreach(int width in new[]{100,49,127,49,77,168,130})
+                int label=mod==Modules.Sword?151:100;
+                foreach(int width in new[]{label,49,127,49,177-label,168,130})
                     row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(width)});
-                var title=Text(captions[i],31);title.Margin=new Thickness(12,0,0,0);
+                var title=Text(settings.Fields[i].Caption,mod==Modules.Sword?30:31);title.Margin=new Thickness(12,0,0,0);
                 Cell(row,title,0); Cell(row,Adjust(i,-1),1);
                 var number=numbers[i]=Text("",26);
                 number.FontFamily=new FontFamily("Cambria, Times New Roman");
                 number.HorizontalAlignment=HorizontalAlignment.Center;
                 Cell(row,number,2); Cell(row,Adjust(i,1),3);
-                Cell(row,Text(captions[i+3],30),5);
-                var toggle=switches[i]=new Button {FontSize=28,Tag=captions[i+3]};
-                AutomationProperties.SetName(toggle,captions[i+3]);
+                var caption=settings.Fields[i+3].Caption;
+                Cell(row,Text(caption,30),5);
+                var toggle=switches[i]=new Button {FontSize=28,Tag=caption};
+                AutomationProperties.SetName(toggle,caption);
                 toggle.Click+=delegate{
                     settings.Value[index+3]=1-settings.Value[index+3];
                     DrawValues();
@@ -57,7 +59,7 @@ namespace KiwamiManager {
         }
         void DrawValues(){
             for(int i=0;i<3;i++){
-                numbers[i].Text=settings.Value[i].ToString()+units[i];
+                numbers[i].Text=settings.Fields[i].Format(settings.Value[i]);
                 bool on=settings.Value[i+3]==1;
                 var state=new StackPanel{Orientation=Orientation.Horizontal};
                 state.Children.Add(Glyph(on?"Ring":"RingOff",27));
@@ -69,14 +71,17 @@ namespace KiwamiManager {
             }
         }
         void DefaultsClick(object sender,RoutedEventArgs e){
-            HitSettings.Default.CopyTo(settings.Value,0);
+            settings.Reset();
             DrawValues();
         }
         void SaveClick(object sender,RoutedEventArgs e){
             try {
-                Game.Require(Modules.Read(GameRoot,Modules.Hits).Installed,"跳字安装状态已改变。");
-                settings.Save();
-                pendingRefresh=true;menuOrigin=0;
+                Game.Exclusive(GameRoot,()=>{
+                    Game.Require(Modules.Read(GameRoot,editing).Installed,editing.Name+"安装状态已改变。");
+                    settings.Save();
+                    return true;
+                });
+                pendingRefresh=true;menuOrigin=Array.IndexOf(Modules.All,editing);
                 Dismiss();
             } catch(Exception ex) {
                 Dismiss();Notice("未保存",ex.Message);

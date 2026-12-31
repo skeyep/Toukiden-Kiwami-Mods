@@ -2,35 +2,37 @@
 
 这里维护我为《讨鬼传 极》制作的 Mod。每款都能单独安装、停用和卸载。
 
-适用于 Windows 64 位 Steam 版《讨鬼传 极》（Build 791838）。
+适用于 Windows 64 位 Steam 版《讨鬼传 极》（Build 791838）。三款一起使用时选繁中程序，或从简中入口启动。太刀是个人单机测试版，含太刀的安装包请勿公开转发。
 
-**首次安装**　下载[管理器完整版](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.0.0/KiwamiManager-1.0.0-Full.zip)，解压到游戏目录外，双击 `KiwamiManager.exe`。完整版带有跳字和简中，按需选择安装。已有 Mod 时可[只下载管理器](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.0.0/KiwamiManager-1.0.0.zip)。
+[下载管理器完整版](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.1.0/KiwamiManager-1.1.0-Full.zip) · [只下载管理器](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.1.0/KiwamiManager-1.1.0.zip)
+
+**首次安装**　把完整版解压到游戏目录外，双击 `KiwamiManager.exe`，点所需模组旁的「安装」。已安装的模组会自动识别。点击状态即可启停，「管理」里可以调整设置、检查或卸载。使用独立版时，将下表的原始 ZIP 拖到窗口即可导入。
 
 [![模组管理器](KiwamiManager/docs/window.jpg)](KiwamiManager/)
 
 ## 独立安装包
 
-只想装其中一款，也可以直接下载下表中的 ZIP。GitHub 的 **Code → Download ZIP** 是完整源码。
+只装其中一款也可以直接使用下表的安装包。GitHub 的 **Code → Download ZIP** 是合集源码。
 
 | Mod | 安装包 | 用途 |
 | --- | --- | --- |
-| [伤害跳字](KiwamiHits/) | [KiwamiHits 1.0.2](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiHits-v1.0.2/KiwamiHits-1.0.2.zip) | 在命中处显示招式名、实际伤害和会心特效 |
+| [伤害跳字](KiwamiHits/) | [KiwamiHits 1.0.3](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiHits-v1.0.3/KiwamiHits-1.0.3.zip) | 在命中处显示招式名、实际伤害和会心特效 |
 | [简体中文](KiwamiZH/) | [KiwamiZH 1.0.0](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiZH-v1.0.0/KiwamiZH-1.0.0-Steam-791838.zip) | 将繁中版转换为简体中文，校订菜单、正文与指引 |
+| [太刀](KiwamiLS/) | [KiwamiLS 0.9.0](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiLS-v0.9.0/KiwamiLS-0.9.0.zip) | 气刃连段、见切、居合与兜割，附游戏内指南和离线连携表 |
 
 ## 安装和恢复
 
-先退出游戏及启动器。升级或卸载时，使用各自目录里的管理入口。
+安装、升级或卸载前先退出游戏及启动器。每款模组也能通过自己的入口操作。
 
-- **伤害跳字**　将整个 `KiwamiHits` 文件夹解压到游戏目录，双击 `启用跳字.cmd`。停用、检查和彻底卸载入口在 `KiwamiHits\tools`。修改 `settings.ini` 可调整显示效果。
-- **简体中文**　解压到游戏目录外，运行 `安装简中.cmd`。从游戏目录的 `启动讨鬼传极·简中.cmd` 开始游戏。检查、启用、禁用和卸载入口在 `KiwamiZH`。
-- **管理器**　点击状态可快速启停。「管理」菜单里可检查或卸载。退出后移除独立管理器文件夹，不影响已经安装的 Mod。
+- **伤害跳字**　把整个 `KiwamiHits` 文件夹解压到游戏目录，双击 `启用跳字.cmd`。停用、检查和卸载入口在 `KiwamiHits\tools`。从 1.0.2 升级可在管理器中点「管理 → 更新」保留配置。
+- **简体中文**　解压到游戏目录外，运行 `安装简中.cmd`。从游戏目录的 `启动讨鬼传极·简中.cmd` 开始游戏。检查、启用、禁用和卸载入口在 `KiwamiZH`。请勿直接编辑 `assets` 里的共享文件。
+- **太刀**　解压到游戏目录外，运行 `安装太刀.cmd`。检查、启停和卸载入口在 `KiwamiLS\tools`。在游戏中按右摇杆或 F1 翻看指南，在管理器中选「太刀 → 管理 → 连携时机」查看按键时机。
+- **管理器**　升级时另解压新版。退出后可删除独立管理器文件夹，保留已安装的 Mod 和设置。
 
-安装包的 SHA-256 见各自的 [Releases](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases) 页面。反馈问题时请注明 Mod 版本、游戏语言和复现步骤。
+安装包的 SHA-256 见各自的 [Releases](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases) 页面。
 
-## 源码
+## 维护
 
-- [伤害跳字的构建与验证](KiwamiHits/docs/maintenance.md)
-- [简中资源包的构建与验证](KiwamiZH/README.md#构建和维护)
-- [管理器的构建与验证](KiwamiManager/README.md#开发)
+[伤害跳字](KiwamiHits/docs/maintenance.md) · [简体中文](KiwamiZH/README.md#构建和维护) · [太刀](KiwamiLS/BUILD.md) · [管理器](KiwamiManager/README.md#开发)
 
-由 skeyep 制作。游戏及相关商标归各自权利人所有。各项目使用的第三方组件和字体许可随项目提供。
+由 skeyep 制作。游戏及相关商标归各自权利人所有。各项目使用的第三方组件与字体许可随项目提供。

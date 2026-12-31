@@ -177,7 +177,7 @@
         <Border Width="772" Padding="4" BorderBrush="#382510" BorderThickness="2" Background="{StaticResource Paper}" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Border BorderBrush="#926523" BorderThickness="1" Padding="24,14">
             <StackPanel HorizontalAlignment="Stretch">
-              <TextBlock Text="跳字设置" TextAlignment="Center" FontSize="39" Foreground="#772610" Margin="0,3,0,14"/>
+              <TextBlock Name="SettingsTitle" TextAlignment="Center" FontSize="39" Foreground="#772610" Margin="0,3,0,14"/>
               <StackPanel Name="SettingsRows"/>
               <Grid Margin="0,18,0,2">
                 <Button Name="RestoreDefaults" Click="DefaultsClick" HorizontalAlignment="Left" FontSize="27" Width="165">恢复默认</Button>

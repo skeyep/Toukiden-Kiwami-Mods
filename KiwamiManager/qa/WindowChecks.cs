@@ -86,6 +86,29 @@ class WindowChecks {
         Expect(original.SequenceEqual(File.ReadAllBytes(path)),"default settings not restored");
         Console.WriteLine("Settings cancel, save, visibility, defaults and byte comparison passed.");
     }
+    static void CheckSwordSettings() {
+        string path=Path.Combine(win.GameRoot,@"KiwamiLS\settings.ini");
+        var original=File.ReadAllBytes(path);
+        var hits=File.ReadAllBytes(Path.Combine(win.GameRoot,@"KiwamiHits\settings.ini"));
+        Invoke(win.RowButtons[2]);
+        if(Modules.Sword.HasGuide(win.GameRoot)){
+            Expect(Option("连携时机").IsEnabled && File.Exists(Modules.Sword.Guide(win.GameRoot)),"Missing frame chart");
+        }
+        Capture("menu-sword");Invoke(Option("设置"));
+        Expect(At<TextBlock>("SettingsTitle").Text=="太刀设置","Wrong settings title");
+        Capture("sword");
+        Invoke(ValueOption("音效音量+"));Invoke(ValueOption("延长刀柄"));Invoke(At<Button>("DiscardSettings"));
+        Expect(File.ReadAllBytes(path).SequenceEqual(original),"Sword cancellation wrote options");
+        Invoke(win.RowButtons[2]);Invoke(Option("设置"));
+        foreach(var item in new[]{"音效音量+","镜头强度−","命中停顿−","招式提示","蓝色居合","延长刀柄"})Invoke(ValueOption(item));
+        Capture("sword-adjusted");Invoke(At<Button>("SaveSettings"));
+        var text=File.ReadAllText(path);
+        foreach(var key in new[]{"Volume=70","CameraStrength=95","HitStopTime=950","Hints=0","BlueIaiAndDouble=0","LongGrip=0"})
+            Expect(text.Contains(key),"Missing sword setting "+key);
+        Invoke(win.RowButtons[2]);Invoke(Option("设置"));Invoke(At<Button>("RestoreDefaults"));Invoke(At<Button>("SaveSettings"));
+        Expect(File.ReadAllBytes(path).SequenceEqual(original),"Defaults did not restore original sword settings");
+        Expect(File.ReadAllBytes(Path.Combine(win.GameRoot,@"KiwamiHits\settings.ini")).SequenceEqual(hits),"Changed another mod");
+    }
     static void Remove(int index) {
         Invoke(win.RowButtons[index]); Invoke(Option("卸载"));
         Invoke(At<Button>("Accept"));Settle();
@@ -115,21 +138,61 @@ class WindowChecks {
         Expect(Modules.Read(win.GameRoot,Modules.Chinese).State==State.Off,"ZH disable failed");
         Invoke(win.RowButtons[1]);Invoke(Option("启用"));Settle();
         Expect(Modules.Read(win.GameRoot,Modules.Chinese).State==State.On,"ZH enable failed");
+        Remove(2);
+        Capture("removed-sword");
+        Expect(Modules.Read(win.GameRoot,Modules.Hits).State==State.On &&
+               Modules.Read(win.GameRoot,Modules.Chinese).State==State.On,"Sword affected other mods");
+        Import(Modules.Sword,zipDir);
+        Invoke(win.RowButtons[2]);Invoke(Option("停用"));Settle();
+        Expect(Modules.Read(win.GameRoot,Modules.Sword).State==State.Off,"Sword disable failed");
+        Invoke(win.RowButtons[2]);Invoke(Option("启用"));Settle();
+        Expect(Modules.Read(win.GameRoot,Modules.Sword).State==State.On,"Sword enable failed");
         Capture("reimported");
     }
     static void FullPackage(){
-        foreach(var mod in new Module[]{Modules.Hits,Modules.Chinese}){
+        foreach(var mod in Modules.All){
             var zip=Packages.Locate(mod);
             Expect(!String.IsNullOrEmpty(zip) && Packages.Identify(zip)==mod,"Missing bundled package");
         }
-        Remove(0);
-        Invoke(win.RowButtons[0]);
-        Expect(At<TextBlock>("Prompt").Text.Contains(Modules.Hits.Name),"Missing bundled install prompt");
-        Invoke(At<Button>("Accept"));Settle();
-        Expect(Modules.Read(win.GameRoot,Modules.Hits).State==State.On,"Full package install failed");
+        if(Modules.All.All(m=>Modules.Read(win.GameRoot,m).Installed))
+            for(int i=Modules.All.Length-1;i>=0;i--)Remove(i);
+        Expect(Modules.All.All(m=>Modules.Read(win.GameRoot,m).State==State.Empty),"Expected clean installation");
+        Capture("empty");
+        foreach(int i in new[]{2,0,1}) {
+            var mod=Modules.All[i];
+            Invoke(win.RowButtons[i]);
+            Expect(At<TextBlock>("Prompt").Text.Contains(mod.Name),"Missing bundled install prompt");
+            Invoke(At<Button>("Accept"));Settle();
+            Expect(Modules.Read(win.GameRoot,mod).State==State.On,"Bundled install failed for "+mod.Id);
+        }
         CheckSettings();
+        CheckSwordSettings();
         Capture("full");
         Console.WriteLine("Verified bundled packages, one-click install, settings and cancellation.");
+    }
+    static void Upgrade(string zipDir) {
+        var mod=Modules.Hits;
+        string cfg=Path.Combine(win.GameRoot,@"KiwamiHits\settings.ini");
+        var original=File.ReadAllBytes(cfg);
+        Expect(((Entry)win.RowButtons[0].Tag).Version=="1.0.2","Expected previous release");
+        Invoke(win.RowButtons[0]);
+        Capture("update-menu");
+        var update=Option("更新");
+        if(Packages.Locate(mod)!=null)Invoke(update);
+        else {
+            Invoke(Option("卸载"));Invoke(At<Button>("Cancel"));
+            win.ImportFile(Path.Combine(zipDir,mod.Archive));
+        }
+        Expect(At<TextBlock>("Prompt").Text.Contains("更新伤害跳字"),"Update prompt missing");
+        Capture("update-ask");Invoke(At<Button>("Cancel"));
+        Expect(Modules.Read(win.GameRoot,mod).CanUpdate,"Cancelled update changed files");
+        win.ImportFile(Path.Combine(zipDir,mod.Archive));
+        Invoke(At<Button>("Accept"));Settle();
+        Expect(Modules.Read(win.GameRoot,mod).Version==mod.Version,"Wrong version after update");
+        Expect(original.SequenceEqual(File.ReadAllBytes(cfg)),"Upgrade changed settings");
+        Capture("updated");
+        Remove(0);
+        Console.WriteLine("Update version, action, cancellation and settings passed.");
     }
     static void Run(string[] a){
         dest=Path.GetFullPath(a[1]);
@@ -150,7 +213,14 @@ class WindowChecks {
         Pump(200);
         Expect(!win.IsActive,"Test window must not take focus.");
         Capture(live?"inspect":"main");
-        if(a[2]=="imports"){
+        if(a[2]=="update"){
+            Upgrade(a[3]);
+        } else if(a[2]=="pair"){
+            Import(Modules.Hits,a[3]);Import(Modules.Sword,a[3]);
+            CheckSettings();CheckSwordSettings();
+            Capture("pair");
+            Remove(2);Remove(0);
+        } else if(a[2]=="imports"){
             Imports(a[3]);
         } else if(a[2]=="package"){
             FullPackage();
@@ -172,6 +242,9 @@ class WindowChecks {
             Invoke(Option("卸载"));Invoke(At<Button>("Cancel"));
             Expect(Modules.Read(root,Modules.Chinese).State==State.On,"expected zh on");
             CheckSettings();
+            Invoke(win.RowButtons[2]);Invoke(Option("卸载"));Invoke(At<Button>("Cancel"));
+            Expect(Modules.Read(root,Modules.Sword).State==State.On,"expected sword on");
+            CheckSwordSettings();
             Invoke(At<Button>("FolderButton"));Capture("folder");
             win.ImportFile(Path.Combine(root,"unrelated.txt"));
             Expect(At<Canvas>("Sheet").IsVisible,"menu remains modal");

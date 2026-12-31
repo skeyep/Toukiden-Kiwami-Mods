@@ -7,6 +7,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using Microsoft.Win32;
 
 namespace KiwamiManager {
@@ -117,7 +118,21 @@ namespace KiwamiManager {
                 }
             }
         }
+        internal static T Exclusive<T>(string root,Func<T> action) {
+            string canonical=Path.GetFullPath(root).TrimEnd('\\').ToUpperInvariant();
+            string key;
+            using(var bytes=new MemoryStream(Encoding.UTF8.GetBytes(canonical)))key=Hash(bytes);
+            using(var gate=new Mutex(false,@"Local\KiwamiManager.Operations.363130."+key)){
+                try { Require(gate.WaitOne(0),"另一个窗口正在管理这份游戏。"); }
+                catch(AbandonedMutexException) {}
+                try {return action();}
+                finally {gate.ReleaseMutex();}
+            }
+        }
         public static void Launch(string root, bool testOnly) {
+            Exclusive(root,()=>{LaunchCore(root,testOnly);return true;});
+        }
+        static void LaunchCore(string root,bool testOnly) {
             Closed(root);
             var zh = Modules.Read(root,Modules.Chinese);
             Require(zh.State != State.Unknown,"简中安装不完整，请先检查。");

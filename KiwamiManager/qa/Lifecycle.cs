@@ -2,8 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using KiwamiManager;
 using static KiwamiManager.Game;
 using static KiwamiManager.Modules;
@@ -23,6 +25,16 @@ class Lifecycle {
     }
     static void SettingChecks(){
         using(var stage=new Stage()){
+            Exclusive(stage.Root,()=>{
+                var same=Task.Run(()=>{
+                    MustFail(()=>Exclusive(stage.Root.ToUpperInvariant()+@"\",()=>true));
+                    return Exclusive(Child(stage.Root,"second"),()=>true);
+                });
+                Require(same.GetAwaiter().GetResult(),"unrelated installations shared a lock");
+                return true;
+            });
+            Require(Exclusive(stage.Root,()=>true),"lock not released");
+            Console.WriteLine("Same-root exclusion, release and independent roots passed.");
             string path=Path.Combine(stage.Root,"settings.ini");
             var ini="; A custom comment\r\n[Hits]\r\nEnabled=1\r\nScale = 100  \r\nLogHits=1\r\n[Other]\r\nEnabled=0\r\n";
             using(var f=new MemoryStream(Encoding.UTF8.GetBytes(ini)))stage.Write("settings.ini",f);
@@ -37,14 +49,131 @@ class Lifecycle {
                 string changed=Hash(path);
                 MustFail(()=>pending.Save());
                 Require(Hash(path)==changed,"external edit not preserved");
+                var swordIni="; 太刀\n[Mod]\nEnabled=0\n[View]\nHints=1 ; 保留\n[Other]\nHints=1\n[Combat]\nHitStopTime=1000\n";
+                File.WriteAllText(path,swordIni,enc);
+                var sword=new SwordSettings(stage.Root);
+                sword.Value[0]=70;sword.Value[3]=0;sword.Value[2]=950;
+                sword.Save();
+                var expected=swordIni.Replace("Hints=1 ;","Hints=0 ;").Replace("Time=1000","Time=950")+"[Audio]\nVolume=70\n";
+                Require(File.ReadAllBytes(path).SequenceEqual(enc.GetPreamble().Concat(enc.GetBytes(expected))),
+                        "sword group, comment or encoding changed");
+                var enable=SwordSettings.Enabled(stage.Root);
+                Require(enable.Value[0]==0,"missed disabled sword");
+                enable.Value[0]=1;enable.Save();
+                Require(File.ReadAllText(path)==expected.Replace("Enabled=0","Enabled=1"),"activation changed other settings");
+                File.AppendAllText(path,"[View]\nHints=1\n",enc);
+                MustFail(()=>new SwordSettings(stage.Root));
             }
         }
         Console.WriteLine("Config encoding, other sections and concurrent edits passed.");
+    }
+    static void SwordConflicts(string archive) {
+        foreach(string file in new[]{"dinput8.dll","KiwamiLS.dll"}) {
+            string path=At(file);
+            byte[] marker=Encoding.UTF8.GetBytes("Unrelated plugin fixture");
+            using(var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write))f.Write(marker,0,marker.Length);
+            try {
+                Require(Read(dir,Sword).State==State.Unknown,"foreign plugin not detected");
+                MustFail(()=>Apply(dir,Sword,ActionKind.Install,archive));
+                Require(!Directory.Exists(Sword.Home(dir)) && File.ReadAllBytes(path).SequenceEqual(marker),"conflict changed");
+            }finally{
+                if(File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(marker))File.Delete(path);
+            }
+        }
+        Console.WriteLine("Both reserved plugin slots protected.");
+    }
+    static void SwordChecks(string archive) {
+        Require(Packages.Identify(archive)==Sword,"sword archive not recognized");
+        SwordConflicts(archive);
+        Step(Sword,ActionKind.Install,State.On,archive);
+        Step(Sword,ActionKind.Check,State.On);
+        MustFail(()=>Apply(dir,Sword,ActionKind.Install,archive));
+        string proxy=At("dinput8.dll"),held=At("proxy.fixture");
+        File.Move(proxy,held);
+        try {
+            Require(Read(dir,Sword).State==State.Unknown,"partial sword pair not recognized");
+            MustFail(()=>Apply(dir,Sword,ActionKind.Enable));
+        }finally{ File.Move(held,proxy); }
+        string config=At(@"KiwamiLS\settings.ini");
+        byte[] original=File.ReadAllBytes(config);
+        try {
+            var custom=new SwordSettings(Sword.Home(dir));
+            custom.Value[0]=22;custom.Value[4]=0;custom.Save();
+            string customized=Hash(config);
+            Step(Sword,ActionKind.Disable,State.Off);
+            Require(!File.Exists(proxy) && !File.Exists(At("KiwamiLS.dll")) && Hash(config)==customized,
+                    "sword disable changed the configuration or left a plugin");
+            Step(Sword,ActionKind.Enable,State.On);
+            Require(Hash(config)==customized,"sword enable discarded user configuration");
+            var off=SwordSettings.Enabled(Sword.Home(dir));
+            off.Value[0]=0;off.Save();
+            Require(Read(dir,Sword).State==State.Off,"sword disabled in INI");
+            Step(Sword,ActionKind.Enable,State.On);
+            Require(Hash(config)==customized,"enabling changed custom options");
+        }finally{File.WriteAllBytes(config,original);}
+        Console.WriteLine("Sword partial pair, customized configuration and enable flag passed.");
     }
     static void Step(Module m, ActionKind op, State expect, string zip=null) {
         var entry=Apply(dir,m,op,zip);
         Console.WriteLine(m.Id+" "+op+" -> "+entry.Status);
         Require(entry.State==expect,"unexpected result");
+    }
+    static void PreviousHits(string archive){
+        Require(Read(dir,Hits).State==State.Empty,"Expected empty hits slot");
+        using(var file=File.OpenRead(archive)){
+            Require(Hash(file)=="1E29F0681A82CDA9B061D52D503A0177CC271EA6551C50369A432C3563A4B582","Wrong 1.0.2 archive");
+            file.Position=0;
+            using(var zip=new ZipArchive(file,ZipArchiveMode.Read,false,Encoding.UTF8)){
+                foreach(var entry in zip.Entries) {
+                    string dest=Child(dir,entry.FullName);
+                    Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                    using(var src=entry.Open())
+                    using(var output=new FileStream(dest,FileMode.CreateNew,FileAccess.Write))src.CopyTo(output);
+                }
+            }
+        }
+        Require(Read(dir,Hits).Version=="1.0.2" && Read(dir,Hits).CanUpdate,"Legacy version detection");
+        Step(Hits,ActionKind.Enable,State.On);
+    }
+    static void Updates(string old,string next) {
+        Require(!File.Exists(At("LINKDATA0.BIN")),"Use the small fixture for update tests");
+        string initial=CoreFiles();
+        foreach(var state in new[]{State.On,State.Off,State.Hidden}){
+            PreviousHits(old);
+            string home=Hits.Home(dir);
+            string cfg=At(@"KiwamiHits\settings.ini");
+            string doc=At(@"KiwamiHits\README.md");
+            var set=new HitSettings(home);
+            set.Value[0]=115;
+            if(state==State.Hidden)set.Value[3]=0;
+            set.Save();
+            if(state==State.Off)Step(Hits,ActionKind.Disable,State.Off);
+            string expected=Hash(cfg);
+            if(state==State.On){
+                var bytes=File.ReadAllBytes(doc);
+                File.AppendAllText(doc,"Custom README");
+                string custom=CoreFiles();
+                MustFail(()=>Apply(dir,Hits,ActionKind.Update,next));
+                Require(custom==CoreFiles(),"Modified file overwritten");
+                File.WriteAllBytes(doc,bytes);
+                var baseline=CoreFiles();
+                using(var held=File.OpenRead(At("D3DCompiler_43.dll"))){
+                    bool refused=false;
+                    try{Apply(dir,Hits,ActionKind.Update,next);}
+                    catch(IOException){refused=true;}catch(UnauthorizedAccessException){refused=true;}
+                    Require(refused,"Expected file in use");
+                }
+                Require(baseline==CoreFiles(),"Locked DLL rollback changed the 1.0.2 installation");
+                Console.WriteLine("Modified package protected. Late failure rolled back all file changes.");
+            }
+            Step(Hits,ActionKind.Update,state,next);
+            Require(Hash(cfg)==expected && !Read(dir,Hits).CanUpdate && Read(dir,Hits).Version==Hits.Version,
+                    "Settings or state changed on update");
+            Step(Hits,ActionKind.Check,state);
+            Step(Hits,ActionKind.Remove,State.Empty);
+            Require(initial==CoreFiles(),"Test fixture changed after upgrade and uninstall");
+        }
+        Console.WriteLine("Enabled, disabled and hidden upgrades passed.");
     }
     static string CoreFiles(){
         var list=new List<string>();
@@ -65,21 +194,30 @@ class Lifecycle {
         if(args.Length==1 && args[0]=="settings"){SettingChecks();return;}
         dir=Path.GetFullPath(args[0]); Guard();
         string original=Path.Combine(Path.GetDirectoryName(dir),"original-inventory.txt");
-        if(args[1]=="resume") {
-            Step(Hits,ActionKind.Enable,State.On);
-            Step(Hits,ActionKind.Remove,State.Empty);
+        if(args[1]=="updates"){Updates(args[2],args[3]);return;}
+        if(args[1]=="previous"){PreviousHits(args[2]);return;}
+        if(args[1]=="sword"){
+            Require(Read(dir,Sword).State==State.Empty,"Expected clean fixture.");
+            var before=CoreFiles();
+            SwordChecks(args[2]);
+            Step(Sword,ActionKind.Disable,State.Off);
+            Step(Sword,ActionKind.Remove,State.Empty);
+            Require(CoreFiles()==before,"Sword-only restore failed");
+            Console.WriteLine("Sword-only restore passed.");
             return;
         }
         if(args[1]=="restore"){
             Step(Chinese,ActionKind.Remove,State.Empty);
-            Require(Read(dir,Hits).State==State.On,"Removing Chinese affected Hits.");
+            Require(Read(dir,Hits).State==State.On && Read(dir,Sword).State==State.On,"Removing Chinese affected another mod.");
             Step(Hits,ActionKind.Disable,State.Off);
             Step(Hits,ActionKind.Remove,State.Empty);
+            Require(Read(dir,Sword).State==State.On,"Removing Hits affected Sword.");
+            Step(Sword,ActionKind.Remove,State.Empty);
             Require(CoreFiles()==File.ReadAllText(original),"changed original files");
             Console.WriteLine("All original paths, sizes and SHA-256 values identical.");
             return;
         }
-        Require(Read(dir,Hits).State==State.Empty && Read(dir,Chinese).State==State.Empty,"Expected clean fixture.");
+        Require(All.All(mod=>Read(dir,mod).State==State.Empty),"Expected clean fixture.");
         if(File.Exists(original))Require(CoreFiles()==File.ReadAllText(original),"Prior run changed fixture.");
         else File.WriteAllText(original,CoreFiles());
         string hits=args[2], zh=args[3];
@@ -102,6 +240,9 @@ class Lifecycle {
         Step(Hits,ActionKind.Check,State.On);
         Step(Chinese,ActionKind.Install,State.On,zh);
         Step(Chinese,ActionKind.Check,State.On);
+        SwordChecks(args[4]);
+        Require(Read(dir,Hits).State==State.On && File.ReadAllText(settings)==custom &&
+                Read(dir,Chinese).State==State.On,"Sword changed another mod");
         Require(Chinese.Command(dir,"route").Contains("CWD="+At(@"KiwamiZH\assets")),"ZH routing");
         Game.Launch(dir,true);
         Step(Hits,ActionKind.Disable,State.Off);
@@ -114,6 +255,7 @@ class Lifecycle {
         Step(Hits,ActionKind.Remove,State.Empty);
         Require(Read(dir,Chinese).State==State.On,"removing Hits affected Chinese");
         Step(Hits,ActionKind.Install,State.On,hits);
-        Console.WriteLine("Both enabled. Ready for UI checks.");
+        Require(All.All(mod=>Read(dir,mod).State==State.On),"Expected all three enabled");
+        Console.WriteLine("Three enabled. Ready for UI checks.");
     }
 }

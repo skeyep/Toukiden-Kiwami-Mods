@@ -154,6 +154,12 @@ namespace KiwamiManager {
         void OpenMenu(double x,double y,int source) {
             menuOrigin=source;
             double height=Options.Children.Count*47+27;
+            if(source>=0 && Options.Children.Count>=4) {
+                double perRow=Math.Min(58,264/Options.Children.Count);
+                foreach(Button option in Options.Children)option.Height=perRow;
+                height=Options.Children.Count*perRow+24;
+                y=118+(291-height)/2;
+            }
             Canvas.SetLeft(MenuBox,x);
             Canvas.SetTop(MenuBox,Math.Max(18,Math.Min(y,521-height)));
             Sheet.Visibility=Visibility.Visible;Base.IsHitTestVisible=false;
@@ -167,6 +173,9 @@ namespace KiwamiManager {
                 MenuAction(item.State==State.On?"停用":item.State==State.Hidden?"显示跳字":"启用",()=>Toggle(item));
                 MenuAction("检查",()=>Do(mod,ActionKind.Check));
                 if(mod.Settings!=null)MenuAction("设置",()=>Edit(mod));
+                if(mod==Modules.Sword && Modules.Sword.HasGuide(GameRoot))
+                    MenuAction("连携时机",OpenSwordGuide);
+                if(item.CanUpdate)MenuAction("更新",()=>PickFor(mod));
             }
             if(item.State==State.Unknown)
                 MenuAction("检查",()=>Notice("安装文件不匹配","请核对版本、模组目录和同名插件。"));
@@ -175,7 +184,7 @@ namespace KiwamiManager {
             if(Directory.Exists(dir)) MenuAction("模组目录",()=>Explore(dir));
             else MenuAction("游戏目录",()=>Explore(GameRoot));
             if(item.Installed)MenuAction("卸载",()=>Ask("卸载"+mod.Name+"？","卸载",()=>Do(mod,ActionKind.Remove)));
-            OpenMenu(572,133+row*97-ListArea.VerticalOffset,row);
+            OpenMenu(560,133+row*97-ListArea.VerticalOffset,row);
         }
         void Dismiss() {
             if(Busy)return;
@@ -238,9 +247,15 @@ namespace KiwamiManager {
                 Process.Start(new ProcessStartInfo(explorer,"\""+dir+"\""){UseShellExecute=false});
             } catch(Exception ex) {Notice("无法打开目录",ex.Message);}
         }
+        void OpenSwordGuide() {
+            try {
+                string guide=Modules.Sword.Guide(GameRoot);
+                Process.Start(new ProcessStartInfo(new Uri(guide).AbsoluteUri){UseShellExecute=true});
+            } catch(Exception ex){Notice("无法打开连携时机表",ex.Message);}
+        }
         void Edit(Module mod) {
             try {
-                if(mod==Modules.Hits){OpenSettings();return;}
+                if(mod==Modules.Hits || mod==Modules.Sword){OpenSettings(mod);return;}
                 string file=Game.Child(mod.Home(GameRoot),mod.Settings);
                 Game.Require(File.Exists(file),"设置文件不存在。");
                 string editor=FS.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),"notepad.exe");
@@ -278,8 +293,11 @@ namespace KiwamiManager {
             try{
                 var mod=Packages.Identify(path);
                 if(expected!=null) Game.Require(mod==expected,"请选择"+expected.Name+"的安装包。");
-                Game.Require(Modules.Read(GameRoot,mod).State==State.Empty,"已存在同名模组，请先检查安装状态。");
-                Ask("安装"+mod.Name+" "+mod.Version+"？","安装",()=>Do(mod,ActionKind.Install,path),GameRoot);
+                var current=Modules.Read(GameRoot,mod);
+                Game.Require(current.State==State.Empty || current.CanUpdate,"已存在同名模组，请先检查安装状态。");
+                var action=current.CanUpdate?ActionKind.Update:ActionKind.Install;
+                string verb=current.CanUpdate?"更新":"安装";
+                Ask(verb+mod.Name+" "+mod.Version+"？",verb,()=>Do(mod,action,path),GameRoot);
             }catch(Exception e){ Notice("无法导入",e.Message); }
         }
         void OnDrag(object sender,DragEventArgs e){
@@ -308,7 +326,7 @@ namespace KiwamiManager {
         void Do(Module mod,ActionKind op,string file=null) {
             if(!EnsureRoot())return;
             string root=GameRoot;
-            string label=op==ActionKind.Install?"正在安装":op==ActionKind.Check?"正在检查":
+            string label=op==ActionKind.Install?"正在安装":op==ActionKind.Update?"正在更新":op==ActionKind.Check?"正在检查":
                          op==ActionKind.Remove?"正在卸载":op==ActionKind.Disable?"正在停用":"正在启用";
             Work(label+mod.Name,()=>Modules.Apply(root,mod,op,file),op==ActionKind.Check?mod.Name+"检查通过":null);
         }

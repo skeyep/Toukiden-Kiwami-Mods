@@ -1,19 +1,20 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading;
 using static KiwamiManager.Game;
 
 namespace KiwamiManager {
     public enum State { Empty, On, Off, Hidden, Unknown, NoGame, InDevelopment }
-    public enum ActionKind { Install, Enable, Disable, Check, Remove, Show }
+    public enum ActionKind { Install, Update, Enable, Disable, Check, Remove, Show }
     public abstract class Module {
         public readonly string Id, Name, Version, Archive, Digest;
         public Module(string id,string name,string version,string archive,string digest) {
             Id=id; Name=name; Version=version; Archive=archive; Digest=digest;
         }
         public virtual string Settings => null;
+        internal virtual string InstalledVersion(string game) => Version;
         public string Home(string game) => Child(game,Id);
         public abstract State Inspect(string game);
         internal abstract void Change(string game,ActionKind action,string zip);
@@ -21,9 +22,13 @@ namespace KiwamiManager {
     public sealed class Entry {
         public readonly Module Mod;
         public readonly State State;
-        public Entry(Module mod, State state){ Mod=mod; State=state; }
+        public Entry(Module mod, State state, string game=null) {
+            Mod=mod; State=state;
+            Version=Installed ? mod.InstalledVersion(game) : "";
+        }
         public bool Installed => State==State.On || State==State.Off || State==State.Hidden;
-        public string Version => Installed ? Mod.Version : "";
+        public string Version {get;}
+        public bool CanUpdate => Installed && Version!=Mod.Version;
         public string Status {
             get {
                 switch(State) {
@@ -45,7 +50,7 @@ namespace KiwamiManager {
         public static readonly Module[] All={Hits,Chinese,Sword};
         public static Entry Read(string game,Module mod) {
             if(String.IsNullOrEmpty(game)) return new Entry(mod,State.NoGame);
-            try { return new Entry(mod,mod.Inspect(game)); }
+            try { return new Entry(mod,mod.Inspect(game),game); }
             catch(Exception e) when(e is IOException || e is InvalidOperationException || e is UnauthorizedAccessException) {
                 return new Entry(mod,State.Unknown);
             }
@@ -54,44 +59,51 @@ namespace KiwamiManager {
             Require(All.Contains(mod),"未知模组。");
             string root=Validate(game);
             Require(root!=null,"请选择游戏目录。");
-            using(var gate = new Mutex(false,@"Local\KiwamiManager.Operations.363130")) {
-                try { Require(gate.WaitOne(0),"另一个管理窗口正在操作。"); }
-                catch(AbandonedMutexException) {}
-                try {
-                    Closed(root);
-                    var before=Read(root,mod);
-                    if(action==ActionKind.Install) {
-                        Require(before.State==State.Empty,"同名目录或入口已存在，保留现有文件。");
-                        Require(zip!=null && File.Exists(zip),"请选择安装包。");
-                    } else {
-                        Require(before.Installed,"此版本或安装状态无法由管理器操作。");
-                    }
-                    mod.Change(root,action,zip);
-                    var after=Read(root,mod);
-                    if(action==ActionKind.Disable) Require(after.State==State.Off,"停用后的状态不符。");
-                    if(action==ActionKind.Enable || action==ActionKind.Install || action==ActionKind.Show)
-                        Require(after.State==State.On || after.State==State.Hidden,"启用后的状态不符。");
-                    if(action==ActionKind.Remove && after.State!=State.Empty)
-                        throw new InvalidOperationException("已保留修改过或额外添加的文件。\n"+mod.Home(root));
-                    return after;
-                } finally {gate.ReleaseMutex();}
-            }
+            return Exclusive(root,()=>{
+                Closed(root);
+                var before=Read(root,mod);
+                if(action==ActionKind.Install || action==ActionKind.Update) {
+                    if(action==ActionKind.Update)Require(before.CanUpdate,"没有匹配的更新。");
+                    else Require(before.State==State.Empty,"同名目录或入口已存在，保留现有文件。");
+                    Require(zip!=null && File.Exists(zip),"请选择安装包。");
+                } else {
+                    Require(before.Installed,"此版本或安装状态无法由管理器操作。");
+                }
+                mod.Change(root,action,zip);
+                var after=Read(root,mod);
+                if(action==ActionKind.Update)
+                    Require(after.State==before.State && after.Version==mod.Version,"更新后的版本或状态不符。");
+                if(action==ActionKind.Disable) Require(after.State==State.Off,"停用后的状态不符。");
+                if(action==ActionKind.Enable || action==ActionKind.Install || action==ActionKind.Show)
+                    Require(after.State==State.On || after.State==State.Hidden,"启用后的状态不符。");
+                if(action==ActionKind.Remove && after.State!=State.Empty)
+                    throw new InvalidOperationException("已保留修改过或额外添加的文件。\n"+mod.Home(root));
+                return after;
+            });
         }
     }
 
     public sealed class HitsModule : Module {
         const string Dll="D3DCompiler_43.dll";
-        const string Payload="7115DEB057C16423A77ACCB0F4FBD9B47213929A7CE66F379E6B1E523FCA60E1";
+        const string Payload="649B5C47F8FB5D9D0E70BE427E5FE60698404D6391B7E804D945EE8D2632D279";
+        const string OldPayload="7115DEB057C16423A77ACCB0F4FBD9B47213929A7CE66F379E6B1E523FCA60E1";
         const string Script="262119F46DA5BA22A9BFF6593B55C82EB9030F26B34ACB52A470A3AAFBA5BE48";
-        const string List="1EC6599B20F225247B1A692AD20DDDF2EF75AB833B82BF97540027550E8C78D5";
-        public HitsModule():base("KiwamiHits","伤害跳字","1.0.2","KiwamiHits-1.0.2.zip",
-            "1E29F0681A82CDA9B061D52D503A0177CC271EA6551C50369A432C3563A4B582") {}
+        const string Index=@"bin\files.sha256";
+        const string ListHash="D60C77FD3B62630C1FB4A07FB87F2D568DA361FAE004A8D9C849E7412AC567EF";
+        const string OldList="1EC6599B20F225247B1A692AD20DDDF2EF75AB833B82BF97540027550E8C78D5";
+        public HitsModule():base("KiwamiHits","伤害跳字","1.0.3","KiwamiHits-1.0.3.zip",
+            "209D72DADF72980CFDECEC18B4841AC3B9F56E8A8AB09B724E2CBE0055EFE2E4") {}
         public override string Settings => "settings.ini";
+        internal override string InstalledVersion(string game) =>
+            Matches(Child(Home(game),Index),OldList)?"1.0.2":Version;
         string Manager(string dir) {
             string script=Child(dir,@"tools\manage.ps1");
-            Require(Matches(script,Script) && Matches(Child(dir,@"bin\files.sha256"),List) &&
-                    Matches(Child(dir,@"bin\D3DCompiler_43.dll"),Payload) &&
-                    File.ReadAllText(Child(dir,@"bin\KiwamiHits.sha256")).Trim()==Payload,
+            string index=Child(dir,Index);
+            bool old=Matches(index,OldList);
+            string dll=old?OldPayload:Payload;
+            Require(Matches(script,Script) && (old || Matches(index,ListHash)) &&
+                    Matches(Child(dir,@"bin\D3DCompiler_43.dll"),dll) &&
+                    File.ReadAllText(Child(dir,@"bin\KiwamiHits.sha256")).Trim()==dll,
                 "跳字版本不符或文件已更改。");
             return script;
         }
@@ -101,14 +113,76 @@ namespace KiwamiManager {
                 return File.Exists(entry)||Directory.Exists(entry)||File.Exists(home)?State.Unknown:State.Empty;
             Manager(home);
             if(!File.Exists(entry)) return Directory.Exists(entry)?State.Unknown:State.Off;
-            if(!Matches(entry,Payload))return State.Unknown;
+            if(!Matches(entry,InstalledVersion(game)==Version?Payload:OldPayload))return State.Unknown;
             string settings=Child(home,Settings);
             if(!File.Exists(settings))return State.On;
             try { return new HitSettings(home).Value[3]==0 ? State.Hidden:State.On; }
             catch(InvalidOperationException){return State.On;}
         }
+        sealed class Replacement {
+            public string Source,Target,Backup,OldHash,NewHash;
+        }
+        void Update(string game,string dir,string zip) {
+            State before=Inspect(game);
+            Require((before==State.On || before==State.Off || before==State.Hidden) &&
+                    Matches(Child(dir,Index),OldList),"仅支持从跳字 1.0.2 更新。");
+            using(var stage=new Stage(game)){
+                stage.Unpack(zip,this);
+                string kit=Child(stage.Root,Id);
+                Manager(kit);
+                var changes=new List<Replacement>();
+                var known=File.ReadAllLines(Child(dir,Index),Encoding.UTF8)
+                    .ToDictionary(row=>row.Substring(66),row=>row.Substring(0,64),StringComparer.OrdinalIgnoreCase);
+                known.Add(Index,OldList);
+                // Destination names come only from the authenticated new ZIP.
+                // User configuration, logs and unrelated files never enter this list.
+                foreach(var source in Directory.GetFiles(kit,"*",SearchOption.AllDirectories).OrderBy(x=>x,StringComparer.Ordinal)){
+                    var name=source.Substring(kit.Length+1);
+                    string dest=Child(dir,name);
+                    string old;
+                    Require(known.TryGetValue(name,out old) && Matches(dest,old),"保留已修改的文件。\n"+name);
+                    string next=Hash(source);
+                    if(next!=old)changes.Add(new Replacement{Source=source,Target=dest,OldHash=old,NewHash=next});
+                }
+                if(before!=State.Off){
+                    string slot=Child(game,Dll);
+                    Require(Matches(slot,OldPayload),"跳字入口已变更。");
+                    using(var src=File.OpenRead(Child(kit,@"bin\"+Dll)))
+                        changes.Add(new Replacement {Source=stage.Write("active.dll",src),Target=slot,
+                            OldHash=OldPayload,NewHash=Payload});
+                }
+                Closed(game);
+                var done=new Stack<Replacement>();
+                try{
+                    foreach(var part in changes){
+                        part.Backup=Child(stage.Root,"old-"+done.Count);
+                        Require(Matches(part.Target,part.OldHash),"安装文件已被其他程序修改。");
+                        File.Replace(part.Source,part.Target,part.Backup);
+                        done.Push(part);
+                        Require(Matches(part.Backup,part.OldHash) && Matches(part.Target,part.NewHash),"更新校验未通过。");
+                    }
+                    Require(Inspect(game)==before && InstalledVersion(game)==Version,"跳字状态已改变。");
+                }catch{
+                    bool restored=true;
+                    foreach(var part in done){
+                        try{
+                            if(!Matches(part.Target,part.NewHash)){restored=false;continue;}
+                            File.Replace(part.Backup,part.Target,null);
+                        }catch(IOException){restored=false;}catch(UnauthorizedAccessException){restored=false;}
+                    }
+                    Require(restored,"文件正在使用，未能完全回退。原件保留在\n"+stage.Root);
+                    throw;
+                }
+                foreach(var part in done)
+                    if(Matches(part.Backup,part.OldHash))File.Delete(part.Backup);
+            }
+        }
         internal override void Change(string game,ActionKind action,string zip) {
             var dir=Home(game);
+            if(action==ActionKind.Update) {
+                Update(game,dir,zip);
+                return;
+            }
             if(action==ActionKind.Show) {
                 var settings=new HitSettings(dir);settings.Value[3]=1;settings.Save();return;
             }
