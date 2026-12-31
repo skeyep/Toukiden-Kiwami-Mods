@@ -1,0 +1,15 @@
+/build/
+/bin/
+/obj/
+/dist/
+/packages/
+/evidence/
+*.ini
+*.path
+*.user
+*.tmp
+*.zip
+*.log
+*.jpg
+*.png
+!docs/window.jpg
