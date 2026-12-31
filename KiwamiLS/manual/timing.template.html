@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:">
+<title>太刀 · 连携时机 ｜ 讨鬼传 极</title>
+<style>
+:root{color-scheme:light;--paper:#faf8ef;--ink:#2d2423;--sepia:#655139;--ruby:#941d2c;--gold:#a27939;--rule:#c8b995;--blue:#22587a;--rose:#e8a2a7;--crimson:#b42336;--dark:#241f21;--serif:SimSun,"Songti SC","Noto Serif CJK SC",serif;--brush:KaiTi,STKaiti,SimSun,serif;--num:Georgia,"Times New Roman",serif;--labelcol:266px;--status:207px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -6%,#554536,transparent 61%),#211c1b;color:var(--ink);font:15px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;accent-color:var(--ruby)}input[type=range]{cursor:pointer}button,select{cursor:pointer;border-radius:1px}button:disabled{cursor:default}a{color:#724415;text-underline-offset:4px;text-decoration-color:#b29054}button,a,select,summary{touch-action:manipulation}button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #06709d;outline-offset:3px;z-index:3}button{background:none;border:0;padding:0}button:disabled{opacity:.42}
+.noise{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;opacity:.110;mix-blend-mode:multiply;z-index:5}
+main{position:relative;max-width:1228px;margin:0 auto;min-height:100vh;padding:0 44px 26px;background:linear-gradient(90deg,#ac8b5c22,transparent 3%,transparent 97%,#ac8b5c26),radial-gradient(ellipse at 27% 10%,#fffcf6 12%,transparent 70%),linear-gradient(#e0d1b4,#fbf9f2 14%,#faf7ed 83%,#f0dbab);box-shadow:0 0 36px #0008}
+.top{height:57px;margin:0 -44px -23px;position:relative;isolation:isolate;display:flex;justify-content:flex-end;padding:6px 42px;letter-spacing:2px;font-size:14px;font-family:var(--serif);font-weight:bold;color:#f8d888}
+.top:before,.top:after{position:absolute;content:"";inset:0;background:linear-gradient(7deg,#382629,#211919 76%);z-index:-1;clip-path:polygon(0 0,100% 0,100% 76%,96% 69%,95% 70%,93% 67%,92% 69%,86% 68%,84% 61%,82% 68%,76% 55%,71% 54%,70% 50%,66% 57%,61% 43%,60% 47%,53% 34%,50% 34%,46% 27%,43% 31%,41% 28%,35% 32%,33% 25%,30% 26%,27% 22%,20% 24%,18% 32%,17% 28%,11% 34%,9% 32%,6% 41%,5% 40%,1% 52%,0% 63%)}
+.top:before{transform:scale(-1,1) translateY(6px);opacity:.22;filter:blur(3px)}
+.top span{letter-spacing:0;margin-left:9px;font:16px var(--num);color:#f6ead7}
+header{display:flex;align-items:center;min-height:92px;gap:16px;position:relative;border-bottom:2px solid #64432a;padding:0 0 10px}header svg{margin:-13px -9px -11px -12px;flex:0 0 104px;width:104px;height:99px}
+h1,h2,p{margin:0}h1{font:bold 52px/1.2 var(--brush);color:#a4182a;letter-spacing:7px;text-shadow:0 2px white;white-space:nowrap}header section{padding-left:18px;border-left:1px solid #aa976f}header h2{font:900 27px/1.3 var(--serif);letter-spacing:2px}header p{font-size:14px;color:var(--sepia);margin-top:4px}nav{margin-left:auto;display:flex;gap:22px;white-space:nowrap;font-family:var(--serif);font-size:16px;font-weight:bold}
+header:after,footer:before{position:absolute;left:0;right:0;bottom:-5px;height:1px;content:"";background:var(--gold)}
+.filters{display:grid;grid-template-columns:1fr auto 1.14fr auto;gap:18px;align-items:end;margin:22px 0 18px}
+label,fieldset{display:block;min-width:0;margin:0;padding:0;border:0}legend,.kicker{display:block;padding:0;margin:0 0 6px;font:bold 15px/1.3 var(--serif);color:var(--sepia);letter-spacing:1px}
+select{width:100%;min-width:0;height:40px;padding:0 8px;background:#fffdf7;border:1px solid #a7936c;border-bottom:2px solid #906738;font-size:15px;font-weight:600;text-overflow:ellipsis}
+.switch{display:flex;border:1px solid #aa946e;background:#fcf9ef;height:40px}.switch button{font-size:15px;font-weight:bold;min-width:52px;padding:0 10px;flex:1;white-space:nowrap;position:relative}.switch button+button{border-left:1px solid #cebea2}.switch [aria-pressed=true]{background:var(--dark);color:#fff2d0;box-shadow:inset 0 -3px #c39a51}.switch button:hover:not(:disabled):not([aria-pressed=true]){background:#efe1c5}
+#rank button{min-width:47px}.diamond{margin-right:3px;display:inline-block;width:9px;height:9px;border:1px solid #866d4d;transform:rotate(45deg);box-shadow:0 0 0 1px #ffffff38;vertical-align:2px}
+#quick{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 0;margin:0 0 15px;color:#684728;font-size:14px}
+#quick b{font-family:var(--serif);color:var(--ruby);font-size:15px;margin-right:9px}
+#quick button{padding:3px 9px;line-height:1.3;text-decoration:underline;text-decoration-color:#bea880;text-underline-offset:4px}
+#quick button:hover,a:hover{color:var(--crimson);text-decoration-color:currentColor}
+
+
+.headline{position:relative;display:flex;align-items:center;gap:14px;padding:11px 18px 13px;background:linear-gradient(107deg,#211c20,#39282a 68%,#514039);border-top:2px solid #a27639;border-bottom:2px solid #b18645;color:#fff5da}
+.headline h2{display:flex;align-items:center;min-width:0;font:900 24px/1.5 var(--serif);letter-spacing:1px}
+.headline h2:before{content:"";display:block;width:11px;height:11px;background:#c72d41;border:2px solid #f0c57b;transform:rotate(45deg);margin-right:13px}
+#state{margin-left:auto;display:flex;align-items:center;flex-wrap:wrap;justify-content:end;gap:0 17px}
+#state b{font:bold 24px/1.1 var(--num);color:white;letter-spacing:1px}
+#state em{color:#f9d787;font-style:normal;font-size:14px}#state i{font-style:normal;color:#e4d5bf;font-size:14px}
+#note{font-size:15px;padding:11px 4px 12px;color:#503b27}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+.cursor{display:flex;align-items:center;background:#e8dcc4ab;gap:11px;padding:9px 14px;border:1px solid #d5c6a4;border-right:0;border-left:0}
+.cursor button{border:1px solid #ac9361;border-bottom:2px solid #96724c;background:#fef9ed;font-size:15px;width:36px;height:32px;color:#63391c;line-height:1;flex-shrink:0}.cursor button:enabled:hover{background:var(--dark);color:#fff}
+.cursor input{flex:auto;width:150px;min-width:20px;padding:0;margin:0;height:24px}#tick{text-align:center;min-width:125px;font-family:var(--serif);font-weight:bold}#tick b{font:700 21px var(--num);color:var(--ruby)}
+#jump{display:flex;align-items:center;gap:6px;margin-left:4px}#jump button{width:auto;font-size:13px;padding:0 9px}
+.legend{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;font-size:13px;margin:12px 0 9px;color:#594628}.legend span{display:flex;align-items:center;gap:6px}.legend em{margin-left:auto;font-style:normal;color:#705b43}
+.legend i{height:11px;width:24px;display:inline-block;border:1px solid #23180d24}
+.pending{background:repeating-linear-gradient(115deg,#eda8ad 0 4px,#e08d94 4px 7px)}.ok{background:linear-gradient(#cb3547,#9c192c)}.hold{background:#94713d}.phase{background:#263f56}.pulse{background:#85402c;box-shadow:0 0 0 .5px #85402c}.meta .track .pulse{min-width:2px;height:14px;top:-3px}.pulse-key{display:none!important}.with-pulses .pulse-key{display:flex!important}
+#damage{font-size:14px;line-height:1.5;color:#513519;margin:2px 0 9px;padding:8px 11px;background:#fbf2e3;border-left:3px solid #946637}#damage:empty{display:none}#damage b{font-family:var(--serif);color:#7f2637}#damage button{margin:1px 5px;padding:0 4px;border-bottom:1px solid #c2a97c;color:#80331e}#damage button.now{background:#8c2b27;color:#fffae5}
+.row{position:relative;display:grid;grid-template-columns:var(--labelcol) 1fr var(--status);align-items:center;min-height:42px;gap:12px;border-top:1px solid #d9ceba;padding:2px 0}
+.row:nth-child(odd){background:#bb903d09}.row.live{background:linear-gradient(90deg,#e1be751a,transparent 70%)}.row.now .cmd b{color:var(--ruby)}.row.ice .cmd b{color:var(--blue)}
+.cmd{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.35}.cmd>b{font-family:var(--serif);font-weight:900;font-size:16px}
+.key{width:114px;display:flex;justify-content:center;align-items:center;flex-shrink:0;line-height:1.1;color:#513b2c;font-size:13px;gap:4px}
+kbd{display:inline-block;border:1px solid #3b2d25;min-width:24px;padding:3px 6px;font:bold 13px/1.12 Arial,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.1px;color:#fff6df;background:linear-gradient(#413638,#211d1f);border-radius:4px;box-shadow:0 1px 1px #221a1940}
+kbd.face{border-radius:50%;padding:3px 2px;min-width:23px;min-height:23px}.by{color:#ffda64}.bb{color:#ff9b90}.ba{color:#a6e29d}.bx{color:#93c8ff}
+.track{position:relative;width:100%;min-width:0;display:block;height:14px;background:repeating-linear-gradient(to right,#a88a4c2f 0 1px,transparent 1px 10%),#eae1d1;box-shadow:inset 0 0 0 1px #765b3610;cursor:crosshair;touch-action:pan-y}.track span{position:absolute;height:100%;top:0;pointer-events:none;min-width:1px}
+.track:focus-visible{outline:2px solid #226a88;outline-offset:3px}
+.track:after{content:"";position:absolute;left:var(--cursor,0%);width:2px;transform:translateX(-1px);top:-15px;bottom:-15px;background:#3b221f;box-shadow:0 0 0 1px #fff8e3b8;pointer-events:none}
+.ice .ok{background:linear-gradient(#3e82a8,#205876)}
+.out{color:#684d2c;font-size:13px;text-align:right;line-height:1.45;padding-right:7px}.out b{font-weight:bold;color:#783023}.out .num{font-family:var(--num);font-weight:700;font-size:15px;color:#37251b}.out .off{color:#7a6a50}
+.row.meta{min-height:30px}.meta .track{height:8px}.meta .track:after{top:-11px;bottom:-11px}.meta .cmd{padding-left:12px;gap:10px;font-size:14px;font-weight:bold}.meta .cmd:before{content:"";width:5px;height:5px;transform:rotate(45deg);background:#927446}
+.ruler{min-height:32px;background:#e1d3b885!important;color:#6d4c2a;font:bold 14px var(--serif);border:1px solid #cebd98;border-right:0;border-left:0}.ruler .cmd{justify-content:center}.ruler .out{font-size:14px}.ruler .track{background:none;box-shadow:none;height:20px}.ruler .track span{font:14px/15px var(--num);top:0}.ruler .track:after{top:18px;bottom:-6px;width:8px;height:8px;transform:translateX(-50%) rotate(45deg);background:#972335}
+#rails{border-bottom:1px solid #a68c59;isolation:isolate}
+#caption{display:flex;justify-content:space-between;align-items:center;gap:18px;color:var(--sepia);font-size:14px;padding:12px 0}
+#caption strong{color:var(--ruby)}
+details{margin:3px 0 24px;font-size:14px;color:#594431}summary{display:inline-block;cursor:pointer;font-weight:700;color:#693e1c}summary::before{content:"＋";margin-right:5px}details[open] summary::before{content:"－"}details p{padding:5px 0;max-width:85ch}
+footer{display:flex;justify-content:space-between;gap:16px;color:#664623;font-size:13px;position:relative;border-top:1px solid #956837;padding-top:12px;flex-wrap:wrap}footer:before{bottom:auto;top:3px}footer b{font-family:var(--serif)}
+.blank{padding:18px 12px;font-size:15px;border-top:1px solid #bea575}
+
+
+@media(max-width:1000px){
+:root{--labelcol:235px;--status:178px}main{padding-inline:26px}.top{margin-inline:-26px}.filters{grid-template-columns:1fr auto;gap:12px 18px}#input{width:100%}header svg{flex-basis:90px;width:90px}h1{font-size:44px}header h2{font-size:24px}header p{font-size:13px}nav{flex-direction:column;gap:4px;font-size:15px}.row{gap:8px}.key{width:104px}.out{padding-right:3px}.cmd b{font-size:15px}#state{gap:3px 12px}.legend em{display:none}
+}
+@media(max-width:735px){
+:root{--labelcol:145px;--status:123px}body{font-size:14px}main{padding:0 15px 22px}.top{margin:0 -15px -16px;padding:4px 13px;height:42px;font-size:12px;letter-spacing:1px}.top span{font-size:14px}
+header{gap:11px;min-height:74px;padding-bottom:6px;flex-wrap:wrap}header svg{flex:0 0 68px;width:68px;height:70px;margin:-5px -7px 0 -7px}h1{font-size:36px;letter-spacing:4px}
+header section{padding-left:12px}header h2{font-size:20px;letter-spacing:1px}header p{display:none}nav{flex-direction:row;font-size:14px;gap:15px}legend,.kicker{font-size:14px}.filters{margin:18px 0 11px;gap:11px}.switch button,#rank button{min-width:32px;font-size:14px;padding:0 6px}.diamond{width:7px;height:7px;vertical-align:1px}
+#quick{font-size:13px;margin-bottom:10px}#quick button{padding:5px 7px}#quick b{font-size:14px;margin-right:2px}
+.headline{flex-wrap:wrap;gap:4px 15px;padding:9px 10px}.headline h2{font-size:19px}#state{justify-content:flex-start;gap:2px 10px}#state b{font-size:21px}#state i,#state em{font-size:13px}#note{font-size:14px;padding:9px 0}
+.cmd{flex-direction:column;align-items:flex-start;gap:2px;padding:4px 0}.cmd b{font-size:14px}.key{justify-content:start}.meta .cmd,.ruler .cmd{flex-direction:row;font-size:13px}.meta .cmd{padding-left:0}.ruler .cmd{justify-content:start}.ruler .out,.ruler .track span{font-size:12px}
+.cursor{display:grid;grid-template-columns:34px minmax(20px,1fr) 34px;gap:5px 10px;padding:7px}.cursor button{width:34px}#tick{grid-column:1/3;grid-row:1;text-align:left;font-size:14px}#jump{grid-column:2/4;grid-row:1;justify-content:flex-end;margin:0;width:max-content;justify-self:end}#jump button{height:29px;font-size:12px}.cursor input{width:100%}
+.legend{gap:4px 12px;font-size:12px}.legend i{width:17px}.out{font-size:12px}.row{gap:5px}.track:after{top:-23px;bottom:-23px}.meta .track:after{top:-12px;bottom:-12px}#caption{display:block;font-size:13px}#caption strong{display:block}.out .num{font-size:14px}footer{gap:5px}
+}
+@media(max-width:560px){
+:root{--labelcol:110px;--status:88px}nav{flex-basis:100%;justify-content:end;margin:-8px 0 2px}header{gap:6px 11px}.filters{grid-template-columns:1fr 112px}.filters>label:first-child,.filters>label:nth-child(3){grid-column:1/-1}.filters fieldset:nth-child(2){grid-area:3/1}.filters fieldset:last-child{grid-area:3/2}
+#rank button{padding:0 3px}.switch{height:36px}select{height:37px;font-size:14px}.headline h2{width:100%}.headline h2:before{width:8px;height:8px}#state{margin:0 0 0 2px}#state em{font-size:12px}.key{font-size:11px;gap:2px;width:106px}kbd{padding:3px 4px;font-size:12px;min-width:21px}.out{padding-right:0}.out .num{font-size:13px}.out .part{display:block}.row{min-height:56px}.row.meta{min-height:39px}.row.ruler{min-height:30px}.track:after{top:-24px;bottom:-24px}.meta .track:after{top:-17px;bottom:-17px}.ruler .track:after{bottom:-5px}.legend{gap:4px 10px}.legend i{width:13px}.meta .cmd{gap:5px}.meta .out{line-height:1.25}.cmd>b{font-size:13px}.out .num{letter-spacing:-.1px}.out .part,.out .num{white-space:nowrap}
+}
+@media(max-width:357px){:root{--labelcol:104px;--status:83px}main{padding-inline:9px}.top{margin-inline:-9px}header h2{font-size:18px}header section{padding-left:6px}h1{font-size:31px}.filters{gap:8px}.diamond{display:none}.legend{gap:5px}.legend span{gap:3px}.meta .cmd{font-size:12px}.meta .out{font-size:11px}.out .num{font-size:12px}.cmd>b{font-size:12px}}
+@media print{body,main{background:white;box-shadow:none}main{padding:0 12px}.noise,.top,nav,#quick,.cursor button,.cursor input,#jump,details{display:none}.row{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<svg class="noise" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><filter id="fibre"><feTurbulence type="fractalNoise" baseFrequency=".71" numOctaves="3" stitchTiles="stitch"/></filter><rect filter="url(#fibre)" width="100%" height="100%"/></svg>
+<main>
+<div class="top">武器操作 <span>03</span></div>
+<header>
+@@SEAL@@
+<h1>太刀</h1>
+<section><h2>连携时机</h2><p>选好起手动作，拖动游标，查看下一招何时能接。</p></section>
+<nav aria-label="连携图"><a href="basic.png">基础与升刃</a><a href="special.png">居合与兜割</a></nav>
+</header>
+<noscript>请在浏览器中启用 JavaScript 查看连携时机。上方两张连携图可直接打开。</noscript>
+<section class="filters" aria-label="起手条件">
+<label><span class="kicker">起手动作</span><select id="action"></select></label>
+<fieldset><legend>起手刃色</legend><div class="switch" id="rank"></div></fieldset>
+<label><span class="kicker">练气、命中与方向</span><select id="example"></select></label>
+<fieldset><legend>操作方式</legend><div class="switch" id="input"><button aria-pressed="true">手柄</button><button aria-pressed="false">键盘</button></div></fieldset>
+</section>
+<div id="quick"><b>常练连携</b></div>
+<article aria-labelledby="move">
+<div class="headline"><h2 id="move"></h2><div id="state"></div></div>
+<p id="note"></p>
+<div class="cursor">
+<output id="tick" for="slider"></output>
+<button id="back" aria-label="前一步">◀</button>
+<input type="range" id="slider" min="0" value="0" step="1" aria-label="当前逻辑步" aria-describedby="legend">
+<button id="forth" aria-label="后一步">▶</button>
+<div id="jump">
+<button id="last" title="上一处判定或连携变化">上个时机</button>
+<button id="next" title="下一处判定或连携变化">下个时机</button>
+</div>
+</div>
+<div class="legend" id="legend">
+<span><i class="pending"></i>预输入</span><span><i class="ok"></i>可衔接</span><span><i class="hold"></i>持续按住</span><span><i class="phase"></i>动作判定</span><span class="pulse-key"><i class="pulse"></i>追击</span>
+<em>点击色带定位，方向键逐步移动</em>
+</div>
+<div id="rails"></div>
+<div id="damage"></div>
+<div id="caption" aria-live="polite"></div>
+</article>
+<details><summary>怎么看动作帧、预输入和出招？</summary>
+<p>横轴按逻辑步计，通常每秒 60 步。按左右键移动滑块，Home 和 End 可到起点与终点。F 是本段动作的帧号。动作加速、循环或中途进入时，帧号与步数会不同。</p>
+<p>色带表示当前画面之后，下一次读取按键时能做什么。粉色斜纹可提前输入，亮红色可衔接，蓝色表示凌越派生。即使能衔接，单键仍可能等待几步，确认是否同时按了其他键。空白时没有这条提示。</p>
+<p>例如特殊纳刀显示 F64，下一步按 B，系统在 F65 记下输入，F75 转入二连斩。右侧写作 F65 → F75。松开、长按和跨动作的操作用等待步数表示。处于“再按”状态时，先松开再按。</p>
+<p>刀刃判定表示刀刃可接触目标的区间。兜割会先登记部位，随后再结算伤害。追击刻度表示在有目标时发出的次数，点选对应帧号可跳转。动作值是招式的基础威力，实际伤害还要计入刃色、武器和命中部位。凌越的附加倍率也会影响结果。</p>
+<p>本页取自模组默认设置下的右上角提示与逐步输入测试。命中选项假定目标在判定范围内，反击选项假定迎击成功。实际战斗的命中停顿、摇杆变化、体力、技能和原生受击会改变时机。图中不模拟这些临场变化。防御判定仅指模组提供的效果，霸体仍会受伤。</p>
+</details>
+<footer><b>讨鬼传 极　·　太刀操作指南</b><span id="count"></span></footer>
+</main>
+<script>
+"use strict";
+const DB=@@DATA@@;
+
+
+const $=id=>document.getElementById(id),action=$("action"),scenario=$("example"),slider=$("slider"),rails=$("rails");
+const names=["无","白","黄","红"],colours=["#baa68466","#ffffff","#f6c140","#cd3043"],directions=["不推方向","前推","右推","后推","左推"];
+const ranks=[],groups=["基础刀法","气刃斩与蓄力","纳刀与居合","见切斩","兜割与解放","赤刃斩","集中突刺","收刀、回避与起身"];
+const cases=[
+ ["特殊纳刀","249_0_0",0,64,0],["蓝色回纳","249_4_0",1,24,0],["居合迎击","252_5_0",1,17,1],
+ ["气刃蓄力","279_0_2",1,24,0],["红刃突刺","230_0_0",3,56,1],["手动下劈","233_0_0",3,8,0],
+ ["落地接解放","237_0_6",3,0,1],["无双斩","295_0_0",2,81,1]
+];
+function family(c){
+ if(c>=460)return 6;
+ if(c==290||c==226)return 3;
+ if(c==295||c>=230&&c<=237)return 4;
+ if(c>=285)return 5;
+ if(c>=249&&c<=253)return 2;
+ if(c>0&&c<195)return 7;
+ if(c==0||[195,200,201,202,209,211,220,221].includes(c))return 0;
+ return 1;
+}
+const presets=groups.map(label=>{const g=document.createElement("optgroup");g.label=label;action.append(g);return g});
+const ids=Object.keys(DB.items);
+for(const id of ids){
+ const c=Number(id.split("_")[0]);
+ presets[family(c)].append(new Option(DB.items[id][0],id));
+}
+let id="249_0_0",clip=249,ctx=[0,100,0,0,0],pad=true,states=[],panels=[],edges=[],pulses=[],pulseButtons=[],rows=[],max=0,at=0,stops=[];
+const add=(parent,tag,cls="",v="")=>{let a=document.createElement(tag);a.className=cls;a.textContent=v;parent.append(a);return a};
+const get=(spans,i,n)=>{const v=spans.find(s=>s[0]<=i&&i<=s[1]);return v?v.slice(2,2+n).map((x,j)=>x+(i-v[0])*(v[2+n+j]||0)):null};
+const range=(v,a,b)=>Math.min(b,Math.max(a,v));
+const frame=i=>get(states,i,7);
+function caption(c){
+ const [r,g,h,f,d]=c;
+ const tally=clip===0||[2,3,232,233,235,249,250,253,279,281,283].includes(clip)||clip<195;
+ const contact=[226,252,290].includes(clip)?"迎击并命中":clip>=460&&clip<=462?"命中破损处":clip===237?"兜割命中":"命中";
+ const miss=[226,252,290].includes(clip)?"未迎击、挥空":clip===237?"兜割未命中":"挥空";
+ return [g?"满练气":"空练气",tally?"":h?contact:miss,f?"集中":"",directions[d]].filter(Boolean).join(" · ");
+}
+function note(){
+ const extra=Number(id.split("_")[1]),h=ctx[2],r=ctx[0],g=ctx[1];
+ const keys=(p,k)=>pad?p:k;
+ if(clip===233)return "腾空后重新按 "+keys("Y 或 RT","L 或单引号键")+" 可提前下劈。一直按住起跳的按键，仍会自然落地。按 "+keys("X、RB 或 A","X、R 或分号键")+" 收刀保留刃色。";
+ if(clip===237)return (id.endsWith("_6")?"手动下劈从落地 F6 进入。":"自然下劈从落地 F0 进入。")+(r===3?(h?"红刃起跳且兜割命中，落地再按 "+keys("RT","单引号键")+" 接练气解放无双斩。":"兜割未命中，不能接练气解放无双斩。"):"需以红刃起跳并命中兜割，才能派生练气解放无双斩。");
+ if(clip===295)return "从红刃兜割接入时已消耗一层，故起手为黄刃。下方显示三段刀刃判定，后续追击须先击中目标，伤害次数随目标位置而变。";
+ if(clip===230)return "突刺前段为 1.5 倍速，F84 起出现判定。"+(r&&h?"本例命中后自动起跳，可切换到「气刃兜割 · 腾空」看空中派生。":"有刃色时命中才会腾空。");
+ if(clip===252)return (extra?"刀镡亮蓝时按 ":"特殊纳刀后按 ")+keys("RT","单引号键")+" 迎击。无敌持续至 F17，F18 起可受伤。迎击成功且回斩命中可升刃。";
+ if(clip===251&&extra)return "纳刀中"+(extra===3?"推方向并":"")+"按 "+keys("B","P")+" 使出二连斩。两次判定分别接触目标，随后自动回纳。";
+ if(clip===249&&extra)return "刀镡在 F75 亮蓝。亮蓝后按 "+keys("RT","单引号键")+" 使出蓝色居合。蓝色只表示可用的居合派生，与刃色无关。";
+ if(clip===249||clip===250)return "纳刀后按 "+keys("Y","L")+" 拔刀，按 "+keys("RT","单引号键")+" 迎击。按 "+keys("B","P")+" 改出二连斩，推方向可踏步，结束后自动回纳。";
+ if(clip===208)return "原地气刃斩Ⅰ的前段为 1.3 倍速。换刃色可比较同一招的时机。移动气刃斩Ⅰ有独立的动作与速度。";
+ if(clip===211)return "上挑斩带有 1.1 倍速的动作段。气刃斩后插入上挑斩时，请选择对应的起手。";
+ if(clip===226||clip===290)return !g?"练气不足时只能短暂避伤，无法迎击。":"无敌和迎击的起止时间不同。成功避开攻击且回斩命中，才可直接衔接大回旋。";
+ if([279,281,283].includes(clip))return "按住 "+keys("RT","单引号键")+" 蓄力。松开时能接的招式随蓄力阶段和方向而变，切换动作后帧号会重新计算。";
+ if(clip>=161&&clip<=168)return "这是宿主自然起身之后的连携。倒地时不能提前纳刀。";
+ if(clip===0)return "持刀、收刀和集中状态的起手不同。切换练气和方向可比较各项派生。";
+ if(clip>=460)return "集中模式下按 "+keys("RB","R")+" 突刺。可破坏的部位与追击目标由宿主实际判定。";
+ return "下方列出本段可能出现的派生。拖动游标或点击色带，查看该时刻能接的招式。";
+}
+function buildChoices(){
+ const candidates=DB.items[id][1].filter(c=>c[0]===ctx[0]),shown=new Set();
+ scenario.replaceChildren();
+ let chosen=Infinity,index=0;
+ for(const [j,c] of candidates.entries()){
+   const title=caption(c);
+   if(shown.has(title))continue;
+   shown.add(title);
+   const delta=Number(c[4]!==ctx[4])*12+Number(c[3]!==ctx[3])*10+Number(c[1]!==ctx[1])*6+Number(c[2]!==ctx[2])*3;
+   if(delta<chosen){chosen=delta;index=j}
+   scenario.add(new Option(title,j));
+ }
+ scenario.value=String(index);
+ ctx=candidates[index];
+}
+function keycap(box,str){
+ box.textContent="";
+ const tokens=str.split(/(\s*\/\s*|\+| )/).map(x=>x.trim()).filter(Boolean);
+ for(const v of tokens){
+   if(/^[A-Z]+$/.test(v)||[";","'","空格"].includes(v)){
+     const face=pad&&/^[ABXY]$/.test(v);
+     add(box,"kbd",face?"face b"+v.toLowerCase():"",v);
+   }else add(box,"span","",v);
+ }
+}
+function choose(key,rank=ctx[0],i=0,want=ctx[2],direct=false){
+ if(!Object.hasOwn(DB.items,key))key="249_0_0";
+ id=key;action.value=id;clip=Number(id.split("_")[0]);
+ const allowed=new Set(DB.items[id][1].map(a=>a[0]));
+ if(!allowed.has(rank))rank=Math.min(...allowed);
+ ranks.forEach((b,j)=>{b.disabled=!allowed.has(j);b.setAttribute("aria-pressed",String(j===rank))});
+ ctx=direct?[rank,100,want,0,0]:[rank,ctx[1],want,ctx[3],ctx[4]];
+ buildChoices();draw(i);
+}
+
+
+function makeTrack(parent,label){
+ const a=add(parent,"button","track");
+ a.type="button";a.setAttribute("aria-label","查看"+label+"的时机");a.tabIndex=-1;
+ function pick(e){
+  const box=a.getBoundingClientRect();
+  update(Math.floor((e.clientX-box.left)/box.width*(max+1)));
+ }
+ a.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){a.setPointerCapture(e.pointerId);pick(e)}});
+ a.addEventListener("pointermove",e=>{if(a.hasPointerCapture(e.pointerId)&&e.buttons===1)pick(e)});
+ a.addEventListener("click",e=>{if(e.detail)pick(e);slider.focus({preventScroll:true})});
+ return a;
+}
+function spans(track,fn){
+ const intervals=[];
+ for(let s=0;s<=max;s++){
+    const kind=fn(s),prev=intervals.at(-1);
+    if(!kind)continue;
+    if(prev&&prev[2]===kind&&prev[1]+1===s)prev[1]=s;
+    else intervals.push([s,s,kind]);
+ }
+ for(const [a,b,kind] of intervals){
+    const seg=add(track,"span",kind);
+    seg.style.left=a*100/(max+1)+"%";seg.style.width=(b-a+1)*100/(max+1)+"%";
+    stops.push(a,b+1);
+ }
+ if(intervals.length)track.title=intervals.map(([a,b,k])=>({pending:"预输入",ok:"衔接",hold:"长按",phase:"生效",pulse:"追击"}[k]||"")+"　步 "+a+"–"+b).join("\n");
+ return intervals;
+}
+function draw(i){
+ [$("input").children[0],$("input").children[1]].forEach((b,j)=>b.setAttribute("aria-pressed",String(pad===(j===0))));
+ [states,panels,edges,pulses]=DB.defs[ctx[5]];
+ max=states.at(-1)[1];slider.max=max;slider.disabled=!max;
+ $("move").textContent=DB.items[id][0];$("note").textContent=note();
+ rails.replaceChildren();rows=[];stops=[0,max];
+ const rule=add(rails,"div","row ruler");
+ add(rule,"div","cmd","按键与派生");
+ const axis=makeTrack(rule,"逻辑步");add(rule,"span","out","现在输入");
+ function ticks(){
+    axis.textContent="";
+    const n=max>0?Math.max(1,Math.min(max,Math.floor(axis.clientWidth/64))):0;
+    for(let j=0;j<=n;j++){
+      const p=Math.round(max*j/(n||1)),tick=add(axis,"span","",String(p));
+      tick.style.left=100*p/(max||1)+"%";tick.style.transform="translateX(-"+(!j?0:j===n?100:50)+"%)";
+    }
+ }
+ ticks();window.onresize=ticks;
+ const samples=Array.from({length:max+1},(_,t)=>frame(t));
+ const defs=[[[235,237].includes(clip)?"登记部位":"刀刃判定",16],["无敌",1],["迎击",2],["霸体",4],["蓝色纳刀",8]];
+ for(const [title,mask] of defs){
+    if(!samples.some(s=>s[4]&mask))continue;
+    const row=add(rails,"div","row meta");
+    add(row,"div","cmd",title);
+    const track=makeTrack(row,title);
+    const active=spans(track,j=>samples[j][4]&mask?"phase":"");
+    const state=add(row,"div","out");
+    rows.push({mask,state,active});
+ }
+ for(let j=1;j<samples.length;j++)if(samples[j].slice(1).some((v,n)=>v!==samples[j-1][n+1]))stops.push(j);
+ const strip=$("damage");strip.textContent="";pulseButtons=[];
+ $("legend").classList.toggle("with-pulses",!!pulses.length);
+ if(pulses.length){
+    const title=clip===237?"兜割追击":clip===295?"解放追击":"居合追击";
+    const row=add(rails,"div","row meta");
+    add(row,"div","cmd",title);
+    const track=makeTrack(row,title);
+    spans(track,j=>pulses.some(x=>x[0]===j)?"pulse":"");
+    const state=add(row,"div","out");
+    rows.push({state,isPulse:true});
+    add(strip,"b","",title+"　");
+    strip.append(clip===295?"三段直斩的基础动作值各为 5。追击按 10、15、22、35 循环三轮，目标移开可能落空。":clip===237?"从落地第 24 步起每 3 步一次。前六次与最后一次的部位补正不同。":"本例在迎击成功后命中同一个目标。");
+    add(strip,"br");
+    for(const [i,phase,raw,mv] of pulses){
+       const pick=add(strip,"button","","F"+samples[i][0]);
+       pick.title="第 "+i+" 步，基础动作值 "+raw+"，计入倍率后 "+mv;
+       pick.onclick=()=>update(i);
+       pulseButtons.push([pick,i]);
+    }
+ }
+ for(const [label,ranges] of panels){
+    const [button,dest,variant,text,p,k]=DB.labels[label];
+    const ice=dest===251&&variant!==0||dest===252&&variant===5;
+    const row=add(rails,"div","row"+(ice?" ice":""));
+    const cmd=add(row,"div","cmd");
+    keycap(add(cmd,"span","key"),pad?p:k);add(cmd,"b","",text);
+    const track=makeTrack(row,text);
+    const bar=spans(track,j=>{
+       const v=get(ranges,j,4);
+       return !v?"":v[0]&1?"pending":button===4100||button===256?"hold":"ok";
+    });
+    const state=add(row,"div","out");
+    rows.push({button,row,state,ranges,bar,text});
+ }
+ if(!panels.length)add(rails,"p","blank",clip===230&&ctx[2]&&ctx[0]?"命中后进入起跳动作。本段没有手动派生。":"本段没有可手动接入的派生。");
+ stops=[...new Set(stops.filter(s=>s<=max))].sort((a,b)=>a-b);
+ update(i);
+}
+function update(i){
+ at=range(Math.round(i),0,max);slider.value=at;
+ const [f,src,speed,aura,flags,tier,hit]=frame(at);
+ const st=$("state");st.textContent="";
+ add(st,"b","","F"+f);add(st,"em","","×"+(speed/100).toFixed(2));
+ add(st,"i","",names[aura]+"刃");
+ if(tier)add(st,"i","","蓄力 "+["","","Ⅱ","Ⅲ","满"][tier]);
+ if(flags&32)add(st,"em","","已命中");
+ const tick=$("tick");tick.textContent="第 ";add(tick,"b","",at);tick.append(" / "+max+" 步");
+ slider.setAttribute("aria-valuetext","第 "+at+" 步，动作帧 "+f);
+ $("back").disabled=at===0;$("forth").disabled=at===max;
+ $("last").disabled=at===0;$("next").disabled=at===max;
+ rails.style.setProperty("--cursor",100*(at+.5)/(max+1)+"%");
+ let active=0,pre=0;
+ for(const [btn,t] of pulseButtons)btn.classList.toggle("now",t===at);
+ for(const r of rows){
+    const o=r.state;o.textContent="";
+    if(r.isPulse){
+       const n=pulses.findIndex(x=>x[0]===at);
+       const up=pulses.find(x=>x[0]>at);
+       if(n>=0){add(o,"b","","第 "+(n+1)+" 次");add(o,"span","part","　动作值 "+pulses[n][2])}
+       else add(o,"span","off",up?"第 "+up[0]+" 步触发":"追击结束");
+       continue;
+    }
+    if(r.mask){
+       const interval=r.active.find(x=>x[0]<=at&&x[1]>=at);
+       if(interval){
+          const a=frame(interval[0])[0],b=frame(interval[1])[0];
+          const edge=r.mask===16?edges.find(x=>x[0]<=at&&x[1]>=at):null;
+          add(o,"b","",edge&&edge[3]?"动作值 "+edge[3]:r.mask===16?"第 "+(hit+1)+" 段":"生效");
+          if(a<=b)add(o,"span","part","　F"+a+"–"+b);
+       }else{
+          const upcoming=r.active.find(s=>s[0]>at);
+          add(o,"span","off",upcoming?"第 "+upcoming[0]+" 步起":"已结束");
+       }
+       continue;
+    }
+    const v=get(r.ranges,at,4);
+    r.row.classList.toggle("live",!!v);r.row.classList.toggle("now",!!v&&!(v[0]&1));
+    if(!v){
+      const up=r.bar.find(s=>s[0]>at);
+      add(o,"span","off",up?"第 "+up[0]+" 步起":"已过窗口");continue;
+    }
+    const [how,delay,press,dispatch]=v;
+    active++;if(how&1)pre++;
+    const tag=(how&2?"再按":"")+(how&1?"预输入":r.button===4100||r.button===256?"按住":r.button===0?"松开":"衔接");
+    let words=press>=0&&dispatch>=0?"F"+press+(dispatch===press?"":" → F"+dispatch):delay?"等待 "+delay+" 步":r.button===256?"待机中":"下一步";
+    add(o,"b","",tag);add(o,"span","num part","　"+words);
+    o.title=delay?"输入后还需 "+delay+" 个逻辑步":"";
+ }
+ const cap=$("caption");cap.textContent="";
+ add(cap,"strong","",active?"当前可输入 "+active+" 项"+(pre?"，其中 "+pre+" 项可预输入":""):"当前不能手动接招");
+ add(cap,"span","","按键帧 → 衔接帧　·　横轴每步通常为 1/60 秒");
+}
+names.forEach((v,j)=>{
+ const btn=add($("rank"),"button");btn.setAttribute("aria-label",v+"刃");
+ const d=add(btn,"i","diamond");d.style.background=colours[j];btn.append(v);
+ btn.onclick=()=>choose(id,j,at);ranks.push(btn);
+});
+for(const [title,key,rank,i,h] of cases)add($("quick"),"button","",title).onclick=()=>choose(key,rank,i,h,true);
+action.onchange=()=>choose(action.value,ctx[0],0,1,true);
+scenario.onchange=()=>{ctx=DB.items[id][1].filter(x=>x[0]===ctx[0])[Number(scenario.value)];draw(at)};
+Array.from($("input").children).forEach((b,i)=>b.onclick=()=>{pad=!i;draw(at)});
+slider.oninput=()=>update(Number(slider.value));
+$("back").onclick=()=>update(at-1);$("forth").onclick=()=>update(at+1);
+$("last").onclick=()=>update(stops.filter(s=>s<at).at(-1)??0);
+$("next").onclick=()=>update(stops.find(s=>s>at)??max);
+document.addEventListener("keydown",e=>{
+ if(!["ArrowRight","ArrowLeft"].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.target.matches("select,input,textarea,[contenteditable]"))return;
+ e.preventDefault();update(at+(e.key==="ArrowRight"?1:-1));
+});
+$("count").textContent=ids.length+" 组动作　·　"+ids.reduce((sum,key)=>sum+DB.items[key][1].length,0)+" 种起手条件　·　默认设置";
+choose("249_0_0",0,64,0,true);
+</script>
+</body>
+</html>

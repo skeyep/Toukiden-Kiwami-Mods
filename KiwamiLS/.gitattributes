@@ -1,0 +1,7 @@
+# Preserve the release documents, controller and default INI exactly.
+README.md -text
+distribution/Manage.ps1 -text
+distribution/defaults.ini -text
+manual/*.png binary
+manual/*.html text eol=lf
+manual/*.svg text eol=lf
