@@ -1,0 +1,15 @@
+本项目使用下列字体生成部分点阵、位图和贴图文字。包内不包含 TTF 字体文件。
+The following fonts were used to render bitmap lettering and glyph cells.
+The original font files are not included.
+
+ChillKai 2.000 / 寒蝉楷体
+Copyright (c) 2018-2022 ChillType.
+(c)2022 Ministry of Digital Affairs.
+License for this use: SIL Open Font License, Version 1.1.
+
+Ma Shan Zheng / 马善政
+Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
+Source: https://github.com/google/fonts/tree/main/ofl/mashanzheng
+License: SIL Open Font License, Version 1.1.
+
+The complete license text is in OFL.txt.
