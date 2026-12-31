@@ -330,6 +330,17 @@ namespace KiwamiManager {
                          op==ActionKind.Remove?"正在卸载":op==ActionKind.Disable?"正在停用":"正在启用";
             Work(label+mod.Name,()=>Modules.Apply(root,mod,op,file),op==ActionKind.Check?mod.Name+"检查通过":null);
         }
+        void SteamOptions(object sender,RoutedEventArgs e) {
+            try {
+                string option=Launch.Options(typeof(App).Assembly.Location);
+                Ask("从 Steam 库启动","复制",()=>{
+                    try {
+                        Clipboard.SetText(option);
+                        Notice("已复制启动选项","粘贴到《讨鬼传 极》属性 → 通用 → 启动选项。\n原有参数用空格隔开，保留在末尾。\n设置后可关闭管理器，直接从 Steam 开始游戏。");
+                    } catch(Exception ex) {Notice("复制失败",ex.Message);}
+                },"在 Steam 库右键《讨鬼传 极》→ 属性 → 通用 → 启动选项。\n把命令放在原有参数前，用空格隔开。\n已有 %command% 时请勿重复添加，详见 README.txt。\n请保留管理器位置，移动后重新复制。");
+            } catch(Exception ex) {Notice("无法生成启动选项",ex.Message);}
+        }
         void Play(object sender,RoutedEventArgs e) {
             if(EnsureRoot()){string root=GameRoot;Work("启动游戏",()=>Game.Launch(root,false));}
         }

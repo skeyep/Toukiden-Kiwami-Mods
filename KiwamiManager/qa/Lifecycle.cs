@@ -23,7 +23,36 @@ class Lifecycle {
         try {a();} catch(InvalidOperationException){return;}
         throw new Exception("operation should have been rejected");
     }
+    static readonly string[] Custom={"-test","中文 路径","", "a\"b", @"D:\mod files\", @"\\", "A & B | C", "%TEMP%"};
+    static string Encode(string[] args)=>String.Join(",",args.Select(a=>Convert.ToBase64String(Encoding.UTF8.GetBytes(a))));
+    static void SteamChecks() {
+        string manager=@"D:\工具 & Mods\KiwamiManager.exe";
+        Require(KiwamiManager.Launch.Options(manager)=="\""+manager+"\" --steam %command%","invalid Steam option");
+        MustFail(()=>KiwamiManager.Launch.Options(@"D:\%COMMAND%\KiwamiManager.exe"));
+        foreach(string entry in new[]{"%command%",manager,"steam://rungameid/363130",Launcher,"",Tw})
+            MustFail(()=>KiwamiManager.Launch.Steam(new[]{entry},true));
+        MustFail(()=>KiwamiManager.Launch.Steam(new string[0],true));
+        string arguments=String.Join(" ",Custom.Select(KiwamiManager.Launch.Quote));
+        var output=Packages.Execute(typeof(Lifecycle).Assembly.Location,"echoargs "+arguments,AppDir,Encoding.ASCII);
+        Require(output.Trim()==Encode(Custom),"argument round trip");
+        Console.WriteLine("Steam option, invalid commands and Windows argument round trip passed.");
+    }
+    static void SteamPlan(string target,string subdir="") {
+        string launcher=At(Launcher);
+        var command=new[]{launcher}.Concat(Custom).ToArray();
+        var plan=KiwamiManager.Launch.Steam(command,true);
+        string cwd=subdir.Length==0 ? dir : At(subdir);
+        Require(plan.FileName==At(target) && plan.WorkingDirectory==cwd && !plan.UseShellExecute &&
+            plan.EnvironmentVariables["SteamAppId"]=="363130" && plan.EnvironmentVariables["SteamGameId"]=="363130" &&
+            plan.Arguments==String.Join(" ",Custom.Select(KiwamiManager.Launch.Quote)),"unexpected Steam plan");
+        // Start a fresh copy of the shipping WinExe, with an unrelated current directory and no UI.
+        string text=Packages.Execute(Path.Combine(AppDir,"KiwamiManager.exe"),
+            "--steam-check "+KiwamiManager.Launch.Quote(launcher),AppDir,Encoding.UTF8);
+        Require(text.Trim()=="EXE="+At(target)+"\r\nCWD="+cwd,"headless startup: "+text);
+        Console.WriteLine("Steam check -> "+target+" / "+(subdir.Length==0?"root":subdir));
+    }
     static void SettingChecks(){
+        SteamChecks();
         using(var stage=new Stage()){
             Exclusive(stage.Root,()=>{
                 var same=Task.Run(()=>{
@@ -86,12 +115,14 @@ class Lifecycle {
         Require(Packages.Identify(archive)==Sword,"sword archive not recognized");
         SwordConflicts(archive);
         Step(Sword,ActionKind.Install,State.On,archive);
+        if(!File.Exists(At("LINKDATA0.BIN")))SteamPlan(Tw);
         Step(Sword,ActionKind.Check,State.On);
         MustFail(()=>Apply(dir,Sword,ActionKind.Install,archive));
         string proxy=At("dinput8.dll"),held=At("proxy.fixture");
         File.Move(proxy,held);
         try {
             Require(Read(dir,Sword).State==State.Unknown,"partial sword pair not recognized");
+            MustFail(()=>KiwamiManager.Launch.Steam(new[]{At(Launcher)},true));
             MustFail(()=>Apply(dir,Sword,ActionKind.Enable));
         }finally{ File.Move(held,proxy); }
         string config=At(@"KiwamiLS\settings.ini");
@@ -198,6 +229,7 @@ class Lifecycle {
         }
     }
     static void Run(string[] args) {
+        if(args.Length>0 && args[0]=="echoargs"){Console.WriteLine(Encode(args.Skip(1).ToArray()));return;}
         if(args.Length==1 && args[0]=="settings"){SettingChecks();return;}
         dir=Path.GetFullPath(args[0]); Guard();
         string original=Path.Combine(Path.GetDirectoryName(dir),"original-inventory.txt");
@@ -206,9 +238,11 @@ class Lifecycle {
         if(args[1]=="sword"){
             Require(Read(dir,Sword).State==State.Empty,"Expected clean fixture.");
             var before=CoreFiles();
+            SteamPlan(Launcher);
             SwordChecks(args[2]);
             Step(Sword,ActionKind.Disable,State.Off);
             Step(Sword,ActionKind.Remove,State.Empty);
+            SteamPlan(Launcher);
             Require(CoreFiles()==before,"Sword-only restore failed");
             Console.WriteLine("Sword-only restore passed.");
             return;
@@ -220,6 +254,7 @@ class Lifecycle {
             Step(Hits,ActionKind.Remove,State.Empty);
             Require(Read(dir,Sword).State==State.On,"Removing Hits affected Sword.");
             Step(Sword,ActionKind.Remove,State.Empty);
+            SteamPlan(Launcher);
             Require(CoreFiles()==File.ReadAllText(original),"changed original files");
             Console.WriteLine("All original paths, sizes and SHA-256 values identical.");
             return;
@@ -245,18 +280,31 @@ class Lifecycle {
         Step(Hits,ActionKind.Show,State.On);
         Require(File.ReadAllText(settings)==custom,"show changed other settings");
         Step(Hits,ActionKind.Check,State.On);
+        SteamPlan(Launcher);
         Step(Chinese,ActionKind.Install,State.On,zh);
         Step(Chinese,ActionKind.Check,State.On);
+        SteamPlan(Tw,@"KiwamiZH\assets");
         SwordChecks(args[4]);
         Require(Read(dir,Hits).State==State.On && File.ReadAllText(settings)==custom &&
                 Read(dir,Chinese).State==State.On,"Sword changed another mod");
         Require(Chinese.Command(dir,"route").Contains("CWD="+At(@"KiwamiZH\assets")),"ZH routing");
         Game.Launch(dir,true);
+        SteamPlan(Tw,@"KiwamiZH\assets");
+        SteamPlan(Tw,@"KiwamiZH\assets");
         Step(Hits,ActionKind.Disable,State.Off);
+        SteamPlan(Tw,@"KiwamiZH\assets");
         Require(Read(dir,Chinese).State==State.On,"cross activation");
         Step(Chinese,ActionKind.Disable,State.Off);
         Game.Launch(dir,true);
+        SteamPlan(Tw);
+        Step(Sword,ActionKind.Disable,State.Off);
+        SteamPlan(Launcher);
+        Step(Chinese,ActionKind.Enable,State.On);
+        SteamPlan(Tw,@"KiwamiZH\assets");
+        Step(Chinese,ActionKind.Disable,State.Off);
+        Step(Sword,ActionKind.Enable,State.On);
         Step(Hits,ActionKind.Enable,State.On);
+        SteamPlan(Tw);
         Require(File.ReadAllText(settings)==custom,"config not preserved");
         Step(Chinese,ActionKind.Enable,State.On);
         Step(Hits,ActionKind.Remove,State.Empty);

@@ -15,8 +15,9 @@ namespace KiwamiManager {
         public static readonly string AppDir = AppDomain.CurrentDomain.BaseDirectory;
         public const string Tw = "ToukidenKiwami_tw.exe";
         public const string Launcher = "ToukidenKiwamiLauncher.exe";
+        internal const string TraditionalHash="4D63F5B47D0E15A8DC182BCA186DF778CEE1AD4C3AD540B0A9EDC030B298F7B2";
         static readonly Dictionary<string,string> Builds = new Dictionary<string,string>{
-            {Tw,"4D63F5B47D0E15A8DC182BCA186DF778CEE1AD4C3AD540B0A9EDC030B298F7B2"},
+            {Tw,TraditionalHash},
             {"ToukidenKiwami_ja.exe","82552C0A99AA1566CC82436154A4E8A948DBC34EF18E964C56A6065C2B183185"},
             {"ToukidenKiwami_en.exe","035A09F40AB7768C64E694AF2DC35AA94FD9A4B764E3C627235DC20B2BC9BB73"}
         };
@@ -130,24 +131,7 @@ namespace KiwamiManager {
             }
         }
         public static void Launch(string root, bool testOnly) {
-            Exclusive(root,()=>{LaunchCore(root,testOnly);return true;});
-        }
-        static void LaunchCore(string root,bool testOnly) {
-            Closed(root);
-            var zh = Modules.Read(root,Modules.Chinese);
-            Require(zh.State != State.Unknown,"简中安装不完整，请先检查。");
-            if (zh.State == State.On) {
-                Modules.Chinese.Command(root,testOnly ? "route" : "launch");
-                return;
-            }
-            var file=Child(root,Launcher);
-            if (Matches(file,"A7BCA9FF4E20694F6BD49F475A777060490B3CED9D346338FF94FEB4AFA569AE")) {
-                if(!testOnly) Process.Start(new ProcessStartInfo(file){WorkingDirectory=root,UseShellExecute=false});
-            } else {
-                Require(SteamRoots().Any(p=>String.Equals(Validate(p),root,StringComparison.OrdinalIgnoreCase)),
-                    "未找到游戏启动器。");
-                if(!testOnly) Process.Start(new ProcessStartInfo("steam://rungameid/363130"){UseShellExecute=true});
-            }
+            Exclusive(root,()=>KiwamiManager.Launch.Run(root,new string[0],testOnly));
         }
     }
 }

@@ -247,6 +247,10 @@ class WindowChecks {
             Invoke(win.RowButtons[2]);Invoke(Option("卸载"));Invoke(At<Button>("Cancel"));
             Expect(Modules.Read(root,Modules.Sword).State==State.On,"expected sword on");
             CheckSwordSettings();
+            Invoke(At<Button>("SteamButton"));Capture("steam");
+            Expect(At<TextBlock>("Details").Text.Contains("%command%") &&
+                At<Button>("Accept").Content.ToString()=="复制","Missing Steam launch guidance");
+            Invoke(At<Button>("Cancel"));
             Invoke(At<Button>("FolderButton"));Capture("folder");
             win.ImportFile(Path.Combine(root,"unrelated.txt"));
             Expect(At<Canvas>("Sheet").IsVisible,"menu remains modal");

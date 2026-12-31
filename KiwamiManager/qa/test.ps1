@@ -30,7 +30,7 @@ if($isolated){
 [void][IO.Directory]::CreateDirectory($out)
 & "$root\build.ps1" -BuildOnly
 $flags=@('/nologo','/utf8output','/codepage:65001','/platform:x64','/langversion:7.3','/optimize+','/warnaserror+')
-& $compiler @flags /r:System.IO.Compression.dll "/out:$out\Lifecycle.exe" "$root\Game.cs" "$root\Modules.cs" "$root\Longsword.cs" "$root\Packages.cs" "$root\HitSettings.cs" "$root\qa\Lifecycle.cs"
+& $compiler @flags /r:System.IO.Compression.dll "/out:$out\Lifecycle.exe" "$root\Game.cs" "$root\Launch.cs" "$root\Modules.cs" "$root\Longsword.cs" "$root\Packages.cs" "$root\HitSettings.cs" "$root\qa\Lifecycle.cs"
 if($LASTEXITCODE){throw 'Lifecycle test build failed'}
 & "$out\Lifecycle.exe" settings
 if($LASTEXITCODE){throw 'Settings check failed'}
@@ -42,10 +42,12 @@ if($LASTEXITCODE){throw 'Window check build failed'}
 $small=Join-Path $out 'quick\test-game'
 [void][IO.Directory]::CreateDirectory($small)
 [IO.File]::Copy("$game\ToukidenKiwami_tw.exe","$small\ToukidenKiwami_tw.exe",$false)
+[IO.File]::Copy("$game\ToukidenKiwamiLauncher.exe","$small\ToukidenKiwamiLauncher.exe",$false)
 [IO.File]::WriteAllText("$small\controller.ini","fixture, preserve: mapping")
 [IO.File]::WriteAllText("$small\unrelated.txt","fixture, preserve: extra user content")
 & "$out\Lifecycle.exe" $small sword "$pkgs\$sword"
 if($LASTEXITCODE){throw 'Independent sword operation failed'}
+& "$PSScriptRoot\steam.ps1" -WorkDir $out
 foreach($v in '1.0.2','1.0.3'){
     $old="$pkgs\KiwamiHits-$v.zip"
     if(!(Test-Path -LiteralPath $old)){continue}
