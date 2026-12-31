@@ -1,6 +1,6 @@
 # 维护伤害跳字
 
-[玩家说明](../README.md) · [发布包与校验值](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/tag/KiwamiHits-v1.0.2)
+[玩家说明](../README.md) · [发布包与校验值](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/tag/KiwamiHits-v1.0.3)
 
 `KiwamiHits` 是独立的 Windows x64 工程。在本目录的上一级，即包含 `build.ps1` 的目录，使用 PowerShell 7。仅构建和离线测试时，无需安装游戏、太刀或简中。
 
@@ -34,12 +34,14 @@ pwsh -NoProfile -File .\tools\package.ps1
 
 已有 Steam 游戏时，将 `$game` 设为游戏目录，传入 `-GameRoot $game` 可额外核对三个语言版本和原版攻击表。修改招式表后先用 `py -3.14 -B -X utf8 .\names\generate_names.py --game "$game" --write` 重建并提交 `move_data.inc`，重新生成字库。独立运行 `py -3.14 -B -X utf8 .\qa\check_captures.py` 可复核文本样本。`--full` 另需本机私有联动记录。`check_longsword.py` 只用于对照本地可选太刀开发目录。
 
+带太刀联调时，给 `qa\test.ps1` 加 `-SwordRoot` 并传入太刀安装目录或原包内的 `data`。测试从默认刀柄缓存建立索引，再用插件自己的 C++ 识别函数读取两套缓存。开发目录中有动作表时，还会核对攻击覆盖、名称、同动作分支以及各版刀柄的意外冲突。测试只读这些输入。
+
 ## 发版前
 
 `$sandbox` 应指向游戏外的专用测试目录。以下命令只在各自新建的子目录验证打包、启停、卸载和冲突处理。读取原版英文、繁中程序作为版本校验样本，键位、存档和其他模组使用模拟文件。完成后可移除这些临时子目录。
 
 ```powershell
-$zip = (Resolve-Path '.\dist\KiwamiHits-1.0.2.zip').Path
+$zip = (Resolve-Path '.\dist\KiwamiHits-1.0.3.zip').Path
 .\qa\test_package.ps1 -GameRoot $game -Sandbox $sandbox -Package $zip
 .\qa\test_manager.ps1 -GameRoot $game -Sandbox $sandbox -Package $zip
 Get-FileHash -LiteralPath $zip

@@ -133,6 +133,6 @@ void initialize(HMODULE owner) noexcept {
         report("hook install %d",int(result));return;
     }
     installed=true;
-    report("KiwamiHits 1.0.2 build=%08x motionRefs=%u enabled=%d",version->timestamp,count,int(config.enabled));
+    report("KiwamiHits 1.0.3 build=%08x motionRefs=%u enabled=%d",version->timestamp,count,int(config.enabled));
 }
 } // namespace kh

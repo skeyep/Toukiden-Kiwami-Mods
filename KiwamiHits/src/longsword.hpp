@@ -15,8 +15,9 @@ struct Clip {
     const wchar_t* label;
     unsigned frames = 0, bones = 0;
     unsigned char prefix[768]{};
-    // 341 and 349 have the same duration and the same first 18,400 bytes.
-    static constexpr unsigned branchOffset=18400;
+    // 341 and 349 have identical prefixes. Their first differing record also
+    // changes with grip length. This later record stays fixed for each move.
+    static constexpr unsigned branchOffset=28896;
     unsigned char branch[32]{};
     bool fork() const noexcept {return id==341u || id==349u;}
     bool matches(const unsigned char* data) const noexcept {
@@ -45,18 +46,14 @@ inline Clip clips[] = {
     {469,L"集中追击·右"},{473,L"集中追击·后"}
 };
 inline unsigned loaded{};
-inline unsigned load(HMODULE self) noexcept {
+inline unsigned loadCache(const wchar_t* cache) noexcept {
     loaded=0;
     for(auto& c:clips)c.frames=c.bones=0;
-    wchar_t root[MAX_PATH+1]{},file[MAX_PATH+80]{};
-    if(!GetModuleFileNameW(self,root,MAX_PATH)) return 0;
-    wchar_t* cut=wcsrchr(root,L'\\');
-    if(!cut) return 0;
-    *cut=0;
-    swprintf_s(file,L"%s\\KiwamiLS\\motion\\cache\\inplace",root);
-    if(GetFileAttributesW(file)==INVALID_FILE_ATTRIBUTES) return 0;
+    wchar_t file[MAX_PATH+80]{};
+    if(!cache || wcslen(cache)+16>=_countof(file) ||
+       GetFileAttributesW(cache)==INVALID_FILE_ATTRIBUTES) return 0;
     for(auto& c:clips) {
-        swprintf_s(file,L"%s\\KiwamiLS\\motion\\cache\\inplace\\%u.g2a",root,c.id);
+        swprintf_s(file,L"%s\\%u.g2a",cache,c.id);
         FILE* stream=nullptr;
         if(_wfopen_s(&stream,file,L"rb")) continue;
         unsigned h[7]{};
@@ -77,6 +74,15 @@ inline unsigned load(HMODULE self) noexcept {
         fclose(stream);
     }
     return loaded;
+}
+inline unsigned load(HMODULE self) noexcept {
+    wchar_t root[MAX_PATH+1]{},cache[MAX_PATH+80]{};
+    DWORD n=GetModuleFileNameW(self,root,MAX_PATH);
+    wchar_t* cut=n && n<MAX_PATH?wcsrchr(root,L'\\'):nullptr;
+    if(!cut) return loadCache(nullptr);
+    *cut=0;
+    swprintf_s(cache,L"%s\\KiwamiLS\\motion\\cache\\inplace",root);
+    return loadCache(cache);
 }
 // KiwamiLS uses the stock sword row and passes mv/basePower in its game
 // event. Use this only as a label discriminator. It is never a damage value.

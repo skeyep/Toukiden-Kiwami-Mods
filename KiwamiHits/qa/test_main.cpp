@@ -160,7 +160,11 @@ void letters() {
     hit.move=L"无 字";assert(!text.make(hit));
     ls::Clip c{349,L"跳跃气刃斩"};
     unsigned char data[ls::Clip::branchOffset+32]{};
-    assert(c.matches(data)); ++data[ls::Clip::branchOffset]; assert(!c.matches(data));
+    assert(c.matches(data));
+    // Changing only the grip-specific record must not alter the move name.
+    static_assert(ls::Clip::branchOffset>18400);
+    ++data[18400]; assert(c.matches(data));
+    ++data[ls::Clip::branchOffset]; assert(!c.matches(data));
 }
 void geometry() {
     khcam::Frame camera={{{1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,0,1}}};
