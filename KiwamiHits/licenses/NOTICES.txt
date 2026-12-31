@@ -1,0 +1,20 @@
+KiwamiHits 1.0.0
+
+MinHook v1.3.4
+https://github.com/TsudaKageyu/minhook
+See MinHook.txt for copyright and license notices including HDE.
+
+The overlay contains a fixed, rendered glyph atlas. The original fonts are not bundled.
+The font name-table notices for the locally rendered faces follow.
+
+Source Han Serif SC Heavy 2.003
+© 2017-2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+https://github.com/adobe-fonts/source-han-serif
+See SourceHanSerif-OFL.txt
+
+Montserrat Black 9.000
+Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+https://github.com/JulietaUla/Montserrat
+See Montserrat-OFL.txt
+
+This is an unofficial fan-made add-on. The game, manuals and optional third-party mods are not included.

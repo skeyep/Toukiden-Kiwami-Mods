@@ -1,0 +1,10 @@
+6785828/1 KiwamiHits 1.0.0 build=560897f6 motionRefs=68 enabled=1
+6871546/1 hit action=150 row=0 logical=0 clip=-1 move=拔刀攻击 hp=420->381 part=0 partLoss=0 amount=39 crit=0 pos=7573.7,1397.8,10054.1 calc=39.271
+6871578/1 D3D11 1920x1080 format=91 flags=0 glyphs=164 hr=00000000
+6871578/1 draw 1920x1080 visible=1 origin=1070.0,647.2 center=1070.0,584.3 ok=1
+6872281/1 hit action=112 row=6 logical=6 clip=-1 move=速攻击❷ hp=381->350 part=0 partLoss=0 amount=31 crit=0 pos=7719.2,1375.7,9958.3 calc=31.517
+6872296/1 draw 1920x1080 visible=2 origin=908.0,677.5 center=908.0,621.9 ok=1
+6872953/1 hit action=105 row=4 logical=4 clip=-1 move=速攻击❸ hp=350->319 part=0 partLoss=0 amount=31 crit=0 pos=7816.0,1373.6,10049.9 calc=31.517
+6872984/1 draw 1920x1080 visible=2 origin=1050.8,683.4 center=1050.8,621.0 ok=1
+6873687/1 hit action=107 row=5 logical=5 clip=-1 move=速攻击❹ hp=319->277 part=0 partLoss=0 amount=42 crit=0 pos=7899.4,1360.7,10037.0 calc=42.373
+6873703/1 draw 1920x1080 visible=2 origin=1018.2,698.5 center=1018.2,642.4 ok=1

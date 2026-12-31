@@ -1,0 +1,27 @@
+# Local output only. Each project owns its source inputs and package allowlist.
+**/.vs/
+**/__pycache__/
+**/.venv/
+**/build/
+**/dist/
+**/obj/
+**/evidence/
+**/*.user
+**/*.suo
+**/*.pdb
+**/*.obj
+**/*.zip
+**/*.7z
+**/*.log
+**/*.tmp
+**/*.exe
+**/*.dll
+**/*.g2a
+**/*.g1l
+**/*.wmv
+**/*.mp4
+**/LINKDATA*
+**/DATASYS.BIN
+**/settings.ini
+**/.env
+**/.env.*

@@ -1,0 +1,5 @@
+# Python 3.14, Windows x64. Used only when rendering the glyph atlas.
+numpy==2.5.3
+opencv-python-headless==5.0.0.93
+Pillow==12.2.0
+fonttools==4.63.0

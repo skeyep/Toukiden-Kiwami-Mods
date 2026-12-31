@@ -1,0 +1,24 @@
+11963984/1 KiwamiHits 1.0.2 build=5608987e motionRefs=68 enabled=1
+12047546/1 hit action=480 row=2 logical=2 clip=200 move=踏步斩 hp=420->383 part=0 partLoss=0 amount=37 crit=0 pos=7380.9,1393.4,9989.2 calc=37.720 mv=24
+12047578/1 D3D11 1920x1080 format=91 flags=0 glyphs=184 hr=00000000
+12047578/1 draw 1920x1080 visible=1 origin=947.8,652.3 center=947.8,589.5 ok=1
+12048406/1 hit action=480 row=2 logical=2 clip=211 move=上挑斩 hp=383->355 part=0 partLoss=0 amount=28 crit=0 pos=7465.2,1346.2,10058.5 calc=28.415 mv=18
+12048437/1 draw 1920x1080 visible=2 origin=1041.8,733.3 center=1041.8,670.8 ok=1
+12049453/1 hit action=480 row=2 logical=2 clip=209 move=突刺 hp=355->327 part=0 partLoss=0 amount=28 crit=0 pos=7692.6,1334.2,10005.3 calc=28.415 mv=18
+12049484/1 draw 1920x1080 visible=1 origin=919.9,721.3 center=919.9,658.8 ok=1
+12091750/1 hit action=0 row=2 logical=2 clip=200 move=踏步斩 hp=327->290 part=0 partLoss=0 amount=37 crit=0 pos=7630.7,1431.2,10023.9 calc=37.720 mv=24
+12091765/1 draw 1920x1080 visible=1 origin=931.5,586.9 center=931.5,531.3 ok=1
+12093125/1 hit action=0 row=2 logical=2 clip=201 move=直斩 hp=290->262 part=0 partLoss=0 amount=28 crit=0 pos=7693.6,1414.3,10011.2 calc=28.415 mv=18
+12093156/1 draw 1920x1080 visible=1 origin=879.8,617.7 center=879.8,555.2 ok=1
+12094250/1 hit action=0 row=2 logical=2 clip=195 move=逆袈裟斩 hp=262->212 part=0 partLoss=0 amount=50 crit=0 pos=7816.2,1315.8,9917.4 calc=50.127 mv=32
+12094265/1 draw 1920x1080 visible=1 origin=710.1,778.2 center=710.1,722.6 ok=1
+12096015/1 hit action=0 row=2 logical=2 clip=208 move=气刃斩Ⅰ hp=212->164 part=0 partLoss=0 amount=48 crit=0 pos=7994.9,1352.3,10004.3 calc=48.576 mv=31
+12096046/1 draw 1920x1080 visible=1 origin=873.4,693.3 center=873.4,630.8 ok=1
+12097203/1 hit action=0 row=2 logical=2 clip=210 move=气刃斩Ⅱ hp=164->117 part=0 partLoss=0 amount=47 crit=0 pos=7890.0,1411.7,9831.4 calc=47.025 mv=30
+12097234/1 draw 1920x1080 visible=1 origin=551.3,615.4 center=551.3,552.9 ok=1
+12101046/1 hit action=0 row=2 logical=2 clip=213 move=气刃大回旋斩 hp=117->58 part=0 partLoss=0 amount=59 crit=0 pos=8040.7,1353.5,9885.0 calc=59.432 mv=38
+12101078/1 draw 1920x1080 visible=1 origin=503.7,759.6 center=503.7,696.8 ok=1
+12125296/1 hit action=184 row=8 logical=9 clip=-1 move=翻身斩 hp=58->27 part=0 partLoss=0 amount=31 crit=0 pos=8169.7,1345.1,9770.7 calc=31.517 mv=0
+12125312/1 draw 1920x1080 visible=1 origin=828.7,789.0 center=828.7,732.9 ok=1
+12143015/1 hit action=0 row=2 logical=2 clip=209 move=突刺 hp=27->1 part=0 partLoss=0 amount=26 crit=0 pos=8147.1,1347.5,9534.4 calc=28.415 mv=18
+12143046/1 draw 1920x1080 visible=1 origin=659.9,750.8 center=659.9,688.4 ok=1

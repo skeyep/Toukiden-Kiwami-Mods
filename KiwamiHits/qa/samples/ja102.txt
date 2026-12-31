@@ -1,0 +1,14 @@
+11019390/1 KiwamiHits 1.0.2 build=56089783 motionRefs=0 enabled=1
+11076140/1 hit action=150 row=0 logical=0 clip=-1 move=拔刀攻击 hp=420->381 part=0 partLoss=0 amount=39 crit=0 pos=7509.4,1396.5,10054.2 calc=39.271 mv=0
+11076171/1 D3D11 1280x720 format=91 flags=0 glyphs=184 hr=00000000
+11076171/1 draw 1280x720 visible=1 origin=708.5,432.9 center=708.5,391.2 ok=1
+11076875/1 hit action=184 row=7 logical=8 clip=-1 move=翻身斩 hp=381->350 part=0 partLoss=0 amount=31 crit=0 pos=7748.9,1332.9,9937.2 calc=31.517 mv=0
+11076890/1 draw 1280x720 visible=2 origin=603.0,507.1 center=603.0,470.0 ok=1
+11090609/1 hit action=166 row=25 logical=27 clip=-1 move=真空斩 hp=350->257 part=0 partLoss=0 amount=93 crit=0 pos=7916.1,1354.8,10024.5 calc=93.551 mv=0
+11090625/1 draw 1280x720 visible=1 origin=728.1,479.7 center=728.1,442.3 ok=1
+11091296/1 hit action=173 row=27 logical=29 clip=-1 move=真空斩·追击 hp=257->210 part=0 partLoss=0 amount=47 crit=0 pos=7949.9,1347.4,10157.7 calc=47.025 mv=0
+11091296/1 draw 1280x720 visible=2 origin=815.1,500.3 center=815.1,468.3 ok=1
+11125265/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=179->148 part=0 partLoss=0 amount=31 crit=0 pos=8156.5,1410.7,10429.1 calc=31.517 mv=0
+11125296/1 draw 1280x720 visible=1 origin=835.6,448.2 center=835.6,373.6 ok=1
+11134406/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=148->117 part=0 partLoss=0 amount=31 crit=0 pos=8168.9,1410.5,10540.9 calc=31.517 mv=0
+11134437/1 draw 1280x720 visible=1 origin=847.2,458.5 center=847.2,416.9 ok=1

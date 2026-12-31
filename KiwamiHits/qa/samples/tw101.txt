@@ -1,0 +1,79 @@
+7654906/1 KiwamiHits 1.0.1 build=5608987e motionRefs=68 enabled=1
+8129484/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=200->111 part=0 partLoss=0 amount=89 crit=1 pos=5085.4,1426.3,6996.8 calc=89.312
+8129500/1 D3D11 1920x1080 format=91 flags=0 glyphs=164 hr=00000000
+8129500/1 draw 1920x1080 visible=1 origin=796.4,703.5 center=796.4,647.5 ok=1
+8129671/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=200->141 part=0 partLoss=0 amount=59 crit=0 pos=5225.4,1433.1,6910.3 calc=59.708
+8129703/1 draw 1920x1080 visible=2 origin=597.1,705.4 center=597.1,642.5 ok=1
+8130234/1 hit action=103 row=3 logical=3 clip=-1 move=速攻击❷ hp=111->22 part=0 partLoss=0 amount=89 crit=1 pos=5299.8,1405.5,6964.8 calc=89.312
+8130234/1 hit action=103 row=3 logical=3 clip=-1 move=速攻击❷ hp=141->82 part=0 partLoss=0 amount=59 crit=0 pos=5336.9,1397.5,6870.6 calc=59.708
+8130265/1 draw 1920x1080 visible=4 origin=474.4,847.6 center=474.4,785.1 ok=1
+8130953/1 hit action=105 row=4 logical=4 clip=-1 move=速攻击❸ hp=22->0 part=0 partLoss=0 amount=22 crit=0 pos=5317.6,1355.9,7115.5 calc=59.708
+8130984/1 draw 1920x1080 visible=3 origin=777.5,839.5 center=777.5,777.1 ok=1
+8131734/1 hit action=107 row=5 logical=5 clip=-1 move=速攻击❹ hp=82->2 part=0 partLoss=0 amount=80 crit=0 pos=5483.5,1342.1,6883.9 calc=80.431
+8131765/1 draw 1920x1080 visible=2 origin=717.9,1046.6 center=717.9,984.2 ok=1
+8249515/1 hit action=0 row=2 logical=2 clip=208 move=气刃斩·一 hp=200->159 part=0 partLoss=0 amount=41 crit=0 pos=7052.5,1386.5,10822.3 calc=41.946
+8249531/1 draw 1920x1080 visible=1 origin=877.6,667.9 center=877.6,611.8 ok=1
+8262390/1 hit action=0 row=2 logical=2 clip=209 move=突刺 hp=159->106 part=0 partLoss=0 amount=53 crit=0 pos=7049.1,1318.5,10941.8 calc=53.787
+8262406/1 draw 1920x1080 visible=1 origin=907.5,771.6 center=907.5,715.6 ok=1
+8263953/1 hit action=0 row=2 logical=2 clip=200 move=踏步斩 hp=106->35 part=0 partLoss=0 amount=71 crit=0 pos=6960.3,1389.0,11111.4 calc=71.550
+8263984/1 draw 1920x1080 visible=1 origin=992.2,646.9 center=992.2,584.5 ok=1
+8348609/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=200->141 part=0 partLoss=0 amount=59 crit=0 pos=8322.3,1389.3,9967.1 calc=59.708
+8348625/1 draw 1920x1080 visible=1 origin=670.1,703.1 center=670.1,647.1 ok=1
+8349218/1 hit action=103 row=3 logical=3 clip=-1 move=速攻击❷ hp=141->52 part=0 partLoss=0 amount=89 crit=1 pos=8221.1,1364.4,10094.0 calc=89.312
+8349218/1 hit action=103 row=3 logical=3 clip=-1 move=速攻击❷ hp=35->0 part=0 partLoss=0 amount=35 crit=0 pos=8139.0,1384.0,10150.9 calc=59.708
+8349250/1 draw 1920x1080 visible=3 origin=335.3,768.4 center=335.3,705.6 ok=1
+8418953/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=52->0 part=0 partLoss=0 amount=52 crit=0 pos=6455.8,1352.3,9482.5 calc=59.708
+8418984/1 draw 1920x1080 visible=1 origin=1000.1,781.7 center=1000.1,719.3 ok=1
+8757000/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=12000->12000 part=8 partLoss=25 amount=25 crit=0 pos=8616.0,1111.6,6203.3 calc=25.348
+8757031/1 draw 1920x1080 visible=1 origin=1010.4,707.3 center=1010.4,644.8 ok=1
+8803156/1 hit action=103 row=3 logical=3 clip=-1 move=速攻击❷ hp=12000->12000 part=5 partLoss=20 amount=20 crit=0 pos=7680.9,1091.6,6991.2 calc=20.378
+8803187/1 draw 1920x1080 visible=1 origin=712.7,694.2 center=712.7,631.7 ok=1
+8803843/1 hit action=105 row=4 logical=4 clip=-1 move=速攻击❸ hp=12000->12000 part=5 partLoss=20 amount=20 crit=0 pos=7722.5,1089.5,6920.9 calc=20.378
+8803875/1 draw 1920x1080 visible=2 origin=723.3,713.8 center=723.3,651.0 ok=1
+8804656/1 hit action=107 row=5 logical=5 clip=-1 move=速攻击❹ hp=12000->12000 part=5 partLoss=27 amount=27 crit=0 pos=7732.7,1072.1,6871.2 calc=27.335
+8804687/1 draw 1920x1080 visible=2 origin=726.3,744.4 center=726.3,681.9 ok=1
+8819187/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=12000->12000 part=5 partLoss=36 amount=36 crit=1 pos=7748.3,1148.7,7045.7 calc=30.317
+8819218/1 draw 1920x1080 visible=1 origin=1045.2,597.3 center=1045.2,534.9 ok=1
+8819875/1 hit action=103 row=3 logical=3 clip=-1 move=速攻击❷ hp=12000->12000 part=5 partLoss=20 amount=20 crit=0 pos=7601.8,1102.5,6913.9 calc=20.378
+8819906/1 draw 1920x1080 visible=2 origin=967.1,675.2 center=967.1,612.7 ok=1
+8820531/1 hit action=105 row=4 logical=4 clip=-1 move=速攻击❸ hp=12000->12000 part=5 partLoss=20 amount=20 crit=0 pos=7741.3,1092.8,6730.2 calc=20.378
+8820562/1 draw 1920x1080 visible=2 origin=837.0,672.1 center=837.0,609.6 ok=1
+8821250/1 hit action=107 row=5 logical=5 clip=-1 move=速攻击❹ hp=12000->12000 part=4 partLoss=27 amount=27 crit=0 pos=7768.9,1076.5,6813.6 calc=27.335
+8821281/1 draw 1920x1080 visible=2 origin=1055.6,701.7 center=1055.6,639.3 ok=1
+8835281/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=12000->12000 part=4 partLoss=20 amount=20 crit=0 pos=7585.5,1091.1,6806.8 calc=20.378
+8835312/1 draw 1920x1080 visible=1 origin=1175.8,683.5 center=1175.8,621.1 ok=1
+8835875/1 hit action=103 row=3 logical=3 clip=-1 move=速攻击❷ hp=12000->12000 part=4 partLoss=36 amount=36 crit=1 pos=7646.4,1073.3,6803.1 calc=30.317
+8835906/1 draw 1920x1080 visible=2 origin=1135.3,702.0 center=1135.3,639.5 ok=1
+8853812/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=12000->12000 part=0 partLoss=8 amount=8 crit=0 pos=8675.1,1147.6,6763.8 calc=8.783
+8853843/1 draw 1920x1080 visible=1 origin=1091.3,617.3 center=1091.3,554.8 ok=1
+8854437/1 hit action=103 row=3 logical=3 clip=-1 move=速攻击❷ hp=12000->12000 part=8 partLoss=25 amount=25 crit=0 pos=8693.0,1159.9,6503.4 calc=25.348
+8854468/1 draw 1920x1080 visible=2 origin=575.1,600.7 center=575.1,538.2 ok=1
+8855062/1 hit action=105 row=4 logical=4 clip=-1 move=速攻击❸ hp=12000->12000 part=0 partLoss=8 amount=8 crit=0 pos=8655.4,1102.1,6757.7 calc=8.783
+8855093/1 draw 1920x1080 visible=2 origin=1094.3,711.7 center=1094.3,649.3 ok=1
+8892656/1 hit action=150 row=0 logical=0 clip=-1 move=拔刀攻击 hp=12000->12000 part=5 partLoss=25 amount=25 crit=0 pos=8432.2,1092.0,6456.7 calc=25.348
+8892687/1 draw 1920x1080 visible=1 origin=724.7,693.5 center=724.7,631.1 ok=1
+8923093/1 hit action=101 row=29 logical=32 clip=-1 move=速攻击❶ hp=12000->12000 part=4 partLoss=36 amount=36 crit=1 pos=7459.0,1138.6,6542.0 calc=30.317
+8923093/1 hit action=101 row=128 logical=157 clip=-1 move=太刀 hp=12000->12000 part=4 partLoss=0 amount=0 crit=0 pos=7428.8,1141.2,6533.2 calc=0.000
+8923125/1 draw 1920x1080 visible=1 origin=1337.8,607.4 center=1337.8,544.6 ok=1
+8923125/1 hit action=101 row=128 logical=157 clip=-1 move=太刀 hp=12000->12000 part=3 partLoss=0 amount=0 crit=0 pos=7213.5,1066.4,6767.1 calc=0.000
+8923156/1 hit action=101 row=128 logical=157 clip=-1 move=太刀 hp=12000->12000 part=5 partLoss=0 amount=0 crit=0 pos=7369.8,1038.5,6993.8 calc=0.000
+8923640/1 hit action=103 row=30 logical=33 clip=-1 move=速攻击❷ hp=12000->12000 part=5 partLoss=20 amount=20 crit=0 pos=7284.9,1089.3,7013.2 calc=20.378
+8923640/1 hit action=103 row=129 logical=158 clip=-1 move=太刀 hp=12000->12000 part=5 partLoss=0 amount=0 crit=0 pos=7282.0,1081.6,7018.5 calc=0.000
+8923671/1 draw 1920x1080 visible=2 origin=484.2,679.8 center=484.2,617.3 ok=1
+8923671/1 hit action=103 row=129 logical=158 clip=-1 move=太刀 hp=12000->12000 part=0 partLoss=0 amount=0 crit=0 pos=7077.0,1085.5,6670.7 calc=0.000
+8923718/1 hit action=103 row=129 logical=158 clip=-1 move=太刀 hp=12000->12000 part=4 partLoss=0 amount=0 crit=0 pos=7437.6,1031.8,6548.7 calc=0.000
+8924296/1 hit action=105 row=31 logical=34 clip=-1 move=速攻击❸ hp=12000->12000 part=4 partLoss=20 amount=20 crit=0 pos=7397.6,1029.2,6579.9 calc=20.378
+8924296/1 hit action=105 row=130 logical=159 clip=-1 move=太刀 hp=12000->12000 part=4 partLoss=0 amount=0 crit=0 pos=7313.5,1023.4,6579.3 calc=0.000
+8924328/1 draw 1920x1080 visible=2 origin=1356.1,842.7 center=1356.1,779.8 ok=1
+8924328/1 hit action=105 row=130 logical=159 clip=-1 move=太刀 hp=12000->12000 part=3 partLoss=0 amount=0 crit=0 pos=7176.8,1101.1,6794.4 calc=0.000
+8924359/1 hit action=105 row=130 logical=159 clip=-1 move=太刀 hp=12000->12000 part=2 partLoss=0 amount=0 crit=0 pos=7226.8,1309.7,6952.1 calc=0.000
+8925156/1 hit action=107 row=32 logical=35 clip=-1 move=速攻击❹ hp=12000->12000 part=6 partLoss=34 amount=34 crit=0 pos=7229.5,1113.6,6548.3 calc=34.044
+8925156/1 hit action=107 row=131 logical=160 clip=-1 move=太刀 hp=12000->12000 part=3 partLoss=0 amount=0 crit=0 pos=7135.0,1094.3,6838.2 calc=0.000
+8925187/1 draw 1920x1080 visible=2 origin=1346.2,635.7 center=1346.2,573.2 ok=1
+8925187/1 hit action=107 row=131 logical=160 clip=-1 move=太刀 hp=12000->12000 part=5 partLoss=0 amount=0 crit=0 pos=7264.7,1045.3,7045.7 calc=0.000
+8940562/1 hit action=202 row=56 logical=61 clip=-1 move=解放残心 hp=12000->12000 part=2 partLoss=3 amount=3 crit=0 pos=8220.9,1455.8,7092.2 calc=3.813
+8940562/1 hit action=202 row=56 logical=61 clip=-1 move=解放残心 hp=12000->12000 part=0 partLoss=2 amount=2 crit=0 pos=7928.6,1161.7,6862.5 calc=2.571
+8940562/1 hit action=202 row=58 logical=63 clip=-1 move=解放残心 hp=12000->12000 part=5 partLoss=14 amount=14 crit=0 pos=8260.4,1104.1,7112.2 calc=14.415
+8940562/1 hit action=202 row=58 logical=63 clip=-1 move=解放残心 hp=12000->12000 part=3 partLoss=9 amount=9 crit=0 pos=8181.6,1203.0,6896.7 calc=9.776
+8940562/1 hit action=202 row=58 logical=63 clip=-1 move=解放残心 hp=12000->12000 part=4 partLoss=14 amount=14 crit=0 pos=8273.4,1104.0,6673.3 calc=14.415
+8940578/1 draw 1920x1080 visible=5 origin=737.5,602.1 center=737.5,546.1 ok=1

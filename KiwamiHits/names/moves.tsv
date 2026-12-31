@@ -1,0 +1,149 @@
+# Weapon	Chinese label	logical attack IDs	Basis in the installed TW control guide / action graph
+Tachi	拔刀攻击	0,30	3620D. Sheathed X, action 150/151. Draw profile tagged 4. Follow-up 112 starts at stage 2.
+Tachi	速攻击❶	2,32	3620D. Follows command 5; alternate opener 150/151. Charged-mark state adds 30 to the regular ID.
+Tachi	速攻击❷	3,6,33,36	3620D. Follows command 5; alternate opener 150/151. Charged-mark state adds 30 to the regular ID.
+Tachi	速攻击❸	4,34	3620D. Follows command 5; alternate opener 150/151. Charged-mark state adds 30 to the regular ID.
+Tachi	速攻击❹	5,35	3620D. Follows command 5; alternate opener 150/151. Charged-mark state adds 30 to the regular ID.
+Tachi	翻身斩	8-9,38-39	36255. Command 95 -> actions 182-189, mirrored slices on 8/9.
+Tachi	拔刀攻击	10,18,40,48	3620D. Sheathed Y, action 157. The blade for 173 uses the same row with a separate title.
+Tachi	强攻击❶	11,19,41,49	3620D. Command 2 -> 120/122/124 or mixed 130/133; 152 opener; contact and projectile forms.
+Tachi	强攻击❷	12,15,20,23,42,45,50,53	3620D. Command 2 -> 120/122/124 or mixed 130/133; 152 opener; contact and projectile forms.
+Tachi	强攻击❸	13-14,21-22,43-44,51-52	3620D. Command 2 -> 120/122/124 or mixed 130/133; 152 opener; contact and projectile forms.
+Tachi	跨步劈斩解放残心	16,46	362A1. Hold B when marked, command 205 -> 206, blade on 207. Steam CT manual p.16.
+Tachi	真空斩·追击	24,29,54,59	3626F. After charge, 5 -> 180 or 2 -> 172/173.
+Tachi	真空斩	25-28,55-58	3626F. 160 -> 162 charge levels -> 164-168.
+Tachi	解放残心	60-99,111-112	362A1. Mark detonation magnitudes, two 20-level tables and 201/207 release triggers.
+Tachi	发动残心	109	362A1. Command 197 -> 199/200, actions 198/199.
+Tachi	发动影残心	110	362A1. Hold 54 during command 197 -> 258; actions 219/220.
+Tachi	鬼千切	114,116	362DD. Commands 188/190 -> 190/192.
+Tachi	鬼千切·极	120-122	36C48. Linked commands -> 213/215/216.
+DoubleSword	拔刀攻击	0-3	362F4. Draw actions 140/141 with tag 4.
+DoubleSword	速攻击❶	11	362F4. First five presses under command 5 plus running entry 139.
+DoubleSword	速攻击❷	12	362F4. First five presses under command 5 plus running entry 139.
+DoubleSword	速攻击❸	14-15	362F4. First five presses under command 5 plus running entry 139.
+DoubleSword	速攻击❹	16-17	362F4. First five presses under command 5 plus running entry 139.
+DoubleSword	速攻击❺	18-19	362F4. First five presses under command 5 plus running entry 139.
+DoubleSword	跳跃攻击	5,50,77	36321. Tap command 2 -> 120 or 126. Motion 120 moves upward.
+DoubleSword	空中攻击❶	30-31	36321. Four paired contacts 110/112/114/116 under 5.
+DoubleSword	空中攻击❷	32-33	36321. Four paired contacts 110/112/114/116 under 5.
+DoubleSword	空中攻击❸	34-35	36321. Four paired contacts 110/112/114/116 under 5.
+DoubleSword	空中攻击❹	36-37	36321. Four paired contacts 110/112/114/116 under 5.
+DoubleSword	双突	51	325C9. Air command 2 -> 132. Tags 41/42 identify the two paired damage bonuses on Ground Strike and Double Stab.
+DoubleSword	飞燕	70	3259C. Down + Y, air command 2 condition 11 -> 170/171/172. Tag 44. Steam CT manual p.17.
+DoubleSword	地袭	56,58,60,62	36309. Hold command 2 -> 154, levels on motion 159.
+DoubleSword	疾斩	75-76	36350. Loop 191 under 5 -> 192/193.
+DoubleSword	回天	80-81,83-86	3636C. Command 3 -> 200 or 205, loop until released.
+DoubleSword	鬼千切	90,95	36388. Ground/air 211/225.
+DoubleSword	鬼千切·极	105-108,110-113	36C48. Ground/air 240/243, 251/254.
+Spear	突刺攻击❶	0-2	36399. 100/103/106 light chain, alternate tip and haft contacts.
+Spear	突刺攻击❷	3-5	36399. 100/103/106 light chain, alternate tip and haft contacts.
+Spear	突刺攻击❸	6-8	36399. 100/103/106 light chain, alternate tip and haft contacts.
+Spear	突刺攻击·蓄力	10-13	363D8. Command 5 hold -> 162, levels on 164.
+Spear	石突打击❶	20	363B2. Command 2 -> 120/122/124 and opener 115.
+Spear	石突打击❷	25	363B2. Command 2 -> 120/122/124 and opener 115.
+Spear	石突打击❸	30	363B2. Command 2 -> 120/122/124 and opener 115.
+Spear	石突打击	115	363B2. Separate opener, command 111 -> 115.
+Spear	枪衾	53-56	36403. Command 95 -> 189/190 block, on successful contact 260-263.
+Spear	鹰袭突	62-66,74-78	36418. Command 3 -> 204/205 charge, paired impacts under motion 210.
+Spear	烈尘突	81-85,93-96	363D8. Repeated 5 after charge or guard -> 170/171 and 185.
+Spear	鬼千切	106	3644D. Aimed sequence -> 242. Tag 8.
+Spear	鬼千切·极	110-113	36C48. Variants 253-255 use projectiles 70/75/82 -> 113. All four have tag 16.
+Fist	拔刀攻击	0	3646D. Draw, motions 120/121 into the second punch.
+Fist	殴打攻击❶	1	3646D. Light chain 100-106 and 120 opener.
+Fist	殴打攻击❷	2	3646D. Light chain 100-106 and 120 opener.
+Fist	殴打攻击❸	3	3646D. Light chain 100-106 and 120 opener.
+Fist	殴打攻击❹	4	3646D. Light chain 100-106 and 120 opener.
+Fist	绝妙连击	5	3646D. Conditional finishing blow 107 on combo condition 41.
+Fist	赤热打击❶	10-13	36496. Heavy branch 109,129,200/210/220/250, four charge levels each.
+Fist	赤热打击❷	15-18	36496. Heavy branch 109,129,200/210/220/250, four charge levels each.
+Fist	赤热打击❸	20-23	36496. Heavy branch 109,129,200/210/220/250, four charge levels each.
+Fist	赤热打击❹	25-28	36496. Heavy branch 109,129,200/210/220/250, four charge levels each.
+Fist	赤热打击❺	37-40,42-45	36496. Heavy branch 109,129,200/210/220/250, four charge levels each.
+Fist	拔刀攻击	31-34	36496. Draw, motion 129, tag 4 and four charge levels.
+Fist	百烈拳	54-61,65-67	364E5. Command 3 -> 169/170, repeat 172, finish 180-185.
+Fist	百烈拳·炸破	70-72	32681. Flag 0x20000000 on finishers 65-67 selects explosion bullets 40-42.
+Fist	鬼千切	85	364F5. 189/190.
+Fist	鬼千切·极	91-93	36C48. 239/240 -> 241-243.
+ChainSickle	秤锤攻击❶	0,14	36509. Command 5 -> 100-107 and matching blunt contacts.
+ChainSickle	秤锤攻击❷	1,15	36509. Command 5 -> 100-107 and matching blunt contacts.
+ChainSickle	秤锤攻击❸	2,16	36509. Command 5 -> 100-107 and matching blunt contacts.
+ChainSickle	秤锤攻击❹	3-4,17	36509. Command 5 -> 100-107 and matching blunt contacts.
+ChainSickle	秤锤攻击	20	36509. Tag 47, no known stage.
+ChainSickle	镰刀攻击❶	8,10	36522. Command 2 -> 110/113/115 or mixed 108, slash contacts.
+ChainSickle	镰刀攻击❷	11	36522. Command 2 -> 110/113/115 or mixed 108, slash contacts.
+ChainSickle	镰刀攻击❸	12	36522. Command 2 -> 110/113/115 or mixed 108, slash contacts.
+ChainSickle	镰刀攻击	5-7,22	36522. Tag 48, no known stage.
+ChainSickle	射出秤锤	25-28,30-33,60-63,65-68	36557. Ground 140 and aerial 182, charged paired projectiles.
+ChainSickle	镰刀攻击❶	35	36557. After launched weight hits, command 2 -> 170/172/174.
+ChainSickle	镰刀攻击❷	36	36557. After launched weight hits, command 2 -> 170/172/174.
+ChainSickle	镰刀攻击❸	37	36557. After launched weight hits, command 2 -> 170/172/174.
+ChainSickle	镰刀攻击	38	36557. Air sickle, no known stage.
+ChainSickle	瞬落	41-42	36509. Air, down + X, condition 17 -> 167/168 -> 190/191 (tag 47). Steam CT manual p.20.
+ChainSickle	后跃袭打	44-45,47-48	3653A. 95 -> 195/201 with backwards displacement, aerial 230.
+ChainSickle	鬼千切	55-56	365D4. Aim 218/223, fire 219/224.
+ChainSickle	鬼千切·极	70-71,73-75,77,79	36C48. Aim 241/256, impact and finisher 248.
+Bow	单箭射击	0,35,40	365F8. Command 5 tap 114/115 and linked projectile impacts.
+Bow	单箭射击·蓄力	1-3,36-38,41-43	365F8. Command 5 held -> 116-118. Matched projectile tables.
+Bow	印记箭	10-13	3664D. Command 95 -> 185/193, fire at 189/302.
+Bow	咒箭	45-46	36B3A. Hold command 3 -> 212, release 213.
+Bow	齐射❶	47,51	3661E. 130 -> 134 -> 170 or 171, projectile group 62.
+Bow	齐射❷	53	3662C. 132 -> 135 -> 173 or 174, group 63.
+Bow	齐射❸	55,57	3663D. 133 -> 136 -> 176 or 177, group 64.
+Bow	印记箭·爆炸	70-73,78	2A33A. Mark-triggered explosion, shared projectile group 67.
+Bow	鬼千切	95	3669B. 231 -> 232.
+Bow	鬼千切·极	105-107	36C48. 256-258 -> 259-261.
+Bow	专心·单箭	110-113	36667. 270 -> 272 -> 277/280.
+Bow	专心·齐射❶	115,117	36667. 270 -> 272 -> 286/290/294.
+Bow	专心·齐射❷	120	36667. 270 -> 272 -> 286/290/294.
+Bow	专心·齐射❸	122,124	36667. 270 -> 272 -> 286/290/294.
+Rod	挥舞攻击❶	0-3	36798. Command 5 -> 100/102/105, opener 108.
+Rod	挥舞攻击❷	4-7	36798. Command 5 -> 100/102/105, opener 108.
+Rod	挥舞攻击❸	8-11	36798. Command 5 -> 100/102/105, opener 108.
+Rod	拔刀攻击	13-16	36798. Motions 108/109 enter the light combo at stage 2.
+Rod	猛敲攻击	19-34,165-168	367C2. Command 2 -> 111/122, four levels with secondary contacts.
+Rod	发止	37-44,50-53	367F5. Command 95 -> 125/136, contact in 131/132.
+Rod	破溃❶	62-77	36AE9. Command 3 -> 150 charge, first blow 156-159.
+Rod	破溃❷	79-98,102-109	36AE9. Continue charge after first blow, actions 164-170.
+Rod	破溃❸	111-150	36AE9. Continue charge after second blow, actions 175-184.
+Rod	鬼千切	153-160	36844. Release 194-197 under command 106.
+Rod	鬼千切·极	191-195	36C48. 230 -> 232/233.
+PoleSword	拔刀攻击	0	36876. Draw, action 108 -> stage 2.
+PoleSword	速攻击❶	1	36876. Command 5 -> 101-105, opener 108.
+PoleSword	速攻击❷	2	36876. Command 5 -> 101-105, opener 108.
+PoleSword	速攻击❸	3	36876. Command 5 -> 101-105, opener 108.
+PoleSword	速攻击❹	4	36876. Command 5 -> 101-105, opener 108.
+PoleSword	速攻击❺	5	36876. Command 5 -> 101-105, opener 108.
+PoleSword	前踏攻击	7,9	36876. Tap 2 -> 111/115.
+PoleSword	晓	8,10	368B6. Hold 2 -> 118/125 into air.
+PoleSword	空中攻击❶	15	368B6. Command 5 in air -> 180/182/184, loop 220.
+PoleSword	空中攻击❷	16	368B6. Command 5 in air -> 180/182/184, loop 220.
+PoleSword	空中攻击❸	17-18	368B6. Command 5 in air -> 180/182/184, loop 220.
+PoleSword	空中攻击	38	368B6. Aerial loop 220, no unique stage.
+PoleSword	弧月	20	368B6. Tap 2 in air -> 191.
+PoleSword	黄昏	21-23	368E3. Hold 2 in air -> 195/196/197. All three have exclusive tag 74 (passive 1037). No direct action binding for 21.
+PoleSword	缭乱	25-34,36	36901. Command 3 -> 225 or 236, repeated combos and finisher.
+PoleSword	鬼千切	40-42	3690F. 160/163/215.
+PoleSword	鬼千切·极	44-46,48-50	36C48. Linked ground 266 and air 277.
+Rifle	狙击弹	0	377BF. Command 109, ammunition condition 70.
+Rifle	散弹	1-2	377C6. Command 109, condition 71, paired projectiles.
+Rifle	爆发弹	3-4	377CB. Command 109, condition 72, shot followed by detonation.
+Rifle	吸引弹	5	377D2. Command 109, condition 73.
+Rifle	贯通弹	8	377D9. Command 109, condition 74.
+Rifle	定时弹	11	37856. Condition 97 -> 109 timer and explosion.
+Rifle	灵弹·狙击	20	3775E. Command 3 with condition 70 -> 184.
+Rifle	灵弹·爆发	23-26	3775E. Command 3 with condition 72 -> 189-191.
+Rifle	灵弹·贯通	35-38	3775E. Condition 74 -> 194, four levels.
+Rifle	掷弹	40,42-44,46-47,63	37753. 95 -> 160/161/163 and secondary explosions.
+Rifle	鬼千切	50	3776D. 241 -> 242.
+Rifle	鬼千切·极	52-54	36C48. 247 -> 248-250.
+Rifle	灵弹·散弹	80-87	3775E. Condition 71 -> 200, 4 paired levels.
+Rifle	灵弹·吸引	105,107,109,111,115-120	3775E. Condition 73 -> 206, four levels.
+Rifle	灵弹·定时	124,126	3775E. Condition 97 -> 212 and timed secondary explosions.
+*	祓鬼	100	36162. Action 26, purification command 11, projectile 50.
+*	追驱	210-214	263CD. Active skill 14, changes 21 or 608 -> projectile groups 140 and 145.
+*	连升	220-224	26417. Active skill 15, change 22 -> projectile group 160 -> 170.
+*	破敌之法	230-234	26462. Active skill 16, change 23 -> projectile group 180.
+*	祓殿	240	26598. Active skill 21, change 30 -> projectile 190.
+*	虚空之颚	248	265E0. Active skill 22, change 34 -> projectile 202 -> 203.
+*	天岩户·威压	250	2B81B. Active skill 7, condition 32 -> passive 244, change 440 -> projectile 210.
+*	鬼千切·极	254	36C48. Linked attack setup, directly referenced in six weapons and shared in all nine.

@@ -1,0 +1,8 @@
+# Keep the signed-off package inputs byte-stable regardless of core.autocrlf.
+* text=auto eol=lf
+*.cmd text eol=crlf
+names/EVIDENCE.md text eol=crlf
+names/generate_names.py text eol=crlf
+names/move_names.hpp text eol=crlf
+names/test_names.cpp text eol=crlf
+vendor/minhook/** -text

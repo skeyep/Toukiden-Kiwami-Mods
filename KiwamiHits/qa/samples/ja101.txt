@@ -1,0 +1,23 @@
+8971953/1 KiwamiHits 1.0.1 build=56089783 motionRefs=68 enabled=1
+9044828/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=420->389 part=0 partLoss=0 amount=31 crit=0 pos=7592.9,1396.3,10049.3 calc=31.517
+9044859/1 D3D11 1280x720 format=91 flags=0 glyphs=164 hr=00000000
+9044859/1 draw 1280x720 visible=1 origin=778.4,435.3 center=778.4,393.7 ok=1
+9045453/1 hit action=103 row=3 logical=3 clip=-1 move=速攻击❷ hp=389->358 part=0 partLoss=0 amount=31 crit=0 pos=7753.5,1377.0,10039.5 calc=31.517
+9045484/1 draw 1280x720 visible=2 origin=745.9,450.2 center=745.9,408.6 ok=1
+9046062/1 hit action=105 row=4 logical=4 clip=-1 move=速攻击❸ hp=358->327 part=0 partLoss=0 amount=31 crit=0 pos=7697.4,1339.6,10177.2 calc=31.517
+9046093/1 draw 1280x720 visible=2 origin=866.6,520.0 center=866.6,478.3 ok=1
+9046890/1 hit action=107 row=5 logical=5 clip=-1 move=速攻击❹ hp=327->285 part=0 partLoss=0 amount=42 crit=0 pos=7842.3,1362.8,10228.6 calc=42.373
+9046921/1 draw 1280x720 visible=2 origin=855.3,471.4 center=855.3,429.8 ok=1
+9054750/1 hit action=121 row=10 logical=11 clip=-1 move=强攻击❶ hp=285->238 part=0 partLoss=0 amount=47 crit=0 pos=7791.3,1508.0,10354.0 calc=47.025
+9054765/1 draw 1280x720 visible=1 origin=641.4,290.8 center=641.4,253.8 ok=1
+9055625/1 hit action=123 row=11 logical=12 clip=-1 move=强攻击❷ hp=238->191 part=0 partLoss=0 amount=47 crit=0 pos=7900.5,1362.0,10327.8 calc=47.025
+9055656/1 draw 1280x720 visible=2 origin=497.8,470.1 center=497.8,428.5 ok=1
+9056671/1 hit action=125 row=12 logical=13 clip=-1 move=强攻击❸ hp=191->129 part=0 partLoss=0 amount=62 crit=0 pos=8077.2,1349.3,10303.2 calc=62.534
+9056703/1 draw 1280x720 visible=1 origin=538.1,478.8 center=538.1,436.9 ok=1
+9063531/1 hit action=101 row=2 logical=2 clip=-1 move=速攻击❶ hp=129->98 part=0 partLoss=0 amount=31 crit=0 pos=8191.9,1408.6,10288.1 calc=31.517
+9063546/1 draw 1280x720 visible=1 origin=629.5,413.9 center=629.5,376.9 ok=1
+9067093/1 hit action=165 row=24 logical=26 clip=-1 move=真空斩 hp=98->36 part=0 partLoss=0 amount=62 crit=0 pos=8324.3,1366.4,10111.0 calc=62.534
+9067125/1 draw 1280x720 visible=1 origin=607.2,463.3 center=607.2,421.4 ok=1
+9067687/1 hit action=173 row=27 logical=29 clip=-1 move=真空斩·追击 hp=36->1 part=0 partLoss=0 amount=35 crit=0 pos=8391.4,1346.9,10267.2 calc=47.025
+9067718/1 draw 1280x720 visible=2 origin=752.6,494.2 center=752.6,452.5 ok=1
+9069000/1 hit action=121 row=10 logical=11 clip=-1 move=强攻击❶ hp=1->1 part=0 partLoss=0 amount=0 crit=0 pos=8647.6,1473.3,10363.2 calc=47.025
