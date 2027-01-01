@@ -66,7 +66,7 @@ namespace KiwamiManager {
         public static Module Identify(string file) {
             string hash=Hash(file);
             var match=Modules.All.SingleOrDefault(x=>x.Digest==hash);
-            Require(match!=null,"未识别的安装包。请选择本合集发布的原始 ZIP。");
+            Require(match!=null,"请选择合集的原始 ZIP，或 xueguantou 发布的 R26 原版开场包。");
             return match;
         }
         public static string Locate(Module mod) {

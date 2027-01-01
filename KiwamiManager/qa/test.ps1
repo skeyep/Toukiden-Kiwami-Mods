@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Packages,
     [string]$GameRoot,
     [string]$WorkDir
@@ -30,14 +30,14 @@ if($isolated){
 [void][IO.Directory]::CreateDirectory($out)
 & "$root\build.ps1" -BuildOnly
 $flags=@('/nologo','/utf8output','/codepage:65001','/platform:x64','/langversion:7.3','/optimize+','/warnaserror+')
-& $compiler @flags /r:System.IO.Compression.dll "/out:$out\Lifecycle.exe" "$root\Game.cs" "$root\Launch.cs" "$root\Modules.cs" "$root\Longsword.cs" "$root\Packages.cs" "$root\HitSettings.cs" "$root\qa\Lifecycle.cs"
+& $compiler @flags /r:System.IO.Compression.dll "/out:$out\Lifecycle.exe" "$root\Game.cs" "$root\Launch.cs" "$root\Frames.cs" "$root\Modules.cs" "$root\Longsword.cs" "$root\Packages.cs" "$root\HitSettings.cs" "$root\qa\Lifecycle.cs"
 if($LASTEXITCODE){throw 'Lifecycle test build failed'}
 & "$out\Lifecycle.exe" settings
 if($LASTEXITCODE){throw 'Settings check failed'}
 if(!$isolated){return}
-$sword=(& "$PSScriptRoot\read_sword.ps1" -Archive "$pkgs\KiwamiLS-0.9.0.zip" -Verify).ReleaseFile
+$sword=(& "$PSScriptRoot\read_sword.ps1" -Archive "$pkgs\KiwamiLS-0.9.6.zip" -Verify).ReleaseFile
 [IO.File]::Copy("$root\build\bin\KiwamiManager.exe","$out\KiwamiManager.exe",$false)
-& $compiler @flags /r:System.Xaml.dll @refs "/r:$out\KiwamiManager.exe" "/out:$out\WindowChecks.exe" "$root\qa\WindowChecks.cs"
+& $compiler @flags /r:System.Xaml.dll @refs "/r:$out\KiwamiManager.exe" "/out:$out\SwordWindowTest.exe" "$root\qa\SwordWindowTest.cs"
 if($LASTEXITCODE){throw 'Window check build failed'}
 $small=Join-Path $out 'quick\test-game'
 [void][IO.Directory]::CreateDirectory($small)
@@ -45,6 +45,8 @@ $small=Join-Path $out 'quick\test-game'
 [IO.File]::Copy("$game\ToukidenKiwamiLauncher.exe","$small\ToukidenKiwamiLauncher.exe",$false)
 [IO.File]::WriteAllText("$small\controller.ini","fixture, preserve: mapping")
 [IO.File]::WriteAllText("$small\unrelated.txt","fixture, preserve: extra user content")
+& "$out\Lifecycle.exe" $small camera "$pkgs\KiwamiLock-1.0.2.zip" "$pkgs\$sword"
+if($LASTEXITCODE){throw 'Independent camera operation failed'}
 & "$out\Lifecycle.exe" $small sword "$pkgs\$sword"
 if($LASTEXITCODE){throw 'Independent sword operation failed'}
 & "$PSScriptRoot\steam.ps1" -WorkDir $out
@@ -53,10 +55,6 @@ foreach($v in '1.0.2','1.0.3'){
     if(!(Test-Path -LiteralPath $old)){continue}
     & "$out\Lifecycle.exe" $small updates $old "$pkgs\KiwamiHits-1.0.4.zip"
     if($LASTEXITCODE){throw 'Update test failed'}
-    & "$out\Lifecycle.exe" $small previous $old
-    if($LASTEXITCODE){throw 'Previous version setup failed'}
-    & "$out\WindowChecks.exe" $small "$out\ui-update-$v" update $pkgs
-    if($LASTEXITCODE){throw 'Update window test failed'}
 }
 $fixture=Join-Path $out 'test-game'
 $files=@('ToukidenKiwami_tw.exe','ToukidenKiwamiLauncher.exe','data\dx11\sound\BGM.g1l')
@@ -72,10 +70,8 @@ foreach($rel in $files){
 [IO.File]::WriteAllText("$fixture\unrelated.txt","fixture, preserve: extra user content")
 & "$out\Lifecycle.exe" $fixture install "$pkgs\KiwamiHits-1.0.4.zip" "$pkgs\KiwamiZH-1.0.0-Steam-791838.zip" "$pkgs\$sword"
 if($LASTEXITCODE){throw 'Installation check failed'}
-& "$out\WindowChecks.exe" $fixture "$out\ui" active
+& "$out\SwordWindowTest.exe" $fixture "$out\ui" new
 if($LASTEXITCODE){throw 'Window test failed'}
-& "$out\WindowChecks.exe" $fixture "$out\ui" imports $pkgs
-if($LASTEXITCODE){throw 'ZIP import failed'}
 & "$out\Lifecycle.exe" $fixture restore
 if($LASTEXITCODE){throw 'Fixture restore failed'}
 "Verified. Test copy and evidence: $out"

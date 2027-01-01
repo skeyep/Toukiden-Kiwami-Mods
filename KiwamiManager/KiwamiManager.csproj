@@ -32,6 +32,7 @@
     <Compile Include="MainWindow.xaml.cs" />
     <Compile Include="Game.cs" />
     <Compile Include="Launch.cs" />
+    <Compile Include="Frames.cs" />
     <Compile Include="HitSettings.cs" />
     <Compile Include="SettingsPanel.cs" />
     <Compile Include="Packages.cs" />

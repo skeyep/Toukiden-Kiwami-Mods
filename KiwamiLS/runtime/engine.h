@@ -20,6 +20,14 @@ inline bool fromChineseLauncher(const wchar_t* bin){
     wchar_t cwd[32768]{},here[32768]{},target[32768]{};
     auto n=GetCurrentDirectoryW(DWORD(std::size(cwd)),cwd);
     if(!n||n>=std::size(cwd))return false;
+    // R26 starts a private executable while the original Simplified Chinese
+    // launcher keeps its own asset directory. Recognize that exact suffix
+    // only after the R26 module has been verified. No path from the environment.
+    if(game.renderR26){
+        const std::wstring suffix=L"\\KiwamiZH\\assets";
+        const size_t len=wcslen(cwd);
+        if(len>suffix.size()&&!_wcsicmp(cwd+len-suffix.size(),suffix.c_str()))return true;
+    }
     const auto expected=std::wstring(bin)+L"KiwamiZH\\assets";
     auto a=GetLongPathNameW(cwd,here,DWORD(std::size(here)));
     auto b=GetLongPathNameW(expected.c_str(),target,DWORD(std::size(target)));

@@ -5,6 +5,9 @@
 #include <cstring>
 
 namespace tkls::host {
+// Kiwami stores the selected art, not a boolean: 1 = normal, 2 = shadow.
+// Leave capacity, stack strength, stamina and detonation to CActTachiAction.
+inline bool storesCut(unsigned art) noexcept {return art==1||art==2;}
 struct Contact {
     std::uint64_t token=0;
     std::uint32_t joint=0;  // part<<16 | shape. Valid only with the same target token.
@@ -50,7 +53,7 @@ struct StrikeResult {
     bool sent=false;
     int hpBefore=-1,hpAfter=-1;
     float scale=0;
-    bool finisher=false,chargeSpent=false;
+    bool finisher=false,chargeSpent=false,inscribed=false;
     float stopBefore=-1,stopAfter=-1;
     bool stopRestored=false,partsApplied=false;
     int partBefore=-1,partAfter=-1;
@@ -195,6 +198,35 @@ struct Native {
             ref(m.at(m.type->CActDmgCollRegister),8)==m.at(0x19cb0) &&
             ref(m.at(m.type->CActDmgCollRegister),16)==m.at(0x19d80);
     }
+    // The event has already resolved. Only the private copy is marked as
+    // Zanshin-capable. The game's selector uses actual damage for Shadow's
+    // extra-cut roll, checks the victim and resolves the original joint.
+    // No second damage submission or change to any shared attack row.
+    static bool inscribe(Image m,Address player,Address target,unsigned part,const Event& paid) noexcept {
+        constexpr unsigned fn=0x8ace0;
+        const auto h=reinterpret_cast<Address>(&paid);
+        const auto row=ref(h,0x28);
+        const auto data=ref(ref(target,0x168),0x68);
+        const auto desc=partDescriptor(data,byteAt(h,0x60));
+        if(!supports(m)||!m.tachi(ref(player))||!m.oni(ref(target))||
+           !m.matches(ref(player,0x1980),m.type->CActTachiAction)||ref(player,0x1988)!=player||
+           !storesCut(byteAt(player,0x630))||part>=255||uintAt(target,0x160)>=58||
+           ref(h,8)!=player||ref(h,0x10)!=target||!row||row!=stockStrike(player)||
+           !desc||byteAt(desc,7)!=part||
+           uintAt(m.at(fn),0)!=0x24748948u||uintAt(m.at(fn),0x32)!=0x05e8c141u||
+           uintAt(m.at(fn),0x14a)!=0x0001a1e8u) return false;
+        using Fn=void(__fastcall*)(Address,Event*);
+        Event local=paid;
+        alignas(16) U8 marked[0x34]{};
+        const auto link=reinterpret_cast<Address>(marked);
+        __try {
+            std::memcpy(marked,reinterpret_cast<const void*>(row),sizeof marked);
+            marked[0]|=0x20;
+            std::memcpy(local.data+0x28,&link,sizeof link);
+            reinterpret_cast<Fn>(m.at(fn))(player+0x1980,&local);
+            return true;
+        } __except(1){return false;}
+    }
     static bool shapes(Image m,Address actor,Pool& pool) noexcept {
         Register reg{m.at(m.type->CActDmgCollRegister),0,{}};
         using Fn=void(__fastcall*)(Register*,Pool*,Address);
@@ -235,9 +267,8 @@ struct Native {
             return true;
         } __except(1) {return false;}
     }
-    static bool submit(Image m,const EventInput& init,float scale,PartRequest& part) noexcept {
+    static bool submit(Image m,const EventInput& init,float scale,PartRequest& part,Event& event) noexcept {
         using Build=void(__fastcall*)(Event*,const EventInput*);
-        Event event{};
         __try {
             reinterpret_cast<Build>(m.at(0x11210))(&event,&init);
             scaleDamage(event,scale);

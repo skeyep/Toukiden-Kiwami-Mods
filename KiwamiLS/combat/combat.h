@@ -23,10 +23,15 @@ struct Input {
     float yaw=0;              // Heading in radians used to construct this step's x,z.
     bool positionKnown=false;
     float positionX=0,positionZ=0; // Settled world coordinates in metres before this step.
+    unsigned followStock=0;  // One-shot, only on the acknowledged neutral tick.
+    bool afterHeavy=false;
+    int stockPrevious=0;      // Last acknowledged Wilds cursor. 202 for a native flip.
+    int art=0;                // Native residual stance, 0 / 1 / 2.
     int naturalRise=0;        // Only at the host's own wake-up, blade drawn. 161 prone, 165 supine.
+    float stamina=-1.f;       // Source units. Negative only for isolated logic without a host.
 };
 struct Options {
-    bool ascendance=true;
+    bool ascendance=false;
     bool wakeSheath=false;     // Optional knockdown branch. Off for the two-move preset.
     bool boostEnabled=false;   // Keep only Blue Iai and B double when Ascendance is enabled.
     int blueWindowFrames=60;   // GU timing after the blade seats. Freeze during hitstop.
@@ -76,7 +81,7 @@ struct Options {
     bool replaceDodge=false;   // Roll in weapon stance using 60..63 instead of native roll.
     bool stickBoost=false;     // Legacy mod shortcut. Disabled by default.
     int boostLinkFrames=24;    // Host estimate after a successful evade.
-    bool drawOnBoost=true;     // Hold with RB+Y+B while stowed, subject to guard state.
+    bool drawOnBoost=false;     // Hold with RB+Y+B while stowed, subject to guard state.
     bool boostFromSheath=false; // Official test report. G retains the community shortcut.
     bool holdBoostWithRB=true; // Release RB or press Y again. False keeps the older Y/B hold.
     bool pauseBoostOnCharge=true; // Beta player report. Pause only while RT is held.
@@ -100,11 +105,15 @@ struct View {
     int lastFrame=0, auraFrames=0, auraHoldFrames=0, regenFrames=0, armorFrames=0;
     bool countered=false, blue=false, boosted=false, focus=false;
     int boostFrames=0, charge=0, spiritStep=0, variant=0;
+    bool seatingDouble=false;
+    int chargePose=0;
+    float chargeFill=0;
     int boostMeter=0, blueFrames=0, rawMv=0, activeFrames=0;
     bool staminaDrain=false, woundConfirmed=false, powered=false, chargeReady=false;
     float attackRate=1, speed=1;
     float damageTakenRate=1.f;    // Incoming damage only. Red charged release armor.
     float directionX=0, directionZ=0;  // Captured request direction.
+    float rollOrigin=0;                 // World basis of the dodge press.
     bool aimTurn=false, releaseQuery=false, forceSheathe=false;
     int boostEvent=0, flashEvent=0, clashEvent=0; // Persistent serial numbers, not frame pulses.
     int clashFrames=0, clashStock=0, clashLimit=0;
@@ -126,6 +135,7 @@ struct View {
     float aimRate=0;                // Aim-turn track multiplier. Interpolation is estimated.
     unsigned overflows=0;            // Telemetry for too many simultaneous contacts.
     bool fullArmor=false;            // Hard flinch protection. SA alone never enables this.
+    int auraMaxHoldFrames=0;
     int auraMaxFrames=0;             // Timed portion of the rank, excluding auraHoldFrames.
     float rollDistanceRate=1.f;     // Optional native dodge adjustment, no double application.
     bool dashFacing=false;          // Heading override. Extra motion uses Input.yaw.
@@ -160,7 +170,7 @@ struct Collision {
     Capsule caps[2]{};               // Axial distances along +Z from the weapon socket.
     int hitStopId=0, hitStopFrames=0; // Curve end time, never a hard-pause duration.
     float equivalentPauseFrames=0;   // Estimate by integrating the speed deficit.
-    bool resolved=false;             // False for the set38 contact-only fallback.
+    bool resolved=false;             // Set 38 reuses the break volume, without native attack data.
     float partsBreakRate=1.f;
 };
 Collision collision(const View& view) noexcept;
@@ -233,7 +243,12 @@ public:
     void step(Input in) noexcept;
     // Native takeover. No input processing, but timers and already confirmed
     // Iai follow-ups keep running. Continue to drain pop() every logical step.
-    void hostStep(unsigned held) noexcept;
+    void hostStep(unsigned held,int art=0,bool discharge=false) noexcept;
+    // Stamina exhaustion uses the committed sheath link, never _Pre.
+    bool dischargeReady() const noexcept;
+    void hostGain(int value) noexcept { if(!v.clip)gain(value); }
+    // The native release has already seated the blade. Do not repeat clip 249.
+    bool afterZanshin(unsigned request) noexcept;
     void freeze(Input in) noexcept;
     View view() const noexcept;
     BoostInfo boostInfo() const noexcept;
@@ -243,6 +258,8 @@ public:
     // two logic ticks. It may include hitstop and chord arbitration.
     Suggestion project(unsigned buttons,float x=0,float z=0,bool freezeNext=false) const noexcept;
     Suggestion holdCharge(float x=0,float z=0) const noexcept;
+    float doubleCost() const noexcept;
+    bool canDouble() const noexcept;
     unsigned queuedKeys() const noexcept {return frozen.active()?frozen.buttons:buffered.active()?buffered.buttons:0;}
     Suggestion releaseCharge(float x=0,float z=0) const noexcept;
     Link link() const noexcept {return lastLink;}
@@ -263,6 +280,39 @@ public:
     // A single living enemy anchors release. A large oni supersedes a
     // small one. A new sweep on that enemy may contribute a second joint.
     bool collect(Token target, std::uint32_t joint=0, bool boss=false, bool oldGone=false) noexcept;
+    bool acceptsOpening(Token id) const noexcept {return id&&weakParts.count<Capacity;}
+    bool canClaimOpening(Token id,std::uint32_t joint) const noexcept;
+    int openingCount() const noexcept {return weakCount;}
+    void rememberReleaseCut(Token t,std::uint32_t joint) noexcept {
+        if(v.clip==295&&t&&v.frame<80&&!releaseCut.target)releaseCut={t,joint};
+    }
+    void rememberFocus(Token t,std::uint32_t joint) noexcept {
+        if(!t||!focusHit||!v.woundConfirmed||!weakParts.count||weakParts.entries[0].target!=t)return;
+        if(!focusMark.target)focusMark={t,joint};
+        // The wide edge can enter several wounds in one 30 Hz game frame.
+        // Keep their *actual* shapes for the narrower, one-shot point test.
+        if(!thrustPoint()||weakParts.entries[weakParts.count-1].target!=t||
+           pointCount>=weakParts.count||pointCount>=Capacity)return;
+        for(int k=0;k<pointCount;++k)if(pointJoints[k]==joint)return;
+        pointJoints[pointCount++]=joint;
+    }
+    Token followTarget() const noexcept {
+        const int i=v.clip;
+        return focusHit&&v.woundConfirmed&&v.phase>=0&&v.rawMv>0&&
+            (i==465||i==466||(i>=467&&i<=469)||i==473)?focusMark.target:0;
+    }
+    std::uint32_t followJoint() const noexcept {return focusMark.joint;}
+    // Set 100 is the narrower point contact, distinct from the main
+    // thrust (37). The first wounded enemy remains the anchor.
+    Token thrustPoint() const noexcept;
+    int pointCandidates() const noexcept {return thrustPoint()?pointCount:0;}
+    std::uint32_t pointJoint(unsigned index) const noexcept {
+        return index<static_cast<unsigned>(pointCandidates())?pointJoints[index]:~0u;
+    }
+    int pointValue(Token target,std::uint32_t joint) const noexcept;
+    bool confirmPoint(Token target,std::uint32_t joint) noexcept;
+    void retryFocus(Token target) noexcept;
+    std::uint32_t releaseJoint() const noexcept {return release.count?release.entries[0].joint:0;}
     Token releaseAnchor() const noexcept {return release.count?release.entries[0].target:0;}
     int releaseEpoch() const noexcept {return releaseQ.epoch;}
     // Drain each substep, validating target and joint again at time of delivery.
@@ -288,6 +338,7 @@ private:
         Set targets{};
         int age=-1, next=0, aura=0, epoch=0, scale=1000;
         unsigned rewarded=0;
+        bool instant=false;
     };
     struct Request {
         Track kind=Track::Count;
@@ -297,6 +348,7 @@ private:
         unsigned serial=0;
         int source=0;
         bool pre=false,paused=false;
+        float yaw=0;
         bool active() const noexcept {return kind!=Track::Count;}
     };
     View v{};
@@ -305,6 +357,10 @@ private:
     Damage queue[Queue]{}, lastPopped{}, issued[12]{};
     bool releaseBoss=false;
     unsigned releaseMarks=0;
+    Contact releaseCut{},helmMark{},focusMark{};
+    bool pointPaid=false;
+    int pointCount=0;
+    std::uint32_t pointJoints[Capacity]{};
     int head=0, size=0;
     Request buffered{}, single{}, frozen{};
     unsigned accepted=0;
@@ -338,6 +394,7 @@ private:
     bool readyBlue=false, canWarmup=false;
     bool rtArmed=false, virtualLanded=false;
     bool airborneNow=false, slidingNow=false, stowed=false, wasMoving=false,exhaustedNow=false;
+    float staminaNow=-1.f;
     float driftX=0,driftZ=0;  // Horizontal velocity in the world reference frame.
     bool downWas=false, wakeQueued=false, frozenLanding=false;
     int frozenBoost=0;
@@ -371,14 +428,15 @@ private:
     void gather(Track kind, unsigned buttons, Input in, bool advancing) noexcept;
     void emit(Pending& pending, int clip, int phase, int mv) noexcept;
     void delays() noexcept;
-    void clocks(unsigned held=0) noexcept;
+    void clocks(unsigned held=0,int art=0) noexcept;
     void enter(int clip, float x=0, float z=0, int variant=0) noexcept;
     void updatePhase() noexcept;
     void advance(Input in) noexcept;
     void sample(Input in, bool advancing) noexcept;
     void request(Request request, bool advancing) noexcept;
+    bool fromStock(const Input& in) noexcept;
     bool execute(const Request& request) noexcept;
-    bool dispatch(const Request& request) noexcept;
+    bool dispatch(const Request& request,int prior=0) noexcept;
     Window allowed(Track kind, int frame) const noexcept;
     int factor(int clip, int rank=-1) const noexcept;
     int scaled(int raw, int clip) const noexcept;

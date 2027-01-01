@@ -14,7 +14,7 @@ std::array<int,512> hits{};
 void report(const char* message,...){std::fputs(message,stderr);}
 struct Sim {
     Stride s{};
-    Vec3 position{};
+    Vec3 position{},step{};
     float face=0,maxSpeed=0;
     void tick(float camera,float target,float power,bool aim,int dt){
         Vec3 d{};
@@ -27,7 +27,7 @@ struct Sim {
         assert(std::isfinite(face)&&std::isfinite(d.x)&&std::isfinite(d.z)&&d.y==0);
         float speed=std::hypot(d.x,d.z)/dt;
         assert(speed<30);
-        maxSpeed=std::max(speed,maxSpeed);
+        step=d;maxSpeed=std::max(speed,maxSpeed);
         position=detail::add(position,d);
     }
 };
@@ -51,25 +51,136 @@ void straight(bool aim,int dt,float initial,float wish,int entry,int loop){
         std::printf("entry=%d loop=%d travel=%.3fcm error=%.3fdeg facing=%.3fdeg\n",
                     entry,loop,d,err,facing);
 }
-void arc(int sign,int dt){
+float angleError(float a,float b){return fabsf(wrap(a-b))/deg;}
+float tangent(Vec3 d){return atan2f(d.x,d.z);}
+float length(Vec3 d){return hypotf(d.x,d.z);}
+int circles=0,points=0;
+float maxBody=0,maxPath=0;
+void circle(int sign,int dt,int period,float power,bool aim){
     Sim x;
-    for(int t=0;t<80;t+=dt)x.tick(0,0,1,false,dt);
-    float min=10,max=-10,turn=0;
-    int loops=0;
-    for(int t=0;t<800;t+=dt){
-        int last=x.s.frame;
-        float heading=x.face;
-        x.tick(0,wrap(heading+sign*45*deg),1,false,dt);
-        assert(x.s.id==(sign>0?37:36));
-        float d=wrap(x.face-heading)*sign/deg/dt;
-        if(t&&x.s.frame<last)loops++;
-        min=std::min(min,d);max=std::max(max,d);turn+=d*dt;
-        assert(d>2.1f&&d<2.3f);
+    const float camera=171.f*deg;
+    x.face=camera;
+    for(int t=0;t<130;t+=dt)x.tick(camera,camera,power,aim,dt);
+    int clips=0;
+    Vec3 origin=x.position;
+    for(int t=0;t<period*3;t+=dt){
+        const float wish=wrap(camera+sign*(2.f*Stride::pi*t/period));
+        const float old=x.face;
+        const int previous=x.s.id;
+        x.tick(camera,wish,power,aim,dt);
+        clips+=previous!=x.s.id;
+        const float body=angleError(x.face,aim?camera:wish);
+        const float path=angleError(tangent(x.step),wish);
+        maxBody=std::max(maxBody,body);maxPath=std::max(maxPath,path);
+        assert(body<.001f&&path<.001f&&length(x.step)>.1f);
+        assert(aim||std::abs(length(x.step)-10.f*power*dt)<.001f);
+        if(aim)assert(Stride::aimWalk(x.s.id)||Stride::aimStep(x.s.id));
+        else{
+            if(t)assert(sign*wrap(x.face-old)>0);
+            if(t>=4&&period<=240)assert(x.s.id==(sign==1?37:36));
+            if(period==480)assert(x.s.id==30);
+        }
+        ++points;
     }
-    assert(loops>=3);
-    std::printf("turn=%d dt=%d loops=%d yaw=%.2fdeg rate=%.4f..%.4fdeg/tick\n",
-               sign,dt,loops,turn,min,max);
+    if(!aim){
+        assert(clips==(period==480?0:1));
+        if(period%dt==0)assert(length(detail::sub(x.position,origin))<.04f);
+    }
+    const float end=x.face;
+    for(int t=0;t<8;t+=dt)x.tick(camera,end,power,aim,dt);
+    if(!aim)assert(x.s.id==30);
+    ++circles;
 }
+void reversal(int dt,float power){
+    Sim x;
+    for(int t=0;t<100;t+=dt)x.tick(0,0,power,false,dt);
+    for(int n=0;n<8;++n){
+        const float goal=wrap(x.face+(n&1?177.f:-178.f)*deg);
+        if(n%3==0){
+            x.tick(0,0,0,false,dt);
+            assert(length(x.step)==0);
+        }
+        for(int t=0;t<12;t+=dt){
+            const float old=x.face;
+            x.tick(0,goal,power,false,dt);
+            assert(x.s.id==30&&angleError(x.face,old)<24.01f*dt);
+            assert(angleError(tangent(x.step),goal)<.001f);
+            assert(fabsf(length(x.step)-10.f*dt*power)<.001f);
+        }
+        assert(angleError(x.face,goal)<.001f);
+    }
+    // A camera recenter changes only view when the caller holds world intent.
+    const float world=x.face;
+    for(int t=0;t<36;t+=dt){
+        float camera=wrap(world+5.f*t*deg);
+        x.tick(camera,world,power,false,dt);
+        assert(angleError(x.face,world)<.001f);
+        assert(angleError(tangent(x.step),world)<.001f);
+    }
+    for(int t=0;t<80;t+=dt){
+        bool aim=t%16<8;
+        x.tick(world,world,power,aim,dt);
+        assert(x.s.id==(aim?430:30)&&length(x.step)>0);
+    }
+    x.tick(0,0,.245f,false,dt);
+    assert(!x.s.moving()&&length(x.step)==0);
+}
+void bankContinuity(){
+    for(int id:{36,37})for(int i=0;i<50;++i){
+        const int arc=Stride::intoArc(id,i);
+        const int phase=Stride::fromArc(id,arc);
+        assert(std::min(abs(phase-i),50-abs(phase-i))<=1);
+    }
+    for(int id:{30,430,431,432,433,443,444,445,446}){
+        const int end=Stride::aimStep(id)?85:int(bank.get(id)->frames.size())-1;
+        for(int i=0;i<=end;++i)for(int to:{30,430,431,432,433}){
+            const int at=Stride::loopFrame(id,i,to);
+            assert(at>=0&&at<int(bank.get(to)->frames.size()));
+            float delta=fabsf(Stride::support(id,i)-Stride::support(to,at));
+            assert(std::min(delta,2.f-delta)<.04f);
+        }
+    }
+    constexpr int exits[]={30,31,33,32,30,30};
+    constexpr float yaw[]={180,0,90,-90,0,180};
+    for(int id=60;id<=65;++id)for(int dt:{1,2})for(float power:{.5f,1.f}){
+        Stride x;
+        const float wish=yaw[id-60]*deg;
+        float face=id==65?wish:0;
+        for(int t=0;t<30;t+=dt){
+            Vec3 d{1,0,0};
+            x.update(bank,t?x.id:id,face,0,wish,power,false,dt,d);
+            if(!t)assert(x.id==exits[id-60]);
+            assert(angleError(x.heading,face)<10.01f*dt);
+            d.x-=1; // Keep a substep already spent on the end of the roll.
+            assert(length(d)>0&&angleError(tangent(d),wish)<.001f);
+            face=x.heading;
+        }
+        assert(angleError(face,wish)<.001f);
+    }
+}
+void rollGeometry(){
+    int trials=0;
+    float worst=0;
+    constexpr int exits[]={79,38,45,45};
+    for(float original:{0.f,177.f*deg,-173.f*deg})for(int angle=-180;angle<180;++angle){
+        const float x=-sinf(angle*deg),z=cosf(angle*deg);
+        const int id=z*z>x*x?(z>0?61:60):(x>0?63:62);
+        const int frame=exits[id-60];
+        const Vec3 root=bank.at(id,frame).root;
+        for(float delay:{0.f,47.f*deg,-120.f*deg}){
+            RollHeading h;
+            h.begin(bank,id,wrap(original+delay),original,x,z);
+            assert(angleError(h.facing(bank,id,frame),h.basis)<.001f);
+            const Vec3 travel=rotate(root,h.basis);
+            assert(fabsf(length(root)-length(travel))<.001f);
+            const float error=angleError(tangent(travel),wrap(original+angle*deg));
+            worst=std::max(worst,error);++trials;
+        }
+    }
+    assert(worst<.001f);
+    std::printf("PASS %d dodge directions including buffered yaw changes, max error %.6f deg\n",trials,worst);
+}
+
 }
 int main(){
     KlsBridge stub{};
@@ -105,8 +216,16 @@ int main(){
                 assert(x.s.id==437);
             }
         }
-        for(int sign:{1,-1})arc(sign,dt);
+        for(float p:{.32f,.5f,1.f}){
+            reversal(dt,p);
+            for(int sign:{1,-1})for(bool aim:{false,true})
+                for(int period:{480,240,150,120,90,60,45,36,30,24,20,16})
+                    circle(sign,dt,period,p,aim);
+        }
     }
+    bankContinuity();rollGeometry();
+    std::printf("PASS %d circle trials, %d polls, max heading %.6f, movement %.6f deg\n",
+        circles,points,maxBody,maxPath);
     std::mt19937 rng{0x450};
     std::uniform_real_distribution<float> yaw{-3.14f,3.14f},speed{0.f,1.f};
     Sim free;

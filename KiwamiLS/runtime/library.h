@@ -1,5 +1,6 @@
 #pragma once
 #include "engine.h"
+#include "gait_assets.h"
 #include "hostcombat/battle.hpp"
 #include "combat/combat.h"
 #include <memory>
@@ -32,7 +33,18 @@ struct Clip {
 };
 #include "motion/manifest.inc"
 struct Library {
+    GaitVisuals gait{};
     std::unique_ptr<Clip> clips[512],facing[2];
+    Motion travel[2][4],seated[8],artReturn[2];
+    Motion* seatedVisual(int clip,int frame,bool advanced) noexcept {
+        if(clip<250||clip>253)return nullptr;
+        auto& m=seated[clip-250+(advanced?4:0)];
+        return unsigned(frame)<m.obj.samples?&m:nullptr;
+    }
+    Motion* visual(Clip* clip,int id,int stage){
+        if(id>=275&&id<=278&&stage>=2&&stage<4)return &travel[stage-2][id-275];
+        return &clip->motion;
+    }
     unsigned count=0;
     bool init(bool standard=false){
         for(const auto& spec:required){
@@ -45,6 +57,19 @@ struct Library {
             }
             clips[id]=std::move(c);++count;
         }
+        for(int tier=0;tier<2;++tier)for(int j=0;j<4;++j){
+            auto& m=travel[tier][j];
+            if(!m.load(375+10*tier+j,true,false,standard)||m.obj.samples!=clips[275+j]->frames.size())return false;
+        }
+        constexpr unsigned lengths[]={143,11,17,49};
+        for(int i=0;i<8;++i){
+            if(!seated[i].load(394+i,true,false,standard)||seated[i].obj.samples!=lengths[i%4])return false;
+        }
+        for(int i=0;i<2;++i){
+            auto& m=artReturn[i];
+            if(!m.load(402+i,true,false,standard)||m.obj.samples!=39)return false;
+        }
+        if(!gait.init(clips,standard))return false;
         for(int id:{247,248}){
             if(!clips[id]||clips[id]->frames.size()!=361)return false;
             auto& c=facing[id-247];c=std::make_unique<Clip>();

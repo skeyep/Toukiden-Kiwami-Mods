@@ -13,20 +13,33 @@ inline constexpr int actionSlot(int step,int row,int clip) noexcept {
     if (unsigned(step)>=5 || prompt[step]!=row) return -1;
     switch (step) {
     case 0:
-        switch (clip) { case 200:return 0; case 209:return 1;
+        switch (clip) { case 200:case 285:case 286:case 287:return 0; case 209:return 1;
                         case 201:return 3; default:return -1; }
     case 1:
-        switch (clip) { case 195:return 0; case 211:return 1; case 212:return 3;
+        switch (clip) { case 195:case 288:return 0; case 211:return 1; case 212:return 3;
                         default:return -1; }
     case 2:
         switch (clip) { case 202:return 0; case 220:case 221:return 1;
                         default:return -1; }
-    case 3: return clip==230 ? 0 : -1;
+    case 3: return clip==208||(clip>=222&&clip<=225) ? 0 : -1;
     case 4: return clip==251 ? 0 : clip==252 ? 1 : -1;
     default:return -1;
     }
 }
 
+// A stationary dummy cannot attack. These practice checks run alongside
+// the host lessons and never write completion bits or issue a false hit.
+struct Practice {
+    int epoch=-1,kind=0;
+    unsigned seen=0;
+    bool foresight=false,iai=false;
+    bool observe(int clip,int serial,bool parry,bool returned,unsigned tick) noexcept {
+        if(serial==epoch||!parry||!returned||(clip!=226&&clip!=290&&clip!=252))return false;
+        epoch=serial;kind=clip;seen=tick;
+        if(clip==252)iai=true;else foresight=true;
+        return true;
+    }
+};
 #ifdef _MSC_VER
 // 0xA4550 reads the action ID and uses CActUnitPlayer::isLocalPlayer (+0x210)
 // which only compares owner->ID at (+0x168)->(+0xA0). No borrowed actor

@@ -15,7 +15,7 @@ namespace KiwamiManager {
         }
         public virtual string Settings => null;
         internal virtual string InstalledVersion(string game) => Version;
-        public string Home(string game) => Child(game,Id);
+        public virtual string Home(string game) => Child(game,Id);
         public abstract State Inspect(string game);
         internal abstract void Change(string game,ActionKind action,string zip);
     }
@@ -47,7 +47,9 @@ namespace KiwamiManager {
         public static readonly HitsModule Hits=new HitsModule();
         public static readonly ChineseModule Chinese=new ChineseModule();
         public static readonly SwordModule Sword=new SwordModule();
-        public static readonly Module[] All={Hits,Chinese,Sword};
+        public static readonly LockModule Lock=new LockModule();
+        public static readonly FramesModule Frames=new FramesModule();
+        public static readonly Module[] All={Hits,Chinese,Sword,Lock,Frames};
         public static Entry Read(string game,Module mod) {
             if(String.IsNullOrEmpty(game)) return new Entry(mod,State.NoGame);
             try { return new Entry(mod,mod.Inspect(game),game); }

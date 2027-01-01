@@ -1,4 +1,6 @@
 #include "bridge.h"
+#include "lock/api.h"
+#include "lock/tw60.h"
 #include "keyboard.h"
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
@@ -16,7 +18,7 @@ static wchar_t root[MAX_PATH];
 static bool isGame=false;
 static void logLine(const char* fmt,...) {
 #ifndef KLS_QA
-    if(!strstr(fmt,"KiwamiLS")&&!strstr(fmt,"training pages")&&!strstr(fmt,"plugin ")&&
+    if(!strstr(fmt,"KiwamiLock")&&!strstr(fmt,"KiwamiLS")&&!strstr(fmt,"training pages")&&!strstr(fmt,"plugin ")&&
        !strstr(fmt,"disabled")&&!strstr(fmt,"invalid")&&!strstr(fmt,"incomplete")&&
        !strstr(fmt,"sword mode")&&!strstr(fmt,"audio "))return;
 #endif
@@ -28,8 +30,8 @@ static void logLine(const char* fmt,...) {
     swprintf_s(path,L"%sKiwamiLS.log",root);
 #else
     if(wcslen(root)+26>=MAX_PATH)return;
-    swprintf_s(path,L"%sKiwamiLS\\session.log",root);
-    if(strstr(fmt,"KiwamiLS base=")){
+    swprintf_s(path,L"%sKiwamiLock\\session.log",root);
+    if(strstr(fmt,"KiwamiLock base=")){
         auto out=CreateFileW(path,GENERIC_WRITE,FILE_SHARE_READ,nullptr,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
         if(out!=INVALID_HANDLE_VALUE)CloseHandle(out);
     }
@@ -64,7 +66,10 @@ template<class F> static void hookImport(const char* name,F replacement,F& orig)
 static void** table(void* p){return *(void***)p;}
 static HMODULE plugin=nullptr;
 static void loadPlugin(){
+    if(!state.lockReady)return;
+    state.swordFocus=state.swordPad=false;state.temporary=0;
     wchar_t path[MAX_PATH];swprintf_s(path,L"%sKiwamiLS.dll",root);
+    if(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES)return;
 #ifdef KLS_QA
     static unsigned generation=0;
     if(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES)return;
@@ -84,11 +89,12 @@ static HRESULT (STDMETHODCALLTYPE *oldPresent)(IDXGISwapChain*,UINT,UINT);
 static HRESULT STDMETHODCALLTYPE present(IDXGISwapChain* p,UINT sync,UINT flags){
     if(!(flags&DXGI_PRESENT_TEST)){
         state.chain=p;
-        if(!state.frame){logLine("present %p",p);loadPlugin();}
+        if(!state.frame){logLine("present %p",p);state.lockReady=ki_lock::start(state);loadPlugin();}
         ++state.frame;
 #ifdef KLS_QA
         qaCommand();
 #endif
+        ki_lock::present(state);
         if(state.onPresent)state.onPresent(&state);
 #ifdef KLS_QA
         qaCapture(p);
@@ -148,7 +154,7 @@ static DWORD WINAPI processPad(DWORD i,XINPUT_STATE* p){
     if(i==0&&p){
         state.connected=result==ERROR_SUCCESS;
         state.pad=state.connected?*p:XINPUT_STATE{};
-        if(state.connected&&state.onStick)state.onStick(&state,p);
+        if(state.lockReady)ki_lock::input(state,p);
 #ifdef KLS_QA
         static unsigned prevButtons=0,prevHost=0;
         if(state.connected){
@@ -177,6 +183,7 @@ static decltype(&DirectInput8Create) realDI=nullptr;
 #pragma comment(linker,"/export:DirectInput8Create=KlsDI8")
 extern "C" HRESULT WINAPI KlsDI8(HINSTANCE h,DWORD v,REFIID id,LPVOID* d,LPUNKNOWN outer){
     if(!realDI){
+        if(isGame)ki_lock::startR26(root,logLine);
         wchar_t path[MAX_PATH];GetSystemDirectoryW(path,MAX_PATH);wcscat_s(path,L"\\dinput8.dll");
         auto sys=LoadLibraryW(path);if(!sys)return DIERR_NOTFOUND;
         realDI=(decltype(realDI))GetProcAddress(sys,"DirectInput8Create");
@@ -202,7 +209,7 @@ BOOL WINAPI DllMain(HINSTANCE h,DWORD reason,void*){
 #endif
         hookImport("CreateDXGIFactory",newFactory,oldFactory);
         setSlot((void**)(state.base+0x500660),processPad,padRead);
-        logLine("KiwamiLS base=%p dxgi=%p qa=%d",(void*)state.base,oldFactory,state.qa);
+        logLine("KiwamiLock base=%p dxgi=%p qa=%d",(void*)state.base,oldFactory,state.qa);
     }
     return TRUE;
 }

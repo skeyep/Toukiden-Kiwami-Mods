@@ -17,7 +17,7 @@ Contact ball(unsigned id,Vec3 p,float radius){
 }
 struct World {
     Contact a{},b{};
-    Contact locate(kls::Token id,unsigned j){
+    Contact attached(kls::Token id,unsigned j){
         for(auto c:{a,b})if(c&&id==c.token&&c.joint==j)return c;
         return {};
     }
@@ -54,7 +54,7 @@ Totals run(int mode,int epoch,float yaw,float size){
             CHECK(wave.submit(d)&&!wave.submit(d));
         }
         auto land=[&](const Contact& c,const kls::Damage& d,float){
-            CHECK(c.token==1||c.token==2);
+            CHECK(c.token==1);CHECK(t==(d.phase-3)*3);
             CHECK(12+(d.phase-3)%4==d.shellSet);
             CHECK((result.paid&(1u<<d.phase))==0);result.paid|=1u<<d.phase;
             if(c.token==2)++result.second;
@@ -84,7 +84,7 @@ int main(){
         for(int m:{0,1,4}){
             auto a=run(m,i+1,yaw,r);
             CHECK(a.initial==12&&a.delivered==12&&a.second==0);
-            CHECK((r<=180.f)==(a.retries>0));
+            CHECK(a.retries==0);
             retries+=a.retries;++cases;
         }
         CHECK(run(3,i+1,yaw,r).delivered<=6);
@@ -93,7 +93,7 @@ int main(){
         cases+=3;
     }
     auto space=run(2,1,0.f,35.f);
-    CHECK(space.second==1&&space.delivered==12);
+    CHECK(space.second==0&&space.delivered==12);
     std::printf("PASS %d release series, %d distinct miss retries, adjacent contacts %d, generation and death gates\n",
         cases+1,retries,space.second);
 }

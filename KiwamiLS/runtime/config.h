@@ -4,6 +4,7 @@ namespace engine {
 struct Settings {
     bool enabled=true,longGrip=true;
     int sound=68;
+    float aggro=1.f;
     void load(Hunter& h,Camera& camera,ink::Display& fx){
         const auto path=dir+L"settings.ini";
         auto number=[&](const wchar_t* group,const wchar_t* item,int def,int low,int high){
@@ -16,7 +17,10 @@ struct Settings {
         enabled=on(L"Mod",L"Enabled");
         c.disabled=!enabled;
         longGrip=on(L"View",L"LongGrip");
-        opt.ascendance=on(L"Combat",L"BlueIaiAndDouble");
+        // Do not re-enable removed routes when upgrading a 0.9.2 ini.
+        opt.ascendance=false;
+        aggro=number(L"Combat",L"AggroPercent",150,100,200)*.01f;
+        opt.blueOnIaiCounter=false;
         opt.wakeSheath=false;
         opt.boostEnabled=false;
         opt.chordFrames=number(L"Combat",L"ChordFrames",opt.chordFrames,0,10);
@@ -36,6 +40,7 @@ struct Settings {
         camera.strength=number(L"View",L"CameraStrength",100,0,150)*.01f;
         sound=number(L"Audio",L"Volume",68,0,100);
         fx.trail=on(L"View",L"BladeTrail");
+        fx.auraPower=number(L"View",L"BladeAura",100,0,150)*.01f;
         fx.splash.active=on(L"View",L"HitEffects");
         fx.show=on(L"View",L"Gauge");
         fx.hints=on(L"View",L"Hints");

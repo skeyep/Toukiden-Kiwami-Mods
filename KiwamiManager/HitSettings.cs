@@ -141,7 +141,7 @@ namespace KiwamiManager {
             new Field("View","CameraStrength","镜头强度",100,0,150,5,"%"),
             new Field("Combat","HitStopTime","命中停顿",1000,0,2000,50,"%",10),
             new Field("View","Hints","招式提示"),
-            new Field("Combat","BlueIaiAndDouble","蓝色居合"),
+            new Field("View","BladeTrail","刀光拖尾"),
             new Field("View","LongGrip","延长刀柄")
         };
         public SwordSettings(string home):base(home,ViewFields){}

@@ -408,7 +408,7 @@ void contextRules(){
     auto c=strict();
     CHECK(transition(200,201).sourceFrames==10&&transition(209,249).safeFrames==10);
     CHECK(transition(249,250).safeFrames==30);
-    CHECK(transition(249,251,Double).safeFrames==3&&transition(251,249,ReturnBlue).safeFrames==3);
+    CHECK(transition(249,251,Double).safeFrames==6&&transition(251,249,ReturnBlue).safeFrames==0);
     CHECK(transition(195,200).startFrame==10&&transition(195,201).startFrame==10);
     CHECK(transition(212,213).safeFrames==3&&transition(215,213).safeFrames==10);
     CHECK(transition(213,279,Plain,59).startFrame==18&&transition(213,279,Plain,60).startFrame==0);
@@ -726,7 +726,7 @@ void iai(){
         CHECK(c.hit(771,5)==physical[rank]);
         if(!incomingFirst)CHECK(c.incoming());
         CHECK(c.view().confirmed&&c.view().aura==(rank==3?3:rank+1));
-        CHECK(c.view().gauge==(rank>=2?100:0));
+        CHECK(c.view().gauge==100);
         CHECK(c.hit(771,6)==-1&&c.hit(772,7)==physical[rank]);
         CHECK(c.view().armorFrames==120);
         Damage d{};
@@ -736,7 +736,7 @@ void iai(){
         CHECK(c.pop(d)&&d.target==772&&d.joint==7&&!c.pop(d));
         CHECK(d.partsBreakRate==1.5f&&d.counterPartsBonus==1.3f&&d.shellSet==6+d.aura);
         to(c,69);fresh(c,RT);
-        if(rank>=2)expect(c,212);else expect(c,252,70);
+        expect(c,212);
     }
     TA::spawn(c,252,0,25);CHECK(c.incoming());strike(c,17,17);pre(c,70,RT,70,212);
     TA::spawn(c,252,1,25);strike(c,17,19);to(c,49);fresh(c,RT|A);to(c,70);expect(c,252,70);
@@ -829,6 +829,25 @@ void helm(){
     int shots=0;while(c.pop(empty)){CHECK(empty.target==52);++shots;}CHECK(shots==7);
     TA::spawn(c,237,3);TA::landHook(c,53);to(c,16);c.interrupt();wait(c,60);CHECK(!c.pop(empty));
 
+    SECTION("Automatic discharge waits for the real sheath link and preserves landed pulses");
+    for(int i:{232,233,234,235,236}){
+        TA::spawn(c,i,3);CHECK(!c.dischargeReady());
+    }
+    for(int rank=1;rank<=3;++rank)for(bool trigger:{false,true}){
+        TA::spawn(c,237,rank);TA::landHook(c,72);
+        for(int k=0;k<20;++k){CHECK(!c.dischargeReady());c.step({});}
+        CHECK(c.view().frame==20&&c.dischargeReady());
+        int cuts=0;
+        for(int k=0;k<60;++k){
+            c.hostStep(0,0,trigger);
+            while(c.pop(empty)){
+                CHECK(trigger&&empty.clip==237&&empty.phase==cuts+1&&empty.aura==rank);
+                CHECK(empty.target==72&&c.confirmDamage(empty)&&!c.confirmDamage(empty));++cuts;
+            }
+        }
+        CHECK(cuts==(trigger?7:0)&&c.view().aura==rank-1);
+        CHECK(c.afterZanshin(RT|A));expect(c,250);
+    }
     SECTION("Spirit helm landing: RT+B F60 -> F80, real hits determine counter resource");
     for(const bool hooked:{false,true}){
         TA::spawn(c,237,3);
@@ -1332,7 +1351,7 @@ void focusJump(){
     c.reset();fresh(c,LT|RB,1,0);expect(c,462);
     to(c,34);CHECK(c.hit(21,3,true)==26);CHECK(c.hit(21,4,true)==-1);
     wait(c,16);expect(c,465);
-    strike(c,44,0);to(c,125);CHECK(c.view().aura==2);
+    strike(c,44,10);to(c,125);CHECK(c.view().aura==2);
     to(c,129);fresh(c,0,0,-1);expect(c,473);
     c.options.jointPartShift=16;
     c.reset();fresh(c,LT|RB);to(c,34);
@@ -1343,6 +1362,69 @@ void focusJump(){
     CHECK(c.hit(21,0x40006,true)==-1&&c.view().aura==2);
     to(c,24);CHECK(c.hit(21,0x40006,true)==40&&c.view().aura==2);
     CHECK(c.hit(22,0x40006,true)==40&&c.view().aura==3);
+    CHECK(c.openingCount()==3);
+    // Different monsters may expose the same part number. Keep attached
+    // damage on the first, grant levels to true contacts only, including
+    // flurry phases 465.44/67/95 and the 466.8 break.
+    c.reset();fresh(c,LT|RB);to(c,34);
+    CHECK(c.hit(51,0x30001,true)==26);c.rememberFocus(51,9);
+    CHECK(c.thrustPoint()==51&&c.pointValue(51,9)==26);
+    CHECK(!c.confirmPoint(52,9)&&!c.confirmPoint(51,0)&&c.confirmPoint(51,9));
+    CHECK(!c.thrustPoint()&&!c.confirmPoint(51,9));
+    CHECK(!c.canClaimOpening(51,0x30007)&&c.canClaimOpening(52,0x30001));
+    CHECK(c.hit(52,0x30001,true)==26);c.rememberFocus(52,77);
+    CHECK(c.openingCount()==2&&c.view().aura==0);
+    wait(c,16);expect(c,465);
+    to(c,44);CHECK(c.hit(52,0x50001,true)==10&&c.view().aura==0);
+    CHECK(!c.canClaimOpening(52,0x50002)&&c.openingCount()==3);
+    to(c,67);CHECK(c.hit(52,0x50001,true)==10&&c.openingCount()==3);
+    to(c,95);CHECK(c.hit(51,0x40003,true)==10&&c.openingCount()==4);
+    to(c,125);CHECK(c.view().aura==3);to(c,129);fresh(c,0);expect(c,467);
+    to(c,13);CHECK(c.followTarget()==51&&c.followJoint()==9);
+    CHECK(c.hit(52,0x60002,true)==40&&c.openingCount()==5&&c.view().aura==3);
+    // An ordinary plate can brush the blade 14 frames before its tip
+    // intersects the wound. A point is then distinct from that plate, but
+    // it never ticks twice or leaks into the flurry/finisher.
+    for(int start:{460,461,462}){
+        TA::spawn(c,start);to(c,34);
+        CHECK(c.hit(97,0x70007)==26&&!c.thrustPoint());
+        to(c,48);CHECK(c.hit(97,0x40003,true)<0);
+        c.rememberFocus(97,0x40003);CHECK(c.pointValue(97,0x40003)==26);
+        CHECK(!c.pointValue(97,0x70007)&&!c.pointValue(7,0x40003));
+        CHECK(c.confirmPoint(97,0x40003)&&!c.confirmPoint(97,0x40003));
+        to(c,49);CHECK(c.hit(97,0x60003,true)<0);
+        c.step({});expect(c,465);
+        for(int f:{44,67,95}){
+            to(c,f);CHECK(!c.thrustPoint()&&c.followTarget()==97);
+            const auto g=c.view().gauge;
+            CHECK(c.hit(97,0x40003)==10&&c.hit(97,0x60003)<0);
+            c.retryFocus(97);
+            CHECK(c.hit(97,0x40003)==10&&c.hit(97,0x60003)<0&&c.view().gauge==g);
+        }
+        to(c,125);CHECK(c.view().aura==2);
+    }
+    // Replay the boss path where set 37 clips armor first, then sweeps
+    // two different openings. Only the second of them crosses set 100.
+    for(int start:{460,461,462}){
+        TA::spawn(c,start);to(c,34);
+        CHECK(!c.pointCandidates()&&c.hit(9,0x40002)==26);
+        to(c,47);CHECK(c.hit(9,0x60004,true)<0);c.rememberFocus(9,0x60004);
+        to(c,48);CHECK(c.hit(9,0x90007,true)<0);c.rememberFocus(9,0x90007);
+        CHECK(c.pointCandidates()==2&&c.pointJoint(0)==0x60004&&c.pointJoint(1)==0x90007);
+        CHECK(c.pointJoint(2)==~0u&&!c.confirmPoint(9,0x40002)&&!c.confirmPoint(9,0x90004));
+        CHECK(c.pointValue(9,0x90007)==26&&c.confirmPoint(9,0x90007));
+        CHECK(!c.pointCandidates()&&!c.confirmPoint(9,0x60004)&&!c.confirmPoint(9,0x90007));
+        wait(c,2);expect(c,465);to(c,44);CHECK(c.followTarget()==9&&c.followJoint()==0x60004);
+        CHECK(c.openingCount()==2&&c.hit(9,0x40002)==10);
+    }
+    TA::spawn(c,465);to(c,44);CHECK(!c.followTarget()&&c.view().rawMv==0);
+    c.reset();fresh(c,LT|RB);to(c,34);CHECK(c.hit(7,0x40003,true)==26);
+    wait(c,16);expect(c,466);to(c,8);CHECK(c.view().aura==1);
+    CHECK(c.hit(7,0x50001,true)==10&&c.view().aura==2);
+    CHECK(c.hit(7,0x50009,true)==-1&&c.view().aura==2);
+    CHECK(c.hit(7,0x60001,true)==-1&&c.view().aura==3);
+    CHECK(!c.canClaimOpening(0,1));
+    c.interrupt();CHECK(!c.followTarget()&&!c.canClaimOpening(52,0x70000));
     TA::spawn(c,467);to(c,13);CHECK(c.hit(21,0x30005,true)==40&&c.view().aura==0);
     c.reset();fresh(c,LT|RB);to(c,34);
     CHECK(c.hit(21,0x30004,true)==26&&c.hit(21,0x40004,true)==-1);
@@ -1424,7 +1506,7 @@ void focusJump(){
     TA::spawn(c,465);pre(c,100,B,130,211);
     TA::spawn(c,465);pre(c,100,Y|B,130,202);
     TA::spawn(c,465);to(c,98);fresh(c,RT|A);wait(c,31);expect(c,467);
-    TA::spawn(c,295,2);pre(c,180,Y,220,200);
+    TA::spawn(c,295,2);pre(c,180,Y,220,1);
     TA::spawn(c,295,2);pre(c,180,RT,220,208);
     TA::spawn(c,295,2);to(c,178);fresh(c,Y);to(c,220);expect(c,295,220);
 }
@@ -1474,13 +1556,13 @@ void lingyue(){
     }
     TA::spawn(c,249);pre(c,65,B,75,251);wait(c,39);expect(c,249);
     wait(c,10);fresh(c,RT);wait(c,13);expect(c,252);CHECK(c.view().variant==BlueIai);
-    strike(c,17,27);
+    strike(c,17,19);
     c.options.wakeSheath=true;
     c.reset();c.step({0,0,0,false,true});c.step({RT|A,0,0,false,true});
     c.step({});expect(c,249);CHECK(c.view().variant==BlueSheath);
     to(c,75);CHECK(c.view().blue);
     fresh(c,RT);expect(c,252);CHECK(c.view().variant==BlueIai);
-    CHECK(c.incoming());strike(c,17,27);pre(c,50,RT|A,70,249);CHECK(c.view().variant==BlueSheath);
+    CHECK(c.incoming());strike(c,17,19);pre(c,50,RT|A,70,249);CHECK(c.view().variant==BlueSheath);
     c.reset();c.step({0,0,0,false,true});c.step({});fresh(c,RT|A);expect(c,249);
     c.reset();c.step({0,0,0,false,true});c.step({});wait(c,45);fresh(c,RT|A);expect(c,0);
     c.reset();c.step({RT|A,0,0,false,true});wait(c,50,{0,0,0,false,true});c.step({});expect(c,0);
@@ -1495,8 +1577,9 @@ void lingyue(){
         CHECK(c.view().counterWindow==success&&c.incoming()==success);
         CHECK(c.view().countered==success&&c.view().aura==rank);
         if(f<17){CHECK(c.hit(81)==-1);to(c,17);}
-        const int base[]={17,19,31,39},pulse[]={55,72,86,86};
-        const int rate=boosted?168:160;
+        CHECK(c.view().requestSet==960+rank&&collision(c.view()).count==collision_set(29+rank).count);
+        const int base[]={19,21,33,41},pulse[]={58,75,89,89};
+        const int rate=boosted?105:100;
         CHECK(c.hit(81)==(base[rank]*rate+50)/100);
         CHECK(c.view().confirmed==success);
         const int selected=success&&rank<3?rank+1:rank;
@@ -1506,12 +1589,13 @@ void lingyue(){
         c.step({});CHECK(c.pop(delayed)==success);
         if(success){
             CHECK(delayed.mv==(pulse[rank]*rate+50)/100&&delayed.target==81&&delayed.aura==selected);
+            CHECK(delayed.shellSet==121+selected&&delayed.partsBreakRate==1.5f);
             CHECK(!c.pop(delayed));
         }
         CHECK(c.view().aura==selected);
     }
     c.options.boostEnabled=false;
-    TA::spawn(c,252,2,0,BlueIai);to(c,36);CHECK(c.hit(55)==50);c.step({});
+    TA::spawn(c,252,2,0,BlueIai);to(c,36);CHECK(c.hit(55)==33);c.step({});
     CHECK(c.hit(56)==-1&&c.view().aura==2&&!c.view().countered);
     SECTION("Front-step double source 0.2 stick threshold, insertion input ownership and hold gate");
     for(float axis:{-.5f,-.2001f,-.2f,0.f,.2f,.2001f,.5f}){
@@ -1622,13 +1706,13 @@ void ascendanceLinks(){
         }
         for(unsigned key:{unsigned(LT),unsigned(RB)}){
             TA::spawn(c,0);
-            Input in{key,0,1};in.sheathed=key==LT;
-            wait(c,lead,in);CHECK(c.view().pending);
+            Input in{key,0,1};in.sheathed=false;
+            wait(c,lead,in);CHECK(c.view().pending==(key==RB));
             in.held=LT|RB;c.step(in);expect(c,460);
         }
     }
     TA::spawn(c,0);wait(c,5,{RB,0,1});expect(c,3);
-    TA::spawn(c,0);Input closed{LT};closed.sheathed=true;wait(c,5,closed);expect(c,1);
+    TA::spawn(c,0);Input closed{LT};closed.sheathed=true;wait(c,5,closed);expect(c,0);
     TA::spawn(c,0);TA::meter(c,100);wait(c,5,{Y|B});expect(c,202);
     TA::spawn(c,0);TA::meter(c,200);
     fresh(c,RB|Y|B);c.step({});fresh(c,RB|Y|B);
@@ -1868,27 +1952,44 @@ void basicSheathe(){
     auto c=strict();
     Input closed{};closed.sheathed=true;
     closed.held=X;c.step(closed);expect(c,0);CHECK(!c.view().pending);
-    closed.held=0;c.step(closed);closed.held=LT;c.step(closed);expect(c,1);
+    closed.held=0;c.step(closed);closed.held=Y;c.step(closed);expect(c,1);
     pre(c,50,X,60,2);to(c,59);c.step({});expect(c,0);CHECK(c.view().forceSheathe);
-    c.reset();fresh(c,X);expect(c,2);pre(c,30,Y,52,200);
-    c.reset();fresh(c,X,0,1);expect(c,3);pre(c,20,B,50,209);
+    c.reset();fresh(c,X);expect(c,2);pre(c,30,Y,52,1);
+    c.reset();fresh(c,X,0,1);expect(c,3);pre(c,20,Y,50,1);
     c.reset();fresh(c,RB,0,1);expect(c,3);to(c,89,{RB,0,1});
     fresh(c,RB,0,1);expect(c,0);CHECK(c.view().forceSheathe);
     c.reset();fresh(c,RB);expect(c,0);fresh(c,RB,1,0);expect(c,3);
     wait(c,60);expect(c,0);CHECK(c.view().forceSheathe);
     c.reset();fresh(c,RB|LT,1,0);expect(c,462);
     c.reset();fresh(c,RT|Y,1,0);expect(c,230);
-    c.reset();fresh(c,X);pre(c,30,RT|Y,52,230);
+    c.reset();fresh(c,X);pre(c,30,RT,52,208);
     c.reset();fresh(c,X);pre(c,30,A,52,0);CHECK(c.view().dodge&&c.view().forceSheathe);
     c.reset();fresh(c,X);to(c,28);fresh(c,Y);to(c,52);expect(c,2,52);
     TA::spawn(c,200);to(c,90);fresh(c,X);expect(c,200,91);
     TA::spawn(c,226);pre(c,70,X,90,2);
     TA::spawn(c,251);to(c,45);fresh(c,X);expect(c,251,46);
     TA::spawn(c,213);to(c,159);fresh(c,X,0,1);expect(c,213,160);
-    TA::spawn(c,0);closed.held=Y;c.step(closed);expect(c,200);
-    TA::spawn(c,0);closed.held=B;c.step(closed);expect(c,209);
+    SECTION("Opening draw, buffered re-draw and seated roundslash use the same rank");
+    for(int r:{0,1,2,3}){
+        for(auto entry:std::vector<std::vector<int>>{{0,0,1},{1,0,285},{-1,0,285},{0,1,286},{0,-1,287}}){
+            const float x=float(entry[0]),z=float(entry[1]);
+            const int target=(!x&&!z)?1:r==3?entry[2]:200;
+            TA::spawn(c,0,r);
+            Input start{Y,x,z};start.sheathed=true;
+            c.step(start);expect(c,target);
+            TA::spawn(c,2,r);pre(c,30,Y,52,target,x,z);
+            TA::spawn(c,3,r);pre(c,20,Y,50,target,x,z);
+            for(int i:{213,292}){
+                TA::spawn(c,i,r);to(c,159);fresh(c,Y,x,z);expect(c,target);
+            }
+        }
+    }
+    TA::spawn(c,0,3);Input slash{Y,0,1};slash.sheathed=true;c.step(slash);expect(c,286);
+    pre(c,32,Y,46,288);pre(c,42,Y,57,289);
+    TA::spawn(c,0);closed.held=Y;c.step(closed);expect(c,1);
+    TA::spawn(c,0);closed.held=B;c.step(closed);expect(c,0);
     TA::spawn(c,0);closed.held=RT;c.step(closed);expect(c,208);
-    TA::spawn(c,0);closed.held=LT|RB;c.step(closed);expect(c,460);
+    TA::spawn(c,0);closed.held=LT|RB;c.step(closed);expect(c,0);
     TA::spawn(c,0);closed.held=RB;closed.z=1;c.step(closed);expect(c,0);
     c.options.ascendance=true;
     c.options.boostEnabled=true;
@@ -1999,9 +2100,10 @@ void boostHud(bool trace=false){
 }
 void twoExtras(bool trace=false){
     if(trace)std::puts("route,elapsed,clip,frame,age,variant,blue,remaining,rt_ready,rt_pre,rt_delay,rt_target,rt_variant,b_ready,b_pre,b_delay,b_variant");
-    else SECTION("Default preset: blade seating, 60-tick Blue Iai, double follow-up and no Boost or wake shortcut");
+    else SECTION("Legacy fixture only: blade seating, 60-tick Blue Iai, double follow-up and no Boost or wake shortcut");
     Combat c{};c.options.chordFrames=c.options.spiritLagFrames=0;c.options.auraDamage=false;
-    CHECK(c.options.ascendance&&!c.options.boostEnabled&&!c.options.wakeSheath);
+    CHECK(!c.options.ascendance&&!c.options.boostEnabled&&!c.options.wakeSheath);
+    c.options.ascendance=true;
     auto record=[&](const char* route,int elapsed){
         const auto v=c.view();
         const auto rt=c.suggest(RT),b=c.suggest(B);
@@ -2103,7 +2205,7 @@ void twoExtras(bool trace=false){
     TA::spawn(c,237,3);TA::landHook(c,1);TA::meter(c,300);TA::boost(c,1500);
     CHECK(c.view().attackRate==1.f);pre(c,1,RT,25,295);off();
     CHECK(c.view().attackRate==1.f);
-    TA::spawn(c,252,0,0,BlueIai);TA::boost(c,1500);off();CHECK(c.view().attackRate==1.6f);
+    TA::spawn(c,252,0,0,BlueIai);TA::boost(c,1500);off();CHECK(c.view().attackRate==1.f);
     TA::spawn(c,0);c.options.boostEnabled=true;TA::meter(c,300);fresh(c,RB|Y|B);
     CHECK(c.view().boosted&&c.incoming(76));c.options.boostEnabled=false;
     off();CHECK(!c.confirmStagger(76,1)&&!c.incoming(76));
@@ -2195,7 +2297,7 @@ void previews(){
         CHECK(weaponOffFrame(clip)==150);
         for(int f:{149,150,159,175}){
             TA::spawn(c,clip,3);to(c,f-1);c.step({0,0,1});
-            if(clip==292&&f<150)expect(c,clip,f);
+            if(f<150)expect(c,clip,f);
             else{expect(c,0);CHECK(c.view().forceSheathe==(f>=150));}
         }
         TA::spawn(c,clip,3);to(c,175);c.step({});expect(c,0);CHECK(c.view().forceSheathe);
@@ -2204,9 +2306,9 @@ void previews(){
         for(unsigned key:{RT|A,RT|B,unsigned(X)}){
             CHECK(!c.suggest(key).execute&&!c.suggest(key).pre);
         }
-        CHECK(c.suggest(B).clip==209&&c.suggest(Y).clip==285&&c.suggest(LT).clip==1);
-        CHECK(c.suggest(RT).clip==208&&c.suggest(RT|Y).clip==230&&c.suggest(LT|RB).clip==460);
-        CHECK(c.boostInfo().canStart&&c.suggest(RB|Y|B).variant==RadianceHold);
+        CHECK(!c.suggest(B).clip&&c.suggest(Y).clip==1&&!c.suggest(LT).clip);
+        CHECK(c.suggest(RT).clip==208&&!c.suggest(RT|Y).clip&&!c.suggest(LT|RB).clip);
+        CHECK(!c.boostInfo().canStart);
     }
     TA::spawn(c,250);TA::meter(c);
     CHECK(c.suggest(B).execute&&c.suggest(B).clip==251&&c.suggest(B).variant==Double);
@@ -2275,7 +2377,7 @@ void previews(){
 }
 void offsets(){
     SECTION("Boost ignition and flash clashes, owner lock, physical eligibility, stagger acknowledgement");
-    Combat c{};c.options.boostEnabled=true;
+    Combat c{};c.options.ascendance=true;c.options.boostEnabled=true;
     for(unsigned key:{unsigned(Boost),unsigned(LS|RS)}){
         c.options.stickBoost=key==(LS|RS);
         TA::spawn(c,0);TA::meter(c,300);

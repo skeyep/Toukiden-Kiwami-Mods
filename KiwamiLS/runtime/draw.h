@@ -1,7 +1,9 @@
 #pragma once
 #include "engine.h"
+#include "hostcombat/geometry.hpp"
 #include "type.h"
 #include "spirit.h"
+#include "aura_shader.h"
 #include "guide/atlas.hpp"
 #include <d3dcompiler.h>
 #include <wrl/client.h>
@@ -33,7 +35,8 @@ class Draw {
     ComPtr<ID3D11Buffer> vertex,constants;
     SpiritParams hud;
     ComPtr<ID3D11RasterizerState> raster;
-    ComPtr<ID3D11BlendState> blend;
+    ComPtr<ID3D11BlendState> blend,screen;
+    UINT lightBegin=0,lightEnd=0;
     ComPtr<ID3D11DepthStencilState> depth;
     std::vector<Vertex> data;
     static constexpr unsigned capacity=65536;
@@ -43,7 +46,7 @@ class Draw {
         if(!font.init(d))return false;
         if(!native.load(d,dir,engine::simplified))api->log("guide atlas not ready");
         if(!context||FAILED(d->CreateDeferredContext(0,&commands)))return false;
-        const std::string source=std::string(spiritShader)+R"(
+        const std::string source=std::string(spiritShader)+auraShader+R"(
 struct V { float4 pos:SV_POSITION;float4 color:COLOR; float2 uv:TEXCOORD0; };
 Texture2D tex:register(t0);Texture2D nativeUI:register(t1);SamplerState samp:register(s0);
 V v(float2 pos:POSITION,float4 color:COLOR,float2 uv:TEXCOORD0){V o;o.uv=uv;o.pos=float4(pos,0,1);o.color=color;return o;}
@@ -62,11 +65,13 @@ float4 ribbon(V x) {
     float light=exp(-abs((v-.855)+(f-.5)*.026)*21);
     float fall=smoothstep(.05,.7,v)*(1-smoothstep(.855,1,v));
     float peak=thread*.86+hair*.18+light*.57;
-    float3 rgb=lerp(x.color.rgb,float3(1,1,.975),saturate(peak-.18));
+    float3 rgb=lerp(x.color.rgb,float3(1,1,.975),.68*saturate(peak-.22));
     float alpha=(flare+peak)*fall*life*x.color.a;
     return float4(pow(max(rgb,0.0001),2.2),saturate(alpha));
 }
 float4 p(V x):SV_TARGET{
+    if (x.uv.x>=9.75) return bladeEmber(x.uv,x.color);
+    if (x.uv.x>=7.75) return bladeMist(x.uv,x.color);
     if (x.uv.x>=5.8) return ribbon(x);
     if (x.uv.x>=4) return sword(x.uv-float2(4,0));
     float4 tint=float4(pow(max(x.color.rgb,0.000001),2.2),x.color.a);
@@ -103,6 +108,10 @@ float4 p(V x):SV_TARGET{
         e.SrcBlendAlpha=D3D11_BLEND_ONE;e.DestBlendAlpha=D3D11_BLEND_INV_SRC_ALPHA;e.BlendOpAlpha=D3D11_BLEND_OP_ADD;
         e.RenderTargetWriteMask=D3D11_COLOR_WRITE_ENABLE_ALL;
         if(FAILED(d->CreateBlendState(&bd,&blend)))return false;
+        // Screen in linear space. The steel and the target alpha survive the light.
+        e.SrcBlend=D3D11_BLEND_ONE;e.DestBlend=D3D11_BLEND_INV_SRC_COLOR;
+        e.SrcBlendAlpha=D3D11_BLEND_ZERO;e.DestBlendAlpha=D3D11_BLEND_ONE;
+        if(FAILED(d->CreateBlendState(&bd,&screen)))return false;
         D3D11_DEPTH_STENCIL_DESC ds{};ds.DepthEnable=FALSE;ds.DepthFunc=D3D11_COMPARISON_ALWAYS;
         if(FAILED(d->CreateDepthStencilState(&ds,&depth)))return false;
         data.reserve(12000);return true;
@@ -111,7 +120,7 @@ float4 p(V x):SV_TARGET{
 public:
     void close(){
         native.close();font.close();context.Reset();commands.Reset();vertex.Reset();constants.Reset();vs.Reset();ps.Reset();
-        layout.Reset();raster.Reset();depth.Reset();blend.Reset();device.Reset();data.clear();
+        layout.Reset();raster.Reset();depth.Reset();blend.Reset();screen.Reset();device.Reset();data.clear();
     }
     float width=1280.f;
     Matrix vp{};
@@ -126,6 +135,8 @@ public:
         }
         width=720.f*desc.BufferDesc.Width/desc.BufferDesc.Height;
         vp=read<Matrix>(ref(p,0x588)+0x100);
+        lightBegin=lightEnd=0;
+        hud.clock=float(api->frame%24000)/30.f; // Also animate with Gauge=0.
         data.clear();return true;
     }
     void finish(IDXGISwapChain* swap){
@@ -150,7 +161,13 @@ public:
         commands->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
         commands->VSSetShader(vs.Get(),nullptr,0);commands->PSSetShader(ps.Get(),nullptr,0);
         font.bind(context.Get(),commands.Get());native.bind(commands.Get());
-        commands->Draw(UINT(data.size()),0);
+        if(lightEnd>lightBegin){
+            if(lightBegin)commands->Draw(lightBegin,0);
+            commands->OMSetBlendState(screen.Get(),nullptr,0xffffffff);
+            commands->Draw(lightEnd-lightBegin,lightBegin);
+            commands->OMSetBlendState(blend.Get(),nullptr,0xffffffff);
+            if(data.size()>lightEnd)commands->Draw(UINT(data.size())-lightEnd,lightEnd);
+        }else commands->Draw(UINT(data.size()),0);
         ComPtr<ID3D11CommandList> list;
         if(SUCCEEDED(commands->FinishCommandList(FALSE,&list)))context->ExecuteCommandList(list.Get(),TRUE);
     }
@@ -226,6 +243,15 @@ public:
         };
         add(a,i,u,0);add(b,i,u,1);add(c,j,v,1);
         add(a,i,u,0);add(c,j,v,1);add(d,j,v,0);
+    }
+    void beginLight(){lightBegin=UINT(data.size());}
+    void endLight(){lightEnd=UINT(data.size());}
+    void lightPatch(Point a,Point b,Point c,Point d,Color ca,Color cb,float u0,float u1,float v0,float v1){
+        auto push=[&](Point xy,Color col,float u,float v){
+            data.push_back({xy.x*(2.f/width)-1.f,1.f-xy.y*(2.f/720.f),col,u,v});
+        };
+        push(a,ca,u0,v0);push(b,ca,u0,v1);push(c,cb,u1,v1);
+        push(a,ca,u0,v0);push(c,cb,u1,v1);push(d,cb,u1,v0);
     }
     void rect(float x,float y,float r,float b,Color c,float slant=0.f){
         quad({x+slant,y},{r+slant,y},{r,b},{x,b},c,c,c,c);

@@ -47,7 +47,7 @@ int wmain(int argc,wchar_t** argv){
     label(181,62,L"基础刀法",white,21);
     tile(Sprite::GoldRule,70,99,559,20);
     const wchar_t* keys[]={L"Y",L"B",L"RT",L"LT",L"RB",L"LB",L"LS",L"RS"};
-    const wchar_t* hints[]={L"踏步斩",L"突刺接上捞斩",L"气刃斩",L"集中模式",L"收刀冲刺",L"重置视角",L"鬼祓",L"切换指南页"};
+    const wchar_t* hints[]={L"踏步斩",L"突刺接上挑斩",L"气刃斩",L"集中模式",L"原式太刀",L"对准目标",L"移动",L"选定目标"};
     const wchar_t* other[]={L"L",L"P",L"'",L"V",L"空格",L"左 Shift",L"空格",L"F1"};
     for(int i=0;i<8;++i){
         auto id=Atlas::button(keys[i]);float y=124+37.f*i,h=i>=2&&i<6?19.f:24.f;

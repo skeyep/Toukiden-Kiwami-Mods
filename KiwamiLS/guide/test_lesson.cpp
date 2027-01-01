@@ -7,7 +7,17 @@ int main(){
     using namespace tkls::host;
     static_assert(actionSlot(0,42,200)==0 && actionSlot(0,42,209)==1);
     static_assert(actionSlot(1,42,195)==0 && actionSlot(1,42,211)==1);
-    static_assert(actionSlot(2,8,221)==1 && actionSlot(3,9,230)==0 && actionSlot(4,10,252)==1);
+    static_assert(actionSlot(2,8,221)==1 && actionSlot(3,9,208)==0 && actionSlot(3,9,230)<0 && actionSlot(4,10,252)==1);
+    static_assert(actionSlot(0,42,285)==0&&actionSlot(0,42,286)==0&&actionSlot(0,42,287)==0);
+    static_assert(actionSlot(1,42,288)==0&&actionSlot(0,42,288)<0&&actionSlot(2,8,286)<0);
+    Practice drill;
+    for(int clip:{226,290,252}){
+        assert(!drill.observe(clip,clip,false,true,1));
+        assert(!drill.observe(clip,clip,true,false,2));
+        assert(drill.observe(clip,clip,true,true,3));
+        assert(!drill.observe(clip,clip,true,true,4));
+    }
+    assert(drill.iai&&drill.foresight);
     for (int i=-1;i<10;++i) {
         for(int row=-1;row<82;++row) {
             for(int clip=0;clip<500;++clip) {

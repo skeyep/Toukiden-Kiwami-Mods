@@ -54,7 +54,7 @@ kbd.face{border-radius:50%;padding:3px 2px;min-width:23px;min-height:23px}.by{co
 .track{position:relative;width:100%;min-width:0;display:block;height:14px;background:repeating-linear-gradient(to right,#a88a4c2f 0 1px,transparent 1px 10%),#eae1d1;box-shadow:inset 0 0 0 1px #765b3610;cursor:crosshair;touch-action:pan-y}.track span{position:absolute;height:100%;top:0;pointer-events:none;min-width:1px}
 .track:focus-visible{outline:2px solid #226a88;outline-offset:3px}
 .track:after{content:"";position:absolute;left:var(--cursor,0%);width:2px;transform:translateX(-1px);top:-15px;bottom:-15px;background:#3b221f;box-shadow:0 0 0 1px #fff8e3b8;pointer-events:none}
-.ice .ok{background:linear-gradient(#3e82a8,#205876)}
+
 .out{color:#684d2c;font-size:13px;text-align:right;line-height:1.45;padding-right:7px}.out b{font-weight:bold;color:#783023}.out .num{font-family:var(--num);font-weight:700;font-size:15px;color:#37251b}.out .off{color:#7a6a50}
 .row.meta{min-height:30px}.meta .track{height:8px}.meta .track:after{top:-11px;bottom:-11px}.meta .cmd{padding-left:12px;gap:10px;font-size:14px;font-weight:bold}.meta .cmd:before{content:"";width:5px;height:5px;transform:rotate(45deg);background:#927446}
 .ruler{min-height:32px;background:#e1d3b885!important;color:#6d4c2a;font:bold 14px var(--serif);border:1px solid #cebd98;border-right:0;border-left:0}.ruler .cmd{justify-content:center}.ruler .out{font-size:14px}.ruler .track{background:none;box-shadow:none;height:20px}.ruler .track span{font:14px/15px var(--num);top:0}.ruler .track:after{top:18px;bottom:-6px;width:8px;height:8px;transform:translateX(-50%) rotate(45deg);background:#972335}
@@ -85,17 +85,80 @@ header section{padding-left:12px}header h2{font-size:20px;letter-spacing:1px}hea
 }
 @media(max-width:357px){:root{--labelcol:104px;--status:83px}main{padding-inline:9px}.top{margin-inline:-9px}header h2{font-size:18px}header section{padding-left:6px}h1{font-size:31px}.filters{gap:8px}.diamond{display:none}.legend{gap:5px}.legend span{gap:3px}.meta .cmd{font-size:12px}.meta .out{font-size:11px}.out .num{font-size:12px}.cmd>b{font-size:12px}}
 @media print{body,main{background:white;box-shadow:none}main{padding:0 12px}.noise,.top,nav,#quick,.cursor button,.cursor input,#jump,details{display:none}.row{break-inside:avoid}*{print-color-adjust:exact}}
+
+#atlas,#clockPanel{scroll-margin-top:12px}#atlas{margin:16px 0 22px;border-top:1px solid var(--gold);padding-top:8px}
+.routeTop,#routeSetup,#path{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.routeTop h2{font:900 23px/1 var(--serif);color:var(--ruby);letter-spacing:2px}
+.routeTop>button{font-weight:bold;color:#654c31;border-bottom:1px solid var(--gold)}
+.routeTop .switch{min-width:226px}#goBack{margin-left:auto}
+#routeSetup{padding:8px 0 9px;font-size:13px;gap:5px 18px}
+#routeSetup[hidden]{display:none}
+#routeSetup label{display:flex;align-items:center;gap:5px;color:#513720;white-space:nowrap}
+#routeSetup select{padding:2px 13px 2px 5px;font-size:13px;width:auto;height:auto;border-color:var(--rule);background:#fffaf0}
+#path:not(:empty){border-top:1px solid var(--rule);padding:8px 0;font-size:14px;gap:4px 9px}
+#path button{border-bottom:1px dotted #987041}
+#path span,#path b{color:var(--ruby)}
+.fork{display:grid;grid-template-columns:186px minmax(0,1fr);align-items:center;gap:22px}
+#source{background:linear-gradient(96deg,#351f1b,#251a1b 76%,#49312a);border-block:3px double #a9823c;padding:18px 12px;color:#f7e9cc;text-align:center;position:relative}
+#source::after,.pathGroup::before{content:"";position:absolute;background:#987348;height:1px;width:13px;right:-13px;top:50%}
+#source::before{content:"";display:block;background:#a9823c;transform:rotate(45deg);width:7px;height:7px;position:absolute;right:-3px;top:calc(50% - 3px)}
+#source small,#source em{display:block;color:#edce96;font:14px var(--serif)}
+#source strong{display:block;font:900 23px/1.32 var(--brush);padding:8px 0 10px;color:#fff8ef}
+#source span{font-size:13px}#source em{margin-top:4px;font-size:13px}
+#limbs{padding-left:12px;position:relative;margin-top:6px}
+.pathGroup{position:relative;margin-top:10px}
+.pathGroup::before{left:-22px;width:17px}
+.pathGroup::after{content:"";position:absolute;left:-22px;top:-6px;bottom:-6px;border-left:1px solid #987348}
+.pathGroup:first-child::after{top:50%}.pathGroup:last-child::after{bottom:50%}
+.pathGroup:only-child::after{display:none}
+.pathGroup h3{font:900 16px/1.35 var(--serif);color:var(--ruby);padding:3px 10px;letter-spacing:.05em;margin:0 0 3px;border-left:5px solid;background:linear-gradient(90deg,#9d213316,transparent)}
+.pathGroup.kiwami h3,.bridge{color:#24536b;background:linear-gradient(90deg,#1d546719,transparent)}
+.pathGroup.follow h3{color:#78521f;background:linear-gradient(90deg,#bb883422,transparent)}
+.children{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 17px}
+.leaf{border-bottom:1px solid #8b6c4547;padding:3px 0 4px;min-width:0}
+.leaf:hover{background:#f1e4ca85}
+.edge,.when{width:100%;text-align:left;line-height:1.4}
+.edge{display:flex;gap:5px;align-items:center;justify-content:flex-start;min-height:27px}
+.edge b{color:#411f13;font:900 16px/1.25 var(--serif)}.kiwami .edge b{color:#123a49}
+.edge i{margin-left:auto;color:#8f6731;font:23px/1 Georgia}
+.edge small{color:#875817;letter-spacing:.08em}
+.mapKey{display:flex;font-size:12px;gap:3px;align-items:center;color:#5e4430;flex-shrink:0}
+.mapKey kbd{min-width:20px;font-size:12px;padding:2px 4px}
+.when{display:block;font-size:12px;font-variant-numeric:tabular-nums;color:#674a2e;overflow-wrap:anywhere}
+button.when:hover,.edge:hover b,#path button:hover{color:#9e1734;text-decoration:underline;text-underline-offset:3px}
+#routeNote{margin:11px 0;font-size:14px;color:#614325}
+.bridge{font:900 15px/1.2 var(--serif);border-left:4px solid;padding:6px 10px;margin-top:7px}
+.mixed-only[hidden]{display:none}
+@media(max-width:1100px){.children{grid-template-columns:repeat(2,minmax(0,1fr))}.fork{grid-template-columns:163px minmax(0,1fr)}}
+@media(max-width:820px){.fork{display:block}#source{padding:8px;display:flex;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap}#source strong{font-size:19px;padding:1px}#source em{margin:0}#source::before,#source::after,.pathGroup::before,.pathGroup::after{display:none}#limbs{padding-left:0}.edge b{font-size:15px}.routeTop{gap:9px}#goBack{margin-left:0}}
+@media(max-width:560px){.children{grid-template-columns:1fr}.leaf{padding-block:4px}.when{font-size:13px}.edge{gap:9px}.routeTop .switch{min-width:0}#routeSetup{gap:6px 9px}.mapKey{font-size:13px}}
+#rawGuide{border-block:1px solid #ac966e68;padding:10px 0;margin:10px 0 3px}
+#rawGuide summary{font-size:16px;color:#852e29;letter-spacing:.04em}
+#rawGuide p{max-width:100%;line-height:1.65;padding:0;margin:8px 0}
+#rawGuide p:empty{display:none}
+.origBar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0;color:#5c3923}
+.origBar select{width:auto;max-width:100%;min-width:0;font-size:15px}
+#originalNow{font-size:13px;color:#87511e}
+#followOriginal{padding:8px 12px;font-weight:600;border:1px solid #ab9569;background:#fffbf0}#followOriginal:disabled{display:none}
+#originalTable{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;line-height:1.55;font-size:15px}
+#originalTable tr>*{padding:6px 12px;overflow-wrap:anywhere;border:1px solid #bcaa89}
+#originalTable th:first-child{width:21%;text-align:center;font-weight:700}
+#originalTable thead{color:#fbf1d9;background:#392a1f}#originalTable thead th.origOn{background:#872e27}
+#originalTable tbody tr{background:#fffaf0bd}#originalTable tbody tr:nth-child(even){background:#e6d4b540}
+#originalTable tbody td.origOn{background:#dbac5b2b;color:#782022;font-weight:700}
+#originalTable small{display:inline-block;margin-left:8px;white-space:nowrap;color:#815329;font-size:12px;font-weight:400}
+@media(max-width:620px){.origBar{gap:7px}.origBar select{flex:1 1 66%;width:0}#originalTable{font-size:14px}#originalTable tr>*{padding:5px 4px}#originalTable small{display:block;margin:0}#originalTable th:first-child{width:25%}}
 </style>
 </head>
 <body>
 <svg class="noise" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><filter id="fibre"><feTurbulence type="fractalNoise" baseFrequency=".71" numOctaves="3" stitchTiles="stitch"/></filter><rect filter="url(#fibre)" width="100%" height="100%"/></svg>
 <main>
-<div class="top">武器操作 <span>03</span></div>
+<div class="top">武器操作 <span>07</span></div>
 <header>
 @@SEAL@@
 <h1>太刀</h1>
-<section><h2>连携时机</h2><p>选好起手动作，拖动游标，查看下一招何时能接。</p></section>
-<nav aria-label="连携图"><a href="basic.png">基础与升刃</a><a href="special.png">居合与兜割</a></nav>
+<section><h2>连携图与出招时机</h2><p>选择起手，沿分支换招。点时机可查看预输入和打断窗口。</p></section>
+<nav aria-label="连携图"><a href="basic.png">基础与原式</a><a href="special.png">兜割与混用</a></nav>
 </header>
 <noscript>请在浏览器中启用 JavaScript 查看连携时机。上方两张连携图可直接打开。</noscript>
 <section class="filters" aria-label="起手条件">
@@ -105,7 +168,29 @@ header section{padding-left:12px}header h2{font-size:20px;letter-spacing:1px}hea
 <fieldset><legend>操作方式</legend><div class="switch" id="input"><button aria-pressed="true">手柄</button><button aria-pressed="false">键盘</button></div></fieldset>
 </section>
 <div id="quick"><b>常练连携</b></div>
-<article aria-labelledby="move">
+<section id="atlas" aria-labelledby="atlasTitle">
+ <div class="routeTop"><h2 id="atlasTitle">连携图</h2>
+ <div class="switch" id="modes"><button id="base" aria-pressed="false">荒野刀法</button><button id="both" aria-pressed="true">混合连携</button></div>
+ <button id="goBack" disabled>返回上一招</button><button id="timing">逐帧查看 ↓</button></div>
+ <div id="routeSetup">
+  <label>残心 <select id="stance"><option>未开启</option><option>残心</option><option>影残心</option></select></label>
+  <label><input id="full" type="checkbox" checked> 武器槽满</label>
+  <label><input id="readyTeam" type="checkbox"> 共斗槽满且可合击</label>
+  <label><input id="winded" type="checkbox"> 气力耗尽</label>
+ </div>
+ <div id="path" aria-label="我的连携"></div>
+ <div class="fork"><div id="source"></div><div id="limbs"></div></div>
+ <p id="routeNote"></p>
+ <details id="rawGuide">
+  <summary>对照《荒野》原作按键表</summary>
+  <div class="origBar"><label for="originalState">原作起手</label><select id="originalState"></select><button id="followOriginal">跟随本招</button><span id="originalNow"></span></div>
+  <p id="originalLabel"></p>
+  <table id="originalTable" aria-label="原作非红刃与红刃按键对照"><thead><tr id="originalHead"></tr></thead><tbody id="originalRows"></tbody></table>
+  <p>按原作太刀操作指南的 624 条记录整理。同一按键可能随方向、蓄力和迎击结果变化。横线表示原表在该条件下没有单列。隐藏派生是可输入而原作指南未显示的条目。</p>
+  <p>这里核对按键和去向，预输入和衔接帧以本页的模组实测为准。地形、空中和原作场景的条目供对照，未给《讨鬼传 极》增加这些场景。地面 X 速攻击、按住 RB 切换原式和残心解放转居合属于混合连携。</p>
+ </details>
+</section>
+<article aria-labelledby="move" id="clockPanel">
 <div class="headline"><h2 id="move"></h2><div id="state"></div></div>
 <p id="note"></p>
 <div class="cursor">
@@ -127,10 +212,11 @@ header section{padding-left:12px}header h2{font-size:20px;letter-spacing:1px}hea
 <div id="caption" aria-live="polite"></div>
 </article>
 <details><summary>怎么看动作帧、预输入和出招？</summary>
-<p>横轴按逻辑步计，通常每秒 60 步。按左右键移动滑块，Home 和 End 可到起点与终点。F 是本段动作的帧号。动作加速、循环或中途进入时，帧号与步数会不同。</p>
-<p>色带表示当前画面之后，下一次读取按键时能做什么。粉色斜纹可提前输入，亮红色可衔接，蓝色表示凌越派生。即使能衔接，单键仍可能等待几步，确认是否同时按了其他键。空白时没有这条提示。</p>
-<p>例如特殊纳刀显示 F64，下一步按 B，系统在 F65 记下输入，F75 转入二连斩。右侧写作 F65 → F75。松开、长按和跨动作的操作用等待步数表示。处于“再按”状态时，先松开再按。</p>
-<p>刀刃判定表示刀刃可接触目标的区间。兜割会先登记部位，随后再结算伤害。追击刻度表示在有目标时发出的次数，点选对应帧号可跳转。动作值是招式的基础威力，实际伤害还要计入刃色、武器和命中部位。凌越的附加倍率也会影响结果。</p>
+<p>荒野刀法的横轴按逻辑步计，通常每秒 60 步。按左右键移动滑块，Home 和 End 可到起点与终点。F 是本段动作的帧号。动作加速、循环或中途进入时，帧号与步数会不同。</p>
+<p>色带表示当前画面之后，下一次读取按键时能做什么。粉色斜纹可提前输入，亮红色可衔接。即使能衔接，单键仍可能等待几步，确认是否同时按了其他键。空白时没有这条提示。</p>
+<p>例如特殊纳刀显示 F64，下一步按 Y，系统在 F65 记下输入，F75 转入居合拔刀斩。右侧写作 F65 → F75。松开、长按和跨动作的操作用等待步数表示。处于“再按”状态时，先松开再按。</p>
+<p>刀刃判定表示刀刃可接触目标的区间。兜割会先登记部位，随后再结算伤害。追击刻度表示在有目标时发出的次数，点选对应帧号可跳转。动作值是招式的基础威力，实际伤害还要计入刃色、武器和命中部位。</p>
+<p>「荒野刀法」只列本模组的荒野路线。「混合连携」还可切入原式。地面 X 出速攻击，X+A 出翻身斩，均可省略 RB。按住 RB 用原式，按 RT+A、RT+B、RT+Y 时可以保持 RB。残心解放和跨步劈斩解放都会自动进入特殊纳刀。原式帧号取自本作。速攻击Ⅰ在普通速度下最后一次可接速攻击Ⅱ的画面是 F46，到 F48 已错过。突进、停顿和技能变速会改变实际采样。换刀法的时机由本模组设定。两套刀法各记住自己的段数。试试 X → B → X → B 和 X → Y → X → Y，分别接到上挑斩、逆袈裟斩。袈裟斩接 X 是速攻击Ⅳ，接 RB+Y 是强攻击Ⅲ。翻身斩转入荒野时沿用袈裟斩的派生。练气按各页的满、空示例查看，沿图点选不累计消耗。武器槽、共斗和残心条件仅用于演练。</p>
 <p>本页取自模组默认设置下的右上角提示与逐步输入测试。命中选项假定目标在判定范围内，反击选项假定迎击成功。实际战斗的命中停顿、摇杆变化、体力、技能和原生受击会改变时机。图中不模拟这些临场变化。防御判定仅指模组提供的效果，霸体仍会受伤。</p>
 </details>
 <footer><b>讨鬼传 极　·　太刀操作指南</b><span id="count"></span></footer>
@@ -144,18 +230,20 @@ const $=id=>document.getElementById(id),action=$("action"),scenario=$("example")
 const names=["无","白","黄","红"],colours=["#baa68466","#ffffff","#f6c140","#cd3043"],directions=["不推方向","前推","右推","后推","左推"];
 const ranks=[],groups=["基础刀法","气刃斩与蓄力","纳刀与居合","见切斩","兜割与解放","赤刃斩","集中突刺","收刀、回避与起身"];
 const cases=[
- ["特殊纳刀","249_0_0",0,64,0],["蓝色回纳","249_4_0",1,24,0],["居合迎击","252_5_0",1,17,1],
- ["气刃蓄力","279_0_2",1,24,0],["红刃突刺","230_0_0",3,56,1],["手动下劈","233_0_0",3,8,0],
+ ["气刃Ⅰ → 赤刃","208_0_0",3,27,1],["气刃Ⅱ → 赤刃","210_0_0",3,23,1],["气刃Ⅲ中断","212_0_0",3,49,1],["直斩后","201_0_0",1,58,1],["原式七连",101,0,18,0],["残心解放",203,0,84,0],
+ ["特殊纳刀","249_0_0",0,64,0],["居合拔刀斩","251_0_0",1,13,1],["居合迎击","252_0_0",1,17,1],
+ ["气刃蓄力","279_0_2",1,24,0],["移动蓄力","275_0_2",2,36,0],["红刃突刺","230_0_0",3,56,1],["手动下劈","233_0_0",3,8,0],
  ["落地接解放","237_0_6",3,0,1],["无双斩","295_0_0",2,81,1]
 ];
 function family(c){
  if(c>=460)return 6;
+ if(c===317)return 1;
  if(c==290||c==226)return 3;
  if(c==295||c>=230&&c<=237)return 4;
  if(c>=285)return 5;
  if(c>=249&&c<=253)return 2;
- if(c>0&&c<195)return 7;
- if(c==0||[195,200,201,202,209,211,220,221].includes(c))return 0;
+ if(c>1&&c<195)return 7;
+ if(c<=1||[195,200,201,202,209,211,220,221].includes(c))return 0;
  return 1;
 }
 const presets=groups.map(label=>{const g=document.createElement("optgroup");g.label=label;action.append(g);return g});
@@ -171,27 +259,29 @@ const range=(v,a,b)=>Math.min(b,Math.max(a,v));
 const frame=i=>get(states,i,7);
 function caption(c){
  const [r,g,h,f,d]=c;
- const tally=clip===0||[2,3,232,233,235,249,250,253,279,281,283].includes(clip)||clip<195;
+ const tally=clip===0||[2,3,232,233,235,249,250,253,279,281,283].includes(clip)||clip<195||clip>=275&&clip<=278;
  const contact=[226,252,290].includes(clip)?"迎击并命中":clip>=460&&clip<=462?"命中破损处":clip===237?"兜割命中":"命中";
  const miss=[226,252,290].includes(clip)?"未迎击、挥空":clip===237?"兜割未命中":"挥空";
  return [g?"满练气":"空练气",tally?"":h?contact:miss,f?"集中":"",directions[d]].filter(Boolean).join(" · ");
 }
 function note(){
- const extra=Number(id.split("_")[1]),h=ctx[2],r=ctx[0],g=ctx[1];
+ const h=ctx[2],r=ctx[0],g=ctx[1];
  const keys=(p,k)=>pad?p:k;
  if(clip===233)return "腾空后重新按 "+keys("Y 或 RT","L 或单引号键")+" 可提前下劈。一直按住起跳的按键，仍会自然落地。按 "+keys("X、RB 或 A","X、R 或分号键")+" 收刀保留刃色。";
  if(clip===237)return (id.endsWith("_6")?"手动下劈从落地 F6 进入。":"自然下劈从落地 F0 进入。")+(r===3?(h?"红刃起跳且兜割命中，落地再按 "+keys("RT","单引号键")+" 接练气解放无双斩。":"兜割未命中，不能接练气解放无双斩。"):"需以红刃起跳并命中兜割，才能派生练气解放无双斩。");
- if(clip===295)return "从红刃兜割接入时已消耗一层，故起手为黄刃。下方显示三段刀刃判定，后续追击须先击中目标，伤害次数随目标位置而变。";
+ if(clip===295)return "从红刃兜割接入时已消耗一层，故起手为黄刃。三段刀刃各判一次。后半段可追击已命中的目标，若对方已倒下则停止，不会转移给旁边的鬼。";
  if(clip===230)return "突刺前段为 1.5 倍速，F84 起出现判定。"+(r&&h?"本例命中后自动起跳，可切换到「气刃兜割 · 腾空」看空中派生。":"有刃色时命中才会腾空。");
- if(clip===252)return (extra?"刀镡亮蓝时按 ":"特殊纳刀后按 ")+keys("RT","单引号键")+" 迎击。无敌持续至 F17，F18 起可受伤。迎击成功且回斩命中可升刃。";
- if(clip===251&&extra)return "纳刀中"+(extra===3?"推方向并":"")+"按 "+keys("B","P")+" 使出二连斩。两次判定分别接触目标，随后自动回纳。";
- if(clip===249&&extra)return "刀镡在 F75 亮蓝。亮蓝后按 "+keys("RT","单引号键")+" 使出蓝色居合。蓝色只表示可用的居合派生，与刃色无关。";
- if(clip===249||clip===250)return "纳刀后按 "+keys("Y","L")+" 拔刀，按 "+keys("RT","单引号键")+" 迎击。按 "+keys("B","P")+" 改出二连斩，推方向可踏步，结束后自动回纳。";
+ if(clip===252)return "特殊纳刀后按 "+keys("RT","单引号键")+" 迎击。无敌持续至 F17，F18 起可受伤。迎击并斩中目标后回满练气、提升刃色。";
+ if(clip===251)return "特殊纳刀后按 "+keys("Y","L")+" 拔刀。命中后持续回复练气 15 秒。";
+ if(clip===249||clip===250)return "纳刀后按 "+keys("Y","L")+" 居合拔刀斩，按 "+keys("RT","单引号键")+" 居合拔刀气刃斩。需要脱离时按 "+keys("A","分号键")+" 翻滚。";
+ if((clip===209||clip===211)&&tierOf(clip))return "插入"+(clip===209?"突刺":"上挑斩")+"时保留气刃段数。练气足够时，下一次 "+keys("RT","单引号")+" 接"+["","气刃斩Ⅱ","气刃斩Ⅲ",r===3?"红刃大回旋斩":"气刃大回旋斩"][tierOf(clip)]+"。";
  if(clip===208)return "原地气刃斩Ⅰ的前段为 1.3 倍速。换刃色可比较同一招的时机。移动气刃斩Ⅰ有独立的动作与速度。";
  if(clip===211)return "上挑斩带有 1.1 倍速的动作段。气刃斩后插入上挑斩时，请选择对应的起手。";
- if(clip===226||clip===290)return !g?"练气不足时只能短暂避伤，无法迎击。":"无敌和迎击的起止时间不同。成功避开攻击且回斩命中，才可直接衔接大回旋。";
- if([279,281,283].includes(clip))return "按住 "+keys("RT","单引号键")+" 蓄力。松开时能接的招式随蓄力阶段和方向而变，切换动作后帧号会重新计算。";
+ if(clip===226||clip===290)return !g?"练气不足时只能短暂避伤，无法迎击。":"无敌和迎击的起止时间不同。迎击成功且回斩命中会回满练气，可接气刃大回旋斩。";
+ if(clip>=275&&clip<=278)return "按住 "+keys("RT","单引号键")+" 起手，选择后续移动方向。步伐的动作帧会循环，蓄力继续累积。按松键的逻辑步查看派生。";
+ if([279,281,283].includes(clip))return "按住 "+keys("RT","单引号键")+" 蓄力。原地起手时，见切与特殊纳刀可在 F20 至 F49 衔接。松开时的派生随蓄力阶段和方向改变。";
  if(clip>=161&&clip<=168)return "这是宿主自然起身之后的连携。倒地时不能提前纳刀。";
+ if(clip===1)return "原地按 "+keys("Y","L")+" 拔刀。移动时同一个键出踏步斩，红刃时直接出赤刃斩Ⅰ。";
  if(clip===0)return "持刀、收刀和集中状态的起手不同。切换练气和方向可比较各项派生。";
  if(clip>=460)return "集中模式下按 "+keys("RB","R")+" 突刺。可破坏的部位与追击目标由宿主实际判定。";
  return "下方列出本段可能出现的派生。拖动游标或点击色带，查看该时刻能接的招式。";
@@ -209,7 +299,7 @@ function buildChoices(){
    scenario.add(new Option(title,j));
  }
  scenario.value=String(index);
- ctx=candidates[index];
+ ctx=candidates[index].slice();
 }
 function keycap(box,str){
  box.textContent="";
@@ -221,13 +311,442 @@ function keycap(box,str){
    }else add(box,"span","",v);
  }
 }
+const L=DB.labels, N=DB.native, TEXT=(p,k)=>pad?p:k;
+let art=0,mixed=true,steps=[];
+const modeRB=()=>TEXT("RB","R"),nameOf=n=>L[n][3];
+const full=$("full"),team=$("readyTeam"),stance=$("stance"),winded=$("winded");
+const styles=[
+ [101,"速攻击Ⅰ"],[150,"速攻击Ⅰ · 拔刀"],[102,"速攻击Ⅱ · 速Ⅰ后"],[110,"速攻击Ⅱ · 强Ⅰ后"],[111,"速攻击Ⅱ · 变式"],[103,"速攻击Ⅲ"],[113,"速攻击Ⅲ · 强Ⅱ后"],[104,"速攻击Ⅳ"],
+ [121,"强攻击Ⅰ"],[155,"强攻击Ⅰ · 拔刀"],[122,"强攻击Ⅱ · 强Ⅰ后"],[130,"强攻击Ⅱ · 速Ⅰ后"],[142,"强攻击Ⅱ · 速Ⅱ后"],[123,"强攻击Ⅲ"],[133,"强攻击Ⅲ · 速Ⅲ后"],
+ [160,"真空斩蓄力"],[165,"真空斩"],[176,"真空斩 · 速追击"],[171,"真空斩 · 强追击"],[180,"翻身斩"],[201,"残心"],[257,"影残心"],[203,"残心解放"],[206,"跨步劈斩解放"],[191,"鬼千切"],[195,"鬼千切·极"]
+];
+const styleName=a=>styles.find(x=>x[0]===a)[1];
+const nativeGroup=document.createElement("optgroup");nativeGroup.label="原式太刀与换招";
+for(const [a,t]of styles)nativeGroup.append(new Option(t,"n"+a));
+action.append(nativeGroup);
+const origin=()=>({art,id,ctx:[...ctx],at,mixed,mode:stance.selectedIndex,full:full.checked,team:team.checked,dry:winded.checked});
+const currentTitle=()=>art?styleName(art):DB.items[id][0];
+const restore=o=>{ctx=o.ctx;stance.selectedIndex=o.mode;full.checked=o.full;team.checked=o.team;winded.checked=o.dry;mixed=o.mixed;
+ if(o.art)chooseNative(o.art,o.at,false);else choose(o.id,ctx[0],o.at)};
+const homeLine=()=>$("atlas").scrollIntoView({block:"start"});
+function goBack(i){
+ if(i<0||i>=steps.length)return;
+ const o=steps[i].from;steps.length=i;restore(o);homeLine();
+}
+function jumpTo(i){
+ update(i);$("clockPanel").scrollIntoView({block:"start"});
+}
+function tierOf(c){return !art&&clip===c?DB.spirit[id]||0:0}
+const lvl=(v)=>[0,1,2,3].includes(v)?v:ctx[0];
+function swap(key,desc,setup){
+ const was=origin(),name=currentTitle();
+ steps.push({from:was,name,desc});
+ if(steps.length>48)steps.shift();
+ if(setup)setup();
+ if(typeof key==="number"){chooseNative(key);homeLine();return}
+ if(!DB.items[key])throw Error("未登记动作 "+key);
+ const [r,g,h,f,d]=ctx;
+ const suitable=DB.items[key][1].some(c=>c[0]===r);
+ choose(key,suitable?r:Math.min(...DB.items[key][1].map(c=>c[0])),0,h);
+ homeLine();
+}
+function nextId(c,after=0){
+ if(c===0||c===-1)return art?"61_0_0":"0_0_1";
+ let stage=0;
+ if((c===209||c===211||c>=275&&c<=279)&&!art){
+  stage=after;
+  if(c===279&&stage===3)return "283_0_0";
+ }
+ const exact=c+"_0_"+stage;
+ return DB.items[exact]?exact:c+"_0_0";
+}
+const F=(a,b)=>"F"+a+(a===b?"":"–"+b);
+function plainRank(){
+ return names[ctx[0]]+"刃　"+(ctx[1]?"满练气":"空练气");
+}
+function ownTitle(){
+ $("goBack").disabled=!steps.length;
+ const path=$("path");path.replaceChildren();
+ if(steps.length>7)add(path,"button","","回到起手").onclick=()=>goBack(0);
+ for(let i=Math.max(0,steps.length-7);i<steps.length;i++){
+  const s=steps[i];add(path,"button","",s.name).onclick=()=>goBack(i);add(path,"span","",s.desc+" ›");
+ }
+ if(steps.length)add(path,"b","",currentTitle());
+ const head=$("source");head.replaceChildren();
+ add(head,"small","",art?"原式太刀":"荒野太刀");
+ add(head,"strong","",currentTitle());
+ add(head,"span","",plainRank());add(head,"em","",directions[ctx[4]]);
+ $("limbs").replaceChildren();
+ $("base").setAttribute("aria-pressed",String(!mixed));$("both").setAttribute("aria-pressed",String(mixed));
+ $("routeSetup").hidden=!mixed;nativeGroup.disabled=!mixed;nativeGroup.hidden=!mixed;
+ $("timing").textContent=(art?"原式时机":"逐帧查看")+" ↓";
+}
+function fork(title,kind=""){
+ const g=add($("limbs"),"div","pathGroup "+kind);
+ add(g,"h3","",title);return add(g,"div","children")
+}
+function leaf(g,buttons,title,key,desc,index,setup){
+ const a=add(g,"div","leaf");
+ const main=add(a,"button","edge");
+ if(buttons)keycap(add(main,"span","mapKey"),buttons);else add(main,"small","","自动");
+ add(main,"b","",title);add(main,"i","","›");
+ main.onclick=()=>swap(key,buttons||"自动",setup);
+ main.title="接 "+title;main.dataset.dest=key;
+ if(!desc)return;
+ const z=add(a,index==null?"span":"button","when",desc);
+ if(index!=null){z.title="在时机表定位";z.onclick=()=>jumpTo(index)}
+}
+
+const shiftTag=()=>stance.selectedIndex!==0;
+const spend=()=>{stance.selectedIndex=0};
+function chargeArt(n){return ()=>{stance.selectedIndex=n}}
+function bladeRank(r){
+ ctx[0]=lvl(r);if(ctx[0]===3)ctx[1]=100;
+}
+// Follow the branch history rather than guessing from a shared move name.
+// DB.relay is emitted by the runtime's native continuation planner.
+function mixedDest(){
+ const base=DB.relay[clip];
+ if(!base||art)return [101,121];
+ if([202,220,221].includes(clip))return base;
+ for(let i=steps.length-1;i>=0;i--){
+  const o=steps[i].from;
+  if(o.art){
+   const [move,x,y]=N[o.art];
+   if(move>=1&&move<=6&&x&&y)
+    return [({2:102,3:103,4:104})[x]||101,({6:122,7:123})[y]||121];
+   break;
+  }
+  if(!parseInt(o.id,10))break;
+ }
+ return base
+}
+function cursorFor(move,heavy){
+ if(art===180)return 202;
+ if(move<1||move>7)return heavy;
+ for(let i=steps.length-1;i>=0;i--){
+   const o=steps[i].from;
+   if(!o.art)return DB.relay[parseInt(o.id,10)]?.[2]||heavy;
+   if(N[o.art][0]>8)break;
+ }
+ return heavy;
+}
+function nativeOptions(){
+ const dry=winded.checked, z=shiftTag(), off=id==="0_0_1"&&!art;
+ const [quick,strong]=mixedDest();
+ const skills=[
+ [4,"X","X",nameOf(N[quick][13]),off?150:quick],
+ [8,"Y","P",nameOf(N[strong][13]),off?155:strong],
+ ...(strong===121?[[8,"长按 Y","长按 P","真空斩蓄力",160]]:[]),
+ [2,"B","'",z?"残心解放":"残心",z?203:201,z?spend:chargeArt(1)],
+ [2,"长按 B","长按 '",z?"跨步劈斩解放":"影残心",z?206:257,z?spend:chargeArt(2)]];
+ if(!dry)skills.splice(1,0,[4,"X+A","X+;","翻身斩",180]);
+ if(!dry)skills.push([1,"A",";","原式回避","0_0_"+(off?1:0)]);
+ if(full.checked)skills.push([8,"Y+B","P+'",team.checked?"鬼千切·极":"鬼千切",team.checked?195:191,()=>{full.checked=false;team.checked=false}]);
+ return skills
+}
+function stockChoices(){
+ const [move,x,y,pre,begin,end,roll,finish,flip,canArt,big,heavy,anchor]=N[art];
+ // A press sees the last displayed frame. Normal playback steps by two
+ // here. A source cutoff at 45 still accepts F46, then closes at F48.
+ const lastAttack=end<0?finish:Math.ceil(end/2)*2;
+ const native=[],swapOut=[];
+ function note(list,p,k,n,dest,a,b,c,change,desc){
+   list.push({p:TEXT(p,k),name:n,dest,a,b,c,change,desc})
+ }
+ if(art===160){
+   note(native,"松开 Y","松开 P","强攻击Ⅰ",121,-1,-1,-1,null,"蓄力前松开");
+   note(native,"蓄力后松开 Y","蓄力后松开 P","真空斩",165,-1,-1,-1,null,"蓄力阶段决定威力");
+   return [native,swapOut];
+ }
+ if(anchor){
+   for(const [p,k,n,dest]of [["Y","L","居合拔刀斩",251],["RT","'","居合拔刀气刃斩",252]]){
+    note(swapOut,p,k,n,nextId(dest),pre,begin,finish,spend,"F"+pre+" 起可预输入，纳刀后出招");
+   }
+   return [native,swapOut]
+ }
+ const xTo={1:101,2:art===121||art===155?110:102,3:y===7&&x===3?113:103,4:104,10:176};
+ const yTo={5:121,6:move===1?130:art===110?142:122,7:move===3?133:123,8:160,11:171};
+ if(x)note(native,"X","X",nameOf(N[art][14]),xTo[x]||101,pre,begin,lastAttack);
+ if(y)note(native,"Y","P",y===8?"强攻击Ⅰ · 可蓄力":nameOf(N[art][15]),yTo[y]||121,pre,begin,lastAttack);
+ for(const [mask,p,k,n,dest,setup] of nativeOptions()){
+  if(p==="X+A"&&flip||mask===2&&canArt||p==="Y+B"&&big||p==="A"&&roll>=0)
+   note(native,p,k,n,dest,pre,p==="A"?roll:begin,finish,setup);
+ }
+ const cursor=cursorFor(move,heavy);
+ const list=DB.exits.find(([m,r,g,d])=>m===cursor&&r===ctx[0]&&g===ctx[1]&&d===ctx[4]);
+ if(list)for(const ix of list.slice(4)){
+  const [b,d,v,n,p,k]=L[ix],evade=p==="A",protect=evade||p==="RT+A"||p==="RT+B";
+  if(evade&&winded.checked)continue;
+  note(swapOut,p,k,n,nextId(d),pre,evade?roll:begin,protect?finish:lastAttack,
+     ()=>{ctx[3]=Number(p==="LT+RB")});
+ }
+ if(art===201||art===257)for(const e of native){e.a=e.b;e.desc="F"+e.b+" 起再按"}
+ return [native,swapOut];
+}
+function chooseNative(a,start=0,user=true){
+ if(!N[a])throw Error("原式动作 "+a);
+ art=a;mixed=true;action.value="n"+art;
+ if(a===201||a===257)stance.selectedIndex=a===201?1:2;
+ if(a===203||a===206)spend();
+ if(a===191||a===195){full.checked=false;team.checked=false}
+ ctx[3]=ctx[2]=0;if(ctx[0]===3)ctx[1]=100;
+ ranks.forEach((b,j)=>{b.disabled=false;b.setAttribute("aria-pressed",String(j===ctx[0]))});
+ scenario.replaceChildren();let j=0;
+ for(const g of (ctx[0]===3?[100]:[100,0]))for(let d=0;d<5;++d){
+  scenario.add(new Option((g?"满练气":"空练气")+" · "+directions[d],String(j)));
+  if(g===ctx[1]&&d===ctx[4])scenario.value=String(j);j++;
+ }
+ draw(start)
+}
+function stockTimeline(){
+ const rb=modeRB(),name=styleName(art),r=N[art];
+ const [a,b]=stockChoices(),anchor=!!r[12],charge=art===160;
+ ownTitle();
+ const branches=(list,title,prefix)=>{
+  if(!list.length)return;
+  const section=fork(title,prefix?"kiwami":"wilds");
+  for(const e of list){
+   const info=e.desc||"F"+e.a+" 预 → "+e.b+(e.c>=0?"–"+e.c:"");
+   leaf(section,e.p,e.name,e.dest,info,e.a<0?null:e.a,e.change);
+  }
+ };
+ const rtKeys=pad?["RT+B","RT+A","RT+Y"]:["'+P","'+;","'+L"];
+ const shared=b.filter(e=>rtKeys.includes(e.p));
+ const other=b.filter(e=>!rtKeys.includes(e.p));
+ const nativeTitle=charge?"真空斩蓄力":a.some(e=>e.p.startsWith("X"))?"原式连携　X 和 "+TEXT("X+A","X+;")+" 可省略 "+rb:"按住 "+rb+"　原式连携";
+ const anyTitle=anchor?"解放后接居合　可保持 "+rb:"松开 "+rb+"　转入荒野刀法";
+ const shareTitle="两种刀法共用　可保持 "+rb;
+ if(anchor){
+   const next=fork("解放后自动纳刀","follow");
+   leaf(next,"","特殊纳刀 · 等待","250_0_0","F"+r[4]+" 起交接，无需松开 "+rb,null,spend)
+ }
+ branches(a,nativeTitle,true);
+ branches(shared,shareTitle,false);
+ branches(other,anyTitle,false);
+ const caution=anchor?"刀伤结算后停在特殊纳刀。可保持 "+rb+"，不必再按纳刀。预先按下 "+TEXT("Y 或 RT","L 或单引号")+" 会在动作交接后直接拔刀。":charge?"只在能从头蓄力的强攻击起手长按。真空斩出手后可再接两种追击。":"速、强连携有自己的截止点。接荒野攻击要赶在截止前，见切、特殊纳刀、回避还能在后摇中使用。";
+ const energy=r[16]?(art===206?"跨步斩和解放各命中一段，练气各加 "+r[16]+"。":"原式有效命中，练气加 "+r[16]+"。")+"同一段打到多个部位只记一次。":"";
+ const tips=art===180?"翻身斩与袈裟斩的荒野派生相同。按 RT 直接接气刃踏步斩。":art===201?"残心持续回练气，每秒约 6.67。":art===257?"影残心持续回练气，每秒约 13.33。":"";
+ $("routeNote").textContent=tips+caution+energy;
+ $("move").textContent=name;
+ $("note").textContent=charge?"松开时机决定出招。保持按住进入下一段蓄力。":anchor?"按解放末段的动作帧计。F"+r[3]+" 起接收输入，F"+r[4]+" 起请求纳刀，实际交接取决于命中停顿和游戏采样。":"横轴为原式动作帧。收势尾端随命中停顿、速度及宿主切换变化。两种刀法的见切、特殊纳刀和气刃突刺，都可以按住 "+rb+" 输入。";
+ max=charge?0:r[7];
+ states=[[0,max,0,0,100,ctx[0],0,0,-1,1,0,0,0,0,0,0]];
+ panels=[];edges=[];pulses=[];pulseButtons=[];
+ slider.max=max;slider.disabled=!max;rails.replaceChildren();rows=[];stops=[0,max];
+ $("damage").replaceChildren();$("legend").classList.remove("with-pulses");
+ const marker=add(rails,"div","row ruler");add(marker,"div","cmd","按键与派生");
+ const axis=makeTrack(marker,"动作帧");add(marker,"span","out","原式动作帧");
+ window.onresize=()=>{axis.replaceChildren();if(!max)return;const n=Math.max(1,Math.floor(axis.clientWidth/70));
+ for(let t=0;t<=n;t++){
+  const mark=add(axis,"span","","F"+Math.round(t*max/n));
+  mark.style.left=t*100/n+"%";mark.style.transform="translateX("+(!t?0:t===n?-100:-50)+"%)"
+ }};
+ window.onresize();
+ if(charge)add(rails,"p","blank","蓄力时长由按住的时间决定，选择上方派生查看下一招。");
+ for(const [group,title]of [[a,nativeTitle],[shared,shareTitle],[other,anyTitle]]){
+   if(group.length&&!charge)add(rails,"div","bridge",title);
+   for(const q of group)if(q.a>=0)addStockRow(q,anchor);
+ }
+ stops=[...new Set(stops.filter(s=>s<=max))].sort((x,y)=>x-y)
+}
+function addStockRow(q,anchor=false){
+ const cuts=[];
+ if(q.a<q.b)cuts.push([q.a,q.b-1,"pending"]);
+ if(q.b<=q.c)cuts.push([q.b,q.c,anchor?"pending":"ok"]);
+ plotExtra(q.p,q.name,cuts,anchor)
+}
+function plotExtra(p,name,cuts,anchor=false){
+ const row=add(rails,"div","row hybrid");
+ const cmd=add(row,"div","cmd");keycap(add(cmd,"span","key"),p);
+ add(cmd,"b","",name);
+ const track=makeTrack(row,name),bar=spans(track,i=>cuts.find(x=>x[0]<=i&&i<=x[1])?.[2]);
+ const state=add(row,"div","out");rows.push({extra:true,row,state,bar,anchor});
+}
+function updateExtra(r){
+ const o=r.state;
+ const t=r.bar.find(x=>x[0]<=at&&at<=x[1]),later=r.bar.find(x=>x[0]>at);
+ r.row.classList.toggle("live",!!t);r.row.classList.toggle("now",!!t&&t[2]==="ok");
+ if(!t){add(o,"span","off",later?(art?"F"+later[0]:"第 "+later[0]+" 步")+" 起":"已过窗口");return -1}
+ const pre=t[2]==="pending";add(o,"b","",pre?"预输入":"衔接");
+ const v=r.anchor?"解放收势":art?F(t[0],t[1]):"第 "+t[0]+"–"+t[1]+" 步";
+ add(o,"span","part","　"+v);
+ return +pre
+}
+function intoStock(){
+ if(!mixed||ctx[3])return;
+ const gates=DB.stockLinks[ctx[5]],rb=modeRB();
+ let section,groupTitle;
+ const ground="地面　可省略 "+rb;
+ const modified="按住 "+rb+"　转入原式";
+ for(const [mask,p,k,title,target,change] of nativeOptions()){
+  const cuts=[];
+  for(const [a,b,now,pre] of gates){
+   const flag=now&mask?"ok":pre&mask?"pending":"";
+   if(!flag)continue;
+   const last=cuts.at(-1);
+   if(last&&last[2]===flag&&last[1]+1===a)last[1]=b;
+   else cuts.push([a,b,flag]);
+  }
+  if(!cuts.length)continue;
+  const bare=p==="X"||p==="X+A";
+  if(!section||(bare?ground:modified)!==groupTitle){
+   const titleText=bare?ground:modified;
+   section=fork(titleText,"kiwami");
+   add(rails,"div","bridge",titleText);
+  }
+  const key=TEXT(p,k);
+  const summary=max?cuts.map(([a,b,k])=>(k==="pending"?"预 ":"接 ")+a+(b===a?"":"–"+b)).join("  /  ")+" 步":"直接起手";
+  const atFirst=frame(cuts[0][0])[3];
+  leaf(section,key,title,target,summary,cuts[0][0],()=>{bladeRank(atFirst);if(change)change()});
+  plotExtra(key,title,cuts);
+  groupTitle=bare?ground:modified;
+ }
+}
+function rangesText(tag,ranges){
+ const [b,dest,v,title,p,k]=L[tag],steps=[];
+ let start=-1;
+ for(let t=0;t<=max;t++){
+   const row=get(ranges,t,4);if(!row)continue;
+   const [how,wait,press,at]=row,pre=!!(how&1);
+   if(start<0)start=t;
+   const prev=steps.at(-1),external=press<0;
+   if(prev&&prev.pre===pre&&prev.b+1===t&&prev.out===external&&(at===prev.at||!pre)){
+    prev.b=t;prev.y=press;continue;
+   }
+   steps.push({a:t,b:t,x:press,y:press,at,pre,out:external,wait})
+ }
+ if(!max)return ["直接起手",0];
+ if(!b||b===4100||b===256||clip>=275&&clip<=283){
+   const parts=[];
+   for(const s of steps){
+     const word=!b?"松 ":b===4100||b===256?"按 ":s.pre?"预 ":"接 ";
+     const last=parts.at(-1);
+     if(last&&last.word===word&&last.b+1===s.a)last.b=s.b;
+     else parts.push({a:s.a,b:s.b,word});
+   }
+   return [parts.map(s=>s.word+s.a+(s.b===s.a?"":"–"+s.b)).join(" / ")+" 步",start]
+ }
+ const labels=[];
+ for(const s of steps){
+   if(s.out&&s.a===max&&labels.length)continue;
+   if(s.out){labels.push((s.a===max?"收势后":s.pre?"预输入 ":"第 ")+(s.a===max?"":s.a+" 步起"));continue}
+   labels.push((s.pre?"预 ":"接 ")+F(s.x,s.y)+(s.pre&&s.at>=0?"→"+s.at:""));
+ }
+ return [[...new Set(labels)].join(" / "),start];
+}
+// A single hint can describe both a continuation and a fresh opener.
+// Partition by the result of actually dispatching the input. A button
+// pressed during red gauge decay can leave the hunter in a lower tier.
+function destinations(index,spans){
+ const outcomes=DB.outcomes[ctx[5]][index],groups=new Map();
+ const to=L[index][1];
+ for(const [a,b,level,chain] of outcomes){
+   const key=nextId(to,chain),group=level+"/"+key;
+   if(!groups.has(group))groups.set(group,{key,level,sub:[]});
+   const list=groups.get(group).sub;
+   for(const row of spans){
+     const i=Math.max(a,row[0]),j=Math.min(b,row[1]);
+     if(i>j)continue;
+     list.push([i,j,...get([row],i,4),...row.slice(6)]);
+   }
+ }
+ return [...groups.values()];
+}
+function addWild(){
+ ownTitle();
+ const [r,g,h,f,d]=ctx;
+ const legal=[],late=[];
+ for(const [j,a]of panels){
+  const [b,to,v,n,p,k]=L[j];
+  const groups=destinations(j,a);
+  for(const {key,level,sub} of groups){
+    const t=sub[0][0];
+    const off=(t===max||[1,2].includes(to)&&t>=max*.8)&&max>0;
+    (off?late:legal).push([j,sub,key,level,groups.length>1]);
+  }
+ }
+ const auto=[];
+ const addAuto=(target,title,desc,setup)=>auto.push([target,title,desc,setup]);
+ if(clip===230&&h&&r)addAuto("232_0_0","登龙起跳","有刃色且刺中");
+ if(clip===232)addAuto("233_0_0","气刃兜割 · 腾空","起跳完成");
+ if(clip===233)addAuto("237_0_0","兜割落地 · 自然","不再按键，落地从 F0 开始",()=>{ctx[2]=1});
+ if(clip===235)addAuto("237_0_6","兜割落地 · 手动","落地从 F6 开始",()=>{ctx[2]=1});
+ if(clip===317)addAuto("216_0_0","前进气刃二连斩 · 续斩","踏入后出刀");
+ if(clip===249)addAuto("250_0_0","特殊纳刀 · 等待","保持纳刀");
+ if(clip===250)addAuto("253_0_0","纳刀结束","未出招，等待结束");
+ if([460,461,462].includes(clip)&&h){
+  addAuto("466_0_0","伤口破坏","一处破损");
+  addAuto("465_0_0","集中追击","两处及以上")
+ }
+ if(clip===466){
+   const dir=[467,467,469,473,468][d];
+   addAuto(nextId(dir),DB.items[nextId(dir)][0],"F84　"+directions[d],()=>bladeRank(Math.min(3,r+1)))
+ }
+ if([2,3,253,295].includes(clip))addAuto("0_0_1","收刀待机","完成收势",()=>{if(clip===295)bladeRank(1)});
+ if(auto.length){
+  const g=fork("动作继续","follow");
+  for(const [key,name,desc,fn]of auto)leaf(g,"",name,key,desc,null,fn)
+ }
+ function expand(list,label){
+  if(!list.length)return;
+  const gr=fork(label);
+  for(const [ix,a,next,level,multiple]of list){
+   const [b,to,v,n,p,k]=L[ix];
+   const [info,t]=rangesText(ix,a);
+   let dest=next,title=n;
+   if(to===0)title="原式翻滚 · 收刀";
+   if(multiple&&to>=275&&to<=279){
+     const stage=Number(dest.split("_")[2]);
+     title+=" · "+(stage?"气刃"+"ⅠⅡⅢ"[stage-1]+"后":"重新起手");
+   }
+   if(clip===233&&to===253){dest="0_0_1";title="空中收刀 · 保刃"}
+   const after=()=>{
+    bladeRank(level);
+    if(to>=460&&to<=462)ctx[3]=1;
+    if([233,235,237].includes(to))ctx[3]=0;
+    if([249,250,251,252].includes(to))ctx[3]=0;
+    if(to===235||to===233)ctx[2]=0;
+   };
+   leaf(gr,TEXT(p,k),title,dest,info+(level!==r?"　"+names[level]+"刃":""),t,after);
+  }
+ }
+ expand(legal,"荒野派生");
+ expand(late,"收势与重新起手");
+ // A held LT changes the panel. Show the extra focused exit separately so
+ // the player sees why RB stops selecting the original style.
+ if(!ctx[3]){
+   const focusCase=DB.items[id][1].find(p=>p[0]===r&&p[1]===g&&p[2]===h&&p[3]===1&&p[4]===d);
+   const link=focusCase&&DB.defs[focusCase[5]][1].find(([ix])=>[460,461,462].includes(L[ix][1]));
+   if(link){
+     const [ix,a]=link,[b,to,v,n,p,k]=L[ix];
+     const [desc,t]=rangesText(ix,a);
+     const x=fork("先按住 "+TEXT("LT","V")+"　进入集中");
+     const level=DB.outcomes[focusCase[5]][ix][0][2];
+     leaf(x,TEXT(p,k),n,nextId(to),desc,t,()=>{bladeRank(level);ctx[3]=ctx[2]=1});
+     x.querySelector(".when").onclick=()=>{ctx=focusCase.slice();buildChoices();draw(t);jumpTo(t)};
+   }
+ }
+ intoStock();
+ if(!$("limbs").children.length)leaf(fork("完成动作"),"","持刀待机","0_0_0","回到可行动状态");
+ let text=clip===212?"第三段有两次防御时机。F35 起能预输入见切和特殊纳刀，F50–54 可打断。F55 起的见切会等到 F110，纳刀要到 F75 才重新开放。":
+ [208,210].includes(clip)&&r===3?"红刃按 "+TEXT("Y","L")+" 能转入赤刃斩Ⅰ。气刃斩Ⅰ接突刺，气刃斩Ⅱ接上挑斩。转入气刃系的时间取决于当前段数。":
+ clip===200&&r===3?"已出踏步斩时，按 "+TEXT("Y","L")+" 接赤刃斩Ⅰ，F50 起可预输入，F70 出招。红刃移动拔刀直接出赤刃斩Ⅰ。":
+ clip===201?"直斩后，特殊纳刀、气刃突刺与翻滚在 F65 先开。逆袈裟斩、上挑斩、气刃斩Ⅰ、见切斩和袈裟斩从 F70 接续。":
+ clip===237?"兜割落地的刃色按起跳时计算。红刃起跳、命中后重新按 "+TEXT("RT","单引号")+" 才能接练气解放无双斩。":
+ clip===233?"手动下劈要在腾空后重新按键。空中收刀会保留刃色。落地示例按命中显示，可切到挥空查看。":
+ ctx[3]?"集中时优先处理集中突刺，先松开 "+TEXT("LT","V")+" 再转入原式。":"";
+ if(mixed&&!f&&[...legal,...late].some(([j])=>[5,6,12].includes(L[j][0])))text+=(text?"　":"")+"列出的 "+TEXT("RT","单引号")+" 组合键可在按住 "+modeRB()+" 时使用。";
+ $("routeNote").textContent=text+(text?"　":"")+"点招名接下一招，点时机看色带。预为预输入，接为可衔接。F 是按键动作帧，步是本段的逻辑步。";
+}
+
 function choose(key,rank=ctx[0],i=0,want=ctx[2],direct=false){
  if(!Object.hasOwn(DB.items,key))key="249_0_0";
- id=key;action.value=id;clip=Number(id.split("_")[0]);
+ art=0;id=key;action.value=id;clip=Number(id.split("_")[0]);
  const allowed=new Set(DB.items[id][1].map(a=>a[0]));
  if(!allowed.has(rank))rank=Math.min(...allowed);
  ranks.forEach((b,j)=>{b.disabled=!allowed.has(j);b.setAttribute("aria-pressed",String(j===rank))});
- ctx=direct?[rank,100,want,0,0]:[rank,ctx[1],want,ctx[3],ctx[4]];
+ ctx=direct?[rank,100,want,0,({275:1,276:4,277:2,278:3})[clip]||0]:[rank,ctx[1],want,ctx[3],ctx[4]];
  buildChoices();draw(i);
 }
 
@@ -257,11 +776,14 @@ function spans(track,fn){
     seg.style.left=a*100/(max+1)+"%";seg.style.width=(b-a+1)*100/(max+1)+"%";
     stops.push(a,b+1);
  }
- if(intervals.length)track.title=intervals.map(([a,b,k])=>({pending:"预输入",ok:"衔接",hold:"长按",phase:"生效",pulse:"追击"}[k]||"")+"　步 "+a+"–"+b).join("\n");
+ if(intervals.length)track.title=intervals.map(([a,b,k])=>({pending:"预输入",ok:"衔接",hold:"长按",phase:"生效",pulse:"追击"}[k]||"")+(art?"　F":"　步 ")+a+"–"+b).join("\n");
  return intervals;
 }
 function draw(i){
+ if($("rawGuide").open)showOriginal(true);
  [$("input").children[0],$("input").children[1]].forEach((b,j)=>b.setAttribute("aria-pressed",String(pad===(j===0))));
+ for(const b of document.querySelectorAll(".mixed-only"))b.hidden=!mixed;
+ if(art){stockTimeline();update(i);return}
  [states,panels,edges,pulses]=DB.defs[ctx[5]];
  max=states.at(-1)[1];slider.max=max;slider.disabled=!max;
  $("move").textContent=DB.items[id][0];$("note").textContent=note();
@@ -279,7 +801,7 @@ function draw(i){
  }
  ticks();window.onresize=ticks;
  const samples=Array.from({length:max+1},(_,t)=>frame(t));
- const defs=[[[235,237].includes(clip)?"登记部位":"刀刃判定",16],["无敌",1],["迎击",2],["霸体",4],["蓝色纳刀",8]];
+ const defs=[[[235,237].includes(clip)?"登记部位":"刀刃判定",16],["无敌",1],["迎击",2],["霸体",4]];
  for(const [title,mask] of defs){
     if(!samples.some(s=>s[4]&mask))continue;
     const row=add(rails,"div","row meta");
@@ -301,7 +823,7 @@ function draw(i){
     const state=add(row,"div","out");
     rows.push({state,isPulse:true});
     add(strip,"b","",title+"　");
-    strip.append(clip===295?"三段直斩的基础动作值各为 5。追击按 10、15、22、35 循环三轮，目标移开可能落空。":clip===237?"从落地第 24 步起每 3 步一次。前六次与最后一次的部位补正不同。":"本例在迎击成功后命中同一个目标。");
+    strip.append(clip===295?"每段刀刃的基础动作值为 5。追击按 10、15、22、35 循环三轮。已命中的目标移开，仍会受到后续追击。":clip===237?"从落地第 24 步起每 3 步一次。前六次与最后一次的部位补正不同。":"本例在迎击成功后命中同一个目标。");
     add(strip,"br");
     for(const [i,phase,raw,mv] of pulses){
        const pick=add(strip,"button","","F"+samples[i][0]);
@@ -312,8 +834,7 @@ function draw(i){
  }
  for(const [label,ranges] of panels){
     const [button,dest,variant,text,p,k]=DB.labels[label];
-    const ice=dest===251&&variant!==0||dest===252&&variant===5;
-    const row=add(rails,"div","row"+(ice?" ice":""));
+    const row=add(rails,"div","row");
     const cmd=add(row,"div","cmd");
     keycap(add(cmd,"span","key"),pad?p:k);add(cmd,"b","",text);
     const track=makeTrack(row,text);
@@ -324,7 +845,8 @@ function draw(i){
     const state=add(row,"div","out");
     rows.push({button,row,state,ranges,bar,text});
  }
- if(!panels.length)add(rails,"p","blank",clip===230&&ctx[2]&&ctx[0]?"命中后进入起跳动作。本段没有手动派生。":"本段没有可手动接入的派生。");
+ addWild();
+ if(!panels.length&&!rows.some(r=>r.extra))add(rails,"p","blank",clip===230&&ctx[2]&&ctx[0]?"命中后进入起跳动作。本段没有手动派生。":"本段没有可手动接入的派生。");
  stops=[...new Set(stops.filter(s=>s<=max))].sort((a,b)=>a-b);
  update(i);
 }
@@ -336,8 +858,8 @@ function update(i){
  add(st,"i","",names[aura]+"刃");
  if(tier)add(st,"i","","蓄力 "+["","","Ⅱ","Ⅲ","满"][tier]);
  if(flags&32)add(st,"em","","已命中");
- const tick=$("tick");tick.textContent="第 ";add(tick,"b","",at);tick.append(" / "+max+" 步");
- slider.setAttribute("aria-valuetext","第 "+at+" 步，动作帧 "+f);
+ const tick=$("tick");tick.textContent=art?"F":"第 ";add(tick,"b","",at);tick.append(" / "+max+(art?"":" 步"));
+ slider.setAttribute("aria-valuetext",art?"原式动作帧 "+at:"第 "+at+" 步，动作帧 "+f);
  $("back").disabled=at===0;$("forth").disabled=at===max;
  $("last").disabled=at===0;$("next").disabled=at===max;
  rails.style.setProperty("--cursor",100*(at+.5)/(max+1)+"%");
@@ -345,6 +867,7 @@ function update(i){
  for(const [btn,t] of pulseButtons)btn.classList.toggle("now",t===at);
  for(const r of rows){
     const o=r.state;o.textContent="";
+    if(r.extra){const value=updateExtra(r);if(value>=0){active++;pre+=value}continue}
     if(r.isPulse){
        const n=pulses.findIndex(x=>x[0]===at);
        const up=pulses.find(x=>x[0]>at);
@@ -380,16 +903,37 @@ function update(i){
  }
  const cap=$("caption");cap.textContent="";
  add(cap,"strong","",active?"当前可输入 "+active+" 项"+(pre?"，其中 "+pre+" 项可预输入":""):"当前不能手动接招");
- add(cap,"span","","按键帧 → 衔接帧　·　横轴每步通常为 1/60 秒");
+ add(cap,"span","",art?"原式使用动作帧　·　按住或放开 "+modeRB()+" 分开看":"按键帧 → 衔接帧　·　横轴每步通常为 1/60 秒");
+}
+function redraw(){if(art)chooseNative(art,at);else draw(at)}
+function startRoute(key,r,i,h){
+ steps=[];if(typeof key==="number"){ctx=[r,100,0,0,0];chooseNative(key,i)}else choose(key,r,i,h,true)
 }
 names.forEach((v,j)=>{
  const btn=add($("rank"),"button");btn.setAttribute("aria-label",v+"刃");
  const d=add(btn,"i","diamond");d.style.background=colours[j];btn.append(v);
- btn.onclick=()=>choose(id,j,at);ranks.push(btn);
+ btn.onclick=()=>{if(art){bladeRank(j);chooseNative(art,at)}else choose(id,j,at)};ranks.push(btn)
 });
-for(const [title,key,rank,i,h] of cases)add($("quick"),"button","",title).onclick=()=>choose(key,rank,i,h,true);
-action.onchange=()=>choose(action.value,ctx[0],0,1,true);
-scenario.onchange=()=>{ctx=DB.items[id][1].filter(x=>x[0]===ctx[0])[Number(scenario.value)];draw(at)};
+for(const [title,key,rank,i,h] of cases)add($("quick"),"button",typeof key==="number"?"mixed-only":"",title).onclick=()=>startRoute(key,rank,i,h);
+action.onchange=()=>startRoute(action.value.startsWith("n")?+action.value.slice(1):action.value,ctx[0],0,1);
+scenario.onchange=()=>{
+ if(art){ctx[4]=+scenario.value%5;ctx[1]=+scenario.value<5?100:0}
+ else ctx=DB.items[id][1].filter(x=>x[0]===ctx[0])[Number(scenario.value)].slice();
+ draw(at)
+};
+$("goBack").onclick=()=>goBack(steps.length-1);$("timing").onclick=()=>jumpTo(at);
+$("base").onclick=()=>{mixed=false;if(art){steps=[];choose("0_0_0",ctx[0],0,0,true)}else draw(at)};
+$("both").onclick=()=>{mixed=true;redraw()};
+for(const el of [full,team,winded,stance])el.onchange=()=>{
+ if(el===team&&team.checked)full.checked=true;
+ if(el===full&&!full.checked)team.checked=false;
+ if(el===stance&&art&&(art===201||art===257)){
+   if(shiftTag())chooseNative(stance.selectedIndex===2?257:201);
+   else choose("0_0_0",ctx[0],0,0,true);
+   return
+ }
+ draw(at)
+};
 Array.from($("input").children).forEach((b,i)=>b.onclick=()=>{pad=!i;draw(at)});
 slider.oninput=()=>update(Number(slider.value));
 $("back").onclick=()=>update(at-1);$("forth").onclick=()=>update(at+1);
@@ -399,8 +943,82 @@ document.addEventListener("keydown",e=>{
  if(!["ArrowRight","ArrowLeft"].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.target.matches("select,input,textarea,[contenteditable]"))return;
  e.preventDefault();update(at+(e.key==="ArrowRight"?1:-1));
 });
-$("count").textContent=ids.length+" 组动作　·　"+ids.reduce((sum,key)=>sum+DB.items[key][1].length,0)+" 种起手条件　·　默认设置";
-choose("249_0_0",0,64,0,true);
+// The game guide groups several motions under one state. Keep this list
+// separate from the generated input trace and avoid inventing frame data.
+const original=$("originalState"),originRows=$("originalRows");
+const sourceForClip={
+ 0:"WAIT",60:"DODGE",61:"DODGE",62:"DODGE",63:"DODGE",
+ 162:"GET_UP",163:"GET_UP",164:"GET_UP",166:"GET_UP",167:"GET_UP",168:"GET_UP",
+ 195:"BESIDE",200:"SLASH_ONE",201:"SLASH_TWO",202:"BACK_SLASH",205:"KIJIN_TWO",206:"KIJIN_TWO",
+ 207:"KIJIN_TWO",208:"KIJIN_ONE",209:"STUB",210:"KIJIN_TWO",211:"USLASH",212:"KIJIN_THREE",
+ 213:"KIJIN_ROUND",214:"KIJIN_FRONT",216:"KIJIN_TWO",220:"RIGHT_LEFT_STEP_SLASH",221:"RIGHT_LEFT_STEP_SLASH",
+ 222:"KIJIN_ONE",223:"KIJIN_ONE",224:"KIJIN_ONE",225:"KIJIN_ONE",226:"MIKIRI_SLASH",
+ 232:"KIJIN_STUB",233:"KIJIN_STUB",235:"KABUTOWARI",237:"KABUTOWARI",
+ 249:"IAI_WP_OFF",250:"IAI_WP_OFF",251:"IAI_SLASH",252:"IAI_KIJIN_SLASH",
+ 275:"KIJIN_CHARGE_TWO",276:"KIJIN_CHARGE_TWO",277:"KIJIN_CHARGE_TWO",278:"KIJIN_CHARGE_TWO",
+ 279:"KIJIN_CHARGE_TWO",281:"KIJIN_CHARGE_ROUND",283:"KIJIN_CHARGE_ROUND",
+ 285:"SLASH_ONE",286:"SLASH_ONE",287:"SLASH_ONE",288:"SLASH_TWO",289:"BESIDE",
+ 290:"MIKIRI_SLASH",292:"KIJIN_ROUND",293:"RED_KIJIN_FINAL",294:"RED_KIJIN_FINAL",317:"KIJIN_TWO",
+ 467:"WEAK_HIT_SLASH",468:"WEAK_HIT_SLASH",469:"WEAK_HIT_SLASH",473:"WEAK_HIT_SLASH"
+};
+function sourceGroup(){
+ if(art)return "";
+ let code=sourceForClip[clip]||"";
+ if(clip===0&&ctx[3])code="AIM";
+ if((clip===235||clip===237)&&ctx[0]===3)code="KABUTOWARI_RED";
+ if([209,211].includes(clip))code+=["","_ONE","_TWO","_THREE"][tierOf(clip)];
+ if([226,252,290].includes(clip)&&ctx[2])code+="_HIT";
+ if(clip>=275&&clip<=279&&tierOf(clip)>=2)code=tierOf(clip)===2?"KIJIN_CHARGE_THREE":"KIJIN_CHARGE_ROUND";
+ return code
+}
+for(const [code,[a,b]] of Object.entries(DB.guide)){
+ original.append(new Option(a===b?a:a+" ／ "+b,code));
+}
+function showOriginal(sync){
+ const code=sourceGroup();
+ if(sync&&code)original.value=code;
+ const active=!!code&&original.value===code;
+ const drawing=active&&clip===200&&ctx[0]===3;
+ $("originalNow").textContent=drawing?"移动拔刀例外":active?"当前招式":code?"另查起手":art?"原式为本作刀法":"此段在原表中没有单独起手";
+ $("followOriginal").disabled=active||!code;
+ const [one,two,gray,scarlet]=DB.guide[original.value];
+ const group=original.value;
+ $("originalLabel").textContent=drawing?"红刃时，移动按 Y 从赤刃斩Ⅰ起手，再按 Y 接赤刃斩Ⅱ。原地按 Y 只拔刀。":
+ group==="KABUTOWARI_RED"?"红刃起跳，落地已降刃。右上角能否接解放斩看起跳时保留的刃色。":
+ group==="KIJIN_STUB"?"腾空后重新按 Y 或 RT 可手动下劈。X 或 RB 收刀取消，A 是本模组另加的取消键。":
+ group==="IAI_WP_OFF"?"RT 迎击成功时改为成功派生。无需按两次 RT。":
+ group.startsWith("KIJIN_CHARGE_")?"松开 RT 时依蓄力阶段出招。上图列出本模组所有松键时机。":
+ group==="MIKIRI_SLASH_HIT"||group==="IAI_KIJIN_SLASH_HIT"?"本栏仅列迎击成功对应的原表条目。迎击前后可用的按键请分开查看。":
+ group.startsWith("KIJIN_")&&["KIJIN_ONE","KIJIN_TWO","KIJIN_THREE"].includes(group)?"红刃时每一段都能改按 Y 接赤刃斩Ⅰ。轻按 RT 接下一段，按住 RT 转气刃蓄力。":"";
+ const pairs=new Map();
+ for(const [j,data] of [gray,scarlet].entries()){
+  const seen=new Map();
+  for(const [k,dest,flag] of data){
+   const n=seen.get(k)||0;seen.set(k,n+1);
+   const key=k+"_"+n;
+   if(!pairs.has(key))pairs.set(key,[k,null,null]);
+   pairs.get(key)[j+1]=[dest,flag]
+  }
+ }
+ const heads=$("originalHead");heads.replaceChildren();originRows.replaceChildren();
+ const on=active&&!drawing?(ctx[0]===3&&group!=="KABUTOWARI_RED"?2:1):0;
+ for(const [j,title] of ["手柄",group==="KABUTOWARI_RED"?"落地 · "+one:"非红刃 · "+one,"红刃 · "+two].entries()){
+   const th=add(heads,"th",j===on&&j?"origOn":"",title);th.scope="col";
+ }
+ for(const [input,...forks] of pairs.values()){
+  const tr=add(originRows,"tr");add(tr,"th","",input).scope="row";
+  for(const [j,d] of forks.entries()){
+   const cell=add(tr,"td",j+1===on?"origOn":"",d?d[0]:"—");
+   if(d&&d[1])add(cell,"small","",d[1])
+  }
+ }
+}
+original.onchange=()=>showOriginal(false);
+$("followOriginal").onclick=()=>showOriginal(true);
+$("rawGuide").ontoggle=()=>{if($("rawGuide").open)showOriginal(true)};
+
+$("count").textContent=ids.length+" 组荒野起手　·　"+styles.length+" 组原式起手　·　"+ids.reduce((sum,key)=>sum+DB.items[key][1].length,0)+" 种起手条件　·　默认设置";
+choose("212_0_0",3,49,1,true);
 </script>
 </body>
 </html>

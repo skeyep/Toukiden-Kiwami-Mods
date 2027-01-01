@@ -155,7 +155,12 @@ Collision collision_set(int set) noexcept {
     return {};
 }
 Collision collision(const View& state) noexcept {
-    return state.phase>=0?collision_set(state.requestSet):Collision{};
+    if(state.phase<0)return {};
+    // Keep the base RCOL lookup exact. Only the old, opt-in test variant
+    // uses an equivalent volume outside the base weapon's request set.
+    if(state.clip==252&&state.variant==BlueIai&&state.requestSet>=960&&state.requestSet<=963)
+        return collision_set(29+state.requestSet-960);
+    return collision_set(state.requestSet);
 }
 Turn turn(int clip,int frame) noexcept {
     const TurnRule* rule=turnRule(clip);
@@ -173,9 +178,9 @@ Blend transition(int from,int to,int variant,int fromFrame) noexcept {
         if(r.from!=-1)break;
     }
     if(!b.matched)return b;
-    // The extra two-cut and its return use the GU extension's 3-frame blend.
-    if((to==251&&isDouble(variant))||(from==251&&to==249&&variant==ReturnBlue))
-        b.sourceFrames=b.safeFrames=3;
+    // Keep contact clocks. Allow at least three displayed frames for entry.
+    if(to==251&&isDouble(variant))b.safeFrames=6;
+    if(from==251&&to==249&&variant==ReturnBlue)b.safeFrames=0; // 389 includes the outgoing pose.
     // Keep the authored length for diagnostics, trim only host rendering.
     // Counter shells are visible from their first active tick.
     if(variant==RadianceHold||to==226||to==252||to==290)b.safeFrames=0;
@@ -280,11 +285,11 @@ int HitStop::advance(bool nativeFrozen,int maxSteps) noexcept {
 }
 const wchar_t* moveName(int clip,int variant) noexcept {
     switch(variant){
-    case BlueSheath:return L"蓝色特殊纳刀";
-    case Double:return L"二连斩";
-    case DoubleForward:return L"踏步二连斩";
+    case BlueSheath:return L"特殊纳刀";
+    case Double:return L"二连斩击";
+    case DoubleForward:return L"二连斩击";
     case ReturnBlue:return L"回纳";
-    case BlueIai:return L"蓝色居合";
+    case BlueIai:return L"居合拔刀气刃斩【刹那】";
     case RadianceHold:return L"增幅纳刀·光芒";
     case RadianceFlash:return L"相杀斩·一闪";
     case Pursuit:return L"追击逆袈裟斩";
@@ -416,7 +421,10 @@ View Combat::view() const noexcept {
     out.counterWindow=incomingEnabled();
     out.noHitFrames=noHitRemaining();
     out.invulnerable=out.noHitFrames>0||out.clashWindow;
-    out.staminaLocked=staminaHold>0||v.variant==RadianceHold;
+    // B and directional B share a single cost on entry. The return releases
+    // the recovery lock as soon as the blade seats. No per-hit deductions.
+    out.staminaLocked=staminaHold>0||v.variant==RadianceHold||
+        (v.clip==251&&isDouble(v.variant))||(doubleReturn&&v.clip==249&&v.frame<20);
     out.pending=single.active()||buffered.active()||frozen.active()||wakeQueued||frozenBoost!=0;
     if(const Entry* e=entry(v.clip,options.useOverrides)){
         out.superArmor=v.frame<e->sa;
@@ -428,8 +436,14 @@ View Combat::view() const noexcept {
         ||v.variant==DashOut||v.variant==DashBack;
     out.armor=out.fullArmor||((v.clip==230||helmAir(v.clip)||v.clip==237)&&out.superArmor);
     out.auraMaxFrames=duration(v.aura);
+    out.auraMaxHoldFrames=v.aura==3?prolong(clamp(options.redHoldFrames,0,36000)):0;
     out.boosted=out.boostFrames>0;
+    out.seatingDouble=doubleReturn&&v.clip==249;
     out.chargeReady=charge(v.clip)&&v.charge==4;
+    if(charge(v.clip)){
+        out.chargePose=clamp(chargeAt/100,0,228);
+        out.chargeFill=out.chargeReady?1.f:chargeAt/17400.f;
+    }
     if(redChargeFrames>0&&out.armor)out.damageTakenRate=redChargeDamageTaken;
     out.rootScale=(doubleReturn||isDouble(v.variant)||(v.clip==230&&jumpReady&&options.stopOnThrustHit))?0.f:1.f;
     const int distanceLevel=clamp(options.evadeExtender,0,3);
@@ -620,10 +634,13 @@ void Combat::confirmed() noexcept {
         if(!(gainMask&2))return;
         if(v.aura==3)v.auraFrames=clamp(v.auraFrames+redCounterRefund,0,duration(3));
     }else if(v.clip==252&&v.variant!=RadianceFlash){
+        // Fill only after both the incoming counter and our return hit.
         raise();
+        gain(100);
         iaiQ.targets=drawn;
         iaiQ.next=0; iaiQ.age=0; iaiQ.epoch=v.epoch; iaiQ.aura=v.aura;
         iaiQ.scale=factor(252,iaiQ.aura);
+        iaiQ.instant=v.variant==BlueIai;
     }else return;
     v.confirmed=true;
 }
@@ -635,8 +652,6 @@ int Combat::factor(int clip,int rank) const noexcept {
     const bool boostOn=boostMode()&&v.boostFrames>0;
     if(boostMode()&&(clip==295||(clip>=232&&clip<=237))){
         k=(k*(clip==295?releaseScale:helmScale)+500)/1000;
-    }else if(v.variant==BlueIai){
-        k=(k*(boostOn?168:160)+50)/100;
     }else if(boostOn){
         const int pct=(clip==288||clip==289||clip==213||clip==292||clip==293||clip==294)?125:105;
         k=(k*pct+50)/100;
@@ -660,11 +675,12 @@ void Combat::emit(Pending& p,int clip,int phase,int mv) noexcept {
         // with the matching 2/4/6. The final part-break ratio differs.
         if(clip==237)damage.shellSet=2*clamp(p.aura,1,3)-int(phase<helmCount);
         if(clip==252&&phase==1){
-            damage.shellSet=6+clamp(p.aura,1,3);
+            damage.shellSet=(p.instant?121:6)+clamp(p.aura,1,3);
             damage.counterPartsBonus=iaiBreakBonus;
         }
         if(clip==295)damage.shellSet=12+((phase-3)&3);
-        if(damage.shellSet>=0)damage.partsBreakRate=shellParts[damage.shellSet];
+        if(damage.shellSet>=122&&damage.shellSet<=124)damage.partsBreakRate=1.5f;
+        else if(damage.shellSet>=0&&damage.shellSet<=16)damage.partsBreakRate=shellParts[damage.shellSet];
         ++size;
     }
 }
@@ -695,7 +711,9 @@ bool Combat::confirmDamage(const Damage& d) noexcept {
 }
 void Combat::delays() noexcept {
     if(iaiQ.age>=0&&++iaiQ.age>=iaiDelay){
-        emit(iaiQ,252,1,iaiPulse[iaiQ.aura]);
+        // WP03_Shell rows 122..124 are independent of the base 7..9.
+        constexpr int instantPulse[]={0,58,75,89};
+        emit(iaiQ,252,1,(iaiQ.instant?instantPulse:iaiPulse)[iaiQ.aura]);
         iaiQ.age=-1;
     }
     if(helmQ.age>=0&&++helmQ.age>=helmDelay+helmInterval*helmQ.next){
@@ -732,7 +750,7 @@ void Combat::clearBoost() noexcept {
     if(buffered.kind==Track::Sheath&&(buffered.buttons&(RB|Boost)))buffered={};
     if(frozen.kind==Track::Sheath&&(frozen.buttons&(RB|Boost)))frozen={};
 }
-void Combat::clocks(unsigned held) noexcept {
+void Combat::clocks(unsigned held,int art) noexcept {
     if(v.armorFrames>0)--v.armorFrames;
     if(v.rollFrames>0)--v.rollFrames;
     if(staminaHold>0)--staminaHold;
@@ -750,9 +768,11 @@ void Combat::clocks(unsigned held) noexcept {
         else --v.auraFrames;
     }
     if(releaseDebt>0&&--releaseDebt==0)setAura(v.aura-1);
-    if(v.regenFrames>0){
-        --v.regenFrames;
-        v.gauge+=100.f/900.f;
+    if(v.regenFrames>0||art){
+        // Small iai retains its own lifetime. Only the stronger rate
+        // applies, with no tail added by an art that was just released.
+        if(v.regenFrames>0)--v.regenFrames;
+        v.gauge+=(art==2?200.f:100.f)/900.f;
         if(v.gauge>99.999f)v.gauge=100.f;
         lastPassiveGain=300;
     }else if(charge(v.clip)){
@@ -777,6 +797,12 @@ void Combat::clocks(unsigned held) noexcept {
     delays();
 }
 void Combat::armRelease() noexcept {
+    // Lock once at the authored trigger. A successful cut is a stronger
+    // contact than the inherited red helm. No mark survives a new action.
+    if(!release.count){
+        const auto marked=releaseCut.target?releaseCut:helmMark;
+        if(marked.target)release.entries[release.count++]=marked;
+    }
     releaseQ.targets=release;releaseQ.rewarded=0;
     releaseQ.next=0; releaseQ.age=release.count?0:-1; releaseQ.aura=entryAura; releaseQ.epoch=v.epoch;
     releaseQ.scale=factor(295);
@@ -784,6 +810,7 @@ void Combat::armRelease() noexcept {
 bool Combat::collect(Token target,std::uint32_t joint,bool boss,bool oldGone) noexcept {
     if(!target||v.clip!=295||!v.releaseQuery||v.phase<0||v.phase>=3)return false;
     if(release.count&&releaseAnchor()!=target){
+        if(releaseQ.epoch==v.epoch)return false;
         if(!oldGone&&(!boss||releaseBoss))return false;
         release.count=0;releaseMarks=0;
     }
@@ -795,24 +822,52 @@ bool Combat::collect(Token target,std::uint32_t joint,bool boss,bool oldGone) no
     if(releaseQ.age>=0&&releaseQ.epoch==v.epoch)releaseQ.targets=release;
     return true;
 }
+Token Combat::thrustPoint() const noexcept {
+    return focusStart(v.clip)&&v.phase==0&&v.requestSet==37&&v.woundConfirmed&&
+           focusHit&&!pointPaid?focusMark.target:0;
+}
+int Combat::pointValue(Token target,std::uint32_t joint) const noexcept {
+    if(!target||target!=thrustPoint())return 0;
+    int k=0;
+    while(k<pointCount&&pointJoints[k]!=joint)++k;
+    if(k==pointCount)return 0;
+    // wp03_00 460..462: sets 37 and 100 are both 26. Set 100 has no
+    // independent meter, hitstop or wound count.
+    return scaled(v.rawMv,v.clip);
+}
+bool Combat::confirmPoint(Token target,std::uint32_t joint) noexcept {
+    if(!pointValue(target,joint))return false;
+    pointPaid=true;return true;
+}
+void Combat::retryFocus(Token target) noexcept {
+    // A missing native shape does not spend this phase. A submitted
+    // strike, even if it paid only part durability, must never replay.
+    if(!target||v.phase<0||(!focusStart(v.clip)&&v.clip!=465&&v.clip!=466&&!focusEnd(v.clip)))return;
+    for(int n=0;n<seen.count;++n)if(seen.entries[n].target==target){
+        seen.entries[n]=seen.entries[--seen.count];break;
+    }
+}
+bool Combat::canClaimOpening(Token target,std::uint32_t joint) const noexcept {
+    if(!acceptsOpening(target)||v.phase<0)return false;
+    if(!focusStart(v.clip)&&!((v.clip==465||v.clip==466||focusEnd(v.clip))&&focusHit&&v.woundConfirmed))return false;
+    const int shift=clamp(options.jointPartShift,0,31);
+    for(int k=0;k<weakParts.count;++k){
+        const auto& h=weakParts.entries[k];
+        if(h.target==target&&(h.joint>>shift)==(joint>>shift))return false;
+    }
+    return true;
+}
 int Combat::hit(Token target,std::uint32_t joint,bool weak) noexcept {
     if(!target||v.phase<0)return -1;
     const int i=v.clip;
     const Contact contact{target,joint};
-    const bool followWound=focusEnd(i)&&focusHit&&v.woundConfirmed;
-    if((focusStart(i)||followWound)&&weak){
-        bool fresh=true;
-        const int shift=clamp(options.jointPartShift,0,31);
-        for(int k=0;k<weakParts.count;++k){
-            const auto& h=weakParts.entries[k];
-            if(h.target==target&&(h.joint>>shift)==(joint>>shift)){fresh=false;break;}
-        }
-        if(fresh&&weakParts.count<Capacity){
-            weakParts.entries[weakParts.count++]=contact;
-            ++weakCount;
-            focusHit=v.woundConfirmed=true;
-            if(followWound&&v.aura<3)raise();
-        }
+    if(weak&&canClaimOpening(target,joint)){
+        weakParts.entries[weakParts.count++]=contact;
+        ++weakCount;
+        focusHit=v.woundConfirmed=true;
+        // 465 pays all contacts together on F125. The first mark in 466
+        // is already paid at F8, before the sweep. New ones pay once here.
+        if((focusEnd(i)||i==466||(i==465&&v.frame>=125))&&v.aura<3)raise();
     }
     if(!seen.add(contact,v.overflows))return -1;
     lastPassiveGain=300; // Also refreshes for attacks that give no spirit.
@@ -967,6 +1022,8 @@ void Combat::enter(int i,float x,float z,int variant) noexcept {
     if(i==237)helmPaid=false;
     if(i==295){
         release.count=0;releaseMarks=0;releaseBoss=false;
+        releaseCut={};helmMark={};
+        if(old==237&&helmAura==3&&helm.count)helmMark=helm.entries[0];
         for(auto& d:issued)d={};
         releaseQ.epoch=0;
         releaseScale=boostMode()?(v.boostFrames>0?1700:options.enhancedFinishers?1200:1000):1000;
@@ -977,7 +1034,7 @@ void Combat::enter(int i,float x,float z,int variant) noexcept {
         iaiQ.age=-1;
     }
     if(i!=465&&i!=466&&!focusEnd(i)){
-        weakParts.count=weakCount=0;
+        weakParts.count=weakCount=pointCount=0;focusMark={};pointPaid=false;
         focusHit=false;
     }
     buffered=single=frozen={};
@@ -1011,6 +1068,7 @@ void Combat::enter(int i,float x,float z,int variant) noexcept {
     else if(i==251&&!isDouble(variant))stage=1;
     else if(i!=209&&i!=211&&!charge(i))stage=0;
     focusCounter=i==290&&v.focus;
+    if(i==251&&isDouble(variant))v.staminaCost+=doubleCost();
     if(roll(i)){
         v.staminaCost+=rollStamina*(10-clamp(options.constitution,0,5))/10.f;
         v.armorFrames=redChargeFrames=0;
@@ -1027,7 +1085,12 @@ void Combat::enter(int i,float x,float z,int variant) noexcept {
         }
     }else counterLive=i==252&&(variant==Plain||variant==BlueIai);
     if(i==0){
-        v.charge=0;v.variant=Plain;stage=0;rtArmed=false;
+        v.charge=0;v.variant=Plain;stage=0;
+        // Natural recovery must not lose an unspent held trigger. A menu,
+        // stagger or change of hand state still fences it through sync().
+        if(old==2||old==3||old==253||old==295||sheath(old)||endedOff){
+            rtArmed=false;rtTime=0;
+        }
         chargeAt=0;
     }
     canWarmup=false;
@@ -1066,18 +1129,30 @@ void Combat::updatePhase() noexcept {
             if(f<s.start||f>=s.end)continue;
             v.phase=p;
             v.rawMv=(paid||dryCharge)?s.powered:s.raw;
-            if(i==252)v.rawMv=iaiDirect[entryAura];
+            if(i==252){
+                // Raw request IDs 960..963, same blade volume and hitstop
+                // family as 29..32. Do not multiply the entire action.
+                constexpr int instantDirect[]={19,21,33,41};
+                v.rawMv=(v.variant==BlueIai?instantDirect:iaiDirect)[entryAura];
+            }
             if(v.variant==DashOut||v.variant==DashBack)v.rawMv=25;
             if(v.variant==Pursuit)v.rawMv=p==0?60:120;
             if(v.variant==Dividing)v.rawMv=67;
             if(v.variant==Flurry)v.rawMv=10;
+            // Set 38 has three active windows but no resolved attack row.
+            // For this port's confirmed multi-wound route only, borrow
+            // the 466 break tick (39) once per window. Keep source tables raw.
+            if(i==465&&s.set==38&&!v.rawMv&&focusHit&&v.woundConfirmed&&weakCount>1){
+                const auto* cut=entry(466,options.useOverrides);
+                if(cut&&cut->phases&&strikes[cut->first].set==39)v.rawMv=strikes[cut->first].raw;
+            }
             if(i==295)v.releaseQuery=true;
             break;
         }
     }
     if(v.phase>=0){
-        v.requestSet=i==252?29+entryAura:strikes[e->first+v.phase].set;
-        v.partsBreakRate=collision_set(v.requestSet).partsBreakRate;
+        v.requestSet=i==252?(v.variant==BlueIai?960:29)+entryAura:strikes[e->first+v.phase].set;
+        v.partsBreakRate=collision(v).partsBreakRate;
         const int key=phaseKey(i,v.phase);
         if(key!=lastPhase){
             seen.count=0;
@@ -1104,7 +1179,7 @@ bool Combat::spirit(float x,float z,int next,bool charged) noexcept {
         i=v.aura==3?292:213;
     }
     enter(i,x,z);
-    canWarmup=i==208&&rtArmed&&d==NoneDir;
+    canWarmup=i==208&&rtArmed&&(d==NoneDir||!paid);
     return true;
 }
 void Combat::startCharge(float x,float z,bool full) noexcept {
@@ -1243,7 +1318,7 @@ Suggestion Combat::suggest(unsigned buttons,float x,float z) const noexcept {
     p.options.chordFrames=p.options.spiritLagFrames=0;
     p.v.dodge=false;
     Input in{buttons,axis(x),axis(z)};
-    in.sheathed=stowed;in.airborne=airborneNow;in.sliding=slidingNow;in.exhausted=exhaustedNow;
+    in.sheathed=stowed;in.airborne=airborneNow;in.sliding=slidingNow;in.exhausted=exhaustedNow;in.stamina=staminaNow;
     const int before=v.epoch;
     int wait=0;
     if(v.variant==Flurry&&buttons==A)p.startDash(in);
@@ -1274,7 +1349,7 @@ Suggestion Combat::project(unsigned buttons,float x,float z,bool freezeNext) con
     const bool repeat=(buttons&~previous)==0;
     const unsigned focus=previous&LT;
     Input in{focus,axis(x),axis(z)};
-    in.airborne=airborneNow;in.sliding=slidingNow;in.exhausted=exhaustedNow;
+    in.airborne=airborneNow;in.sliding=slidingNow;in.exhausted=exhaustedNow;in.stamina=staminaNow;
     in.sheathed=stowed;
     if(repeat){
         if(freezeNext)p.freeze(in);
@@ -1308,7 +1383,7 @@ Suggestion Combat::project(unsigned buttons,float x,float z,bool freezeNext) con
     return {};
 }
 Suggestion Combat::holdCharge(float x,float z) const noexcept {
-    if(downWas||exhaustedNow||sheath(v.clip)||charge(v.clip)||airborneNow||slidingNow)return {};
+    if(downWas||exhaustedNow||sheath(v.clip)||charge(v.clip)||airborneNow||slidingNow||(!v.clip&&stowed)||roundStored(v.clip,v.frame))return {};
     // The originating move owns the hint. A held trigger may cross a
     // phase boundary, but must not be advertised through a different attack.
     if((previous&RT)&&!rtArmed)return {};
@@ -1316,15 +1391,17 @@ Suggestion Combat::holdCharge(float x,float z) const noexcept {
     Input in{(previous&LT)|RT,axis(x),axis(z)};
     in.sheathed=stowed;
     const auto initial=v.epoch;
+    bool recovered=false;
     for(int n=0;n<180;++n){
         p.step(in);
         if(charge(p.v.clip)){
             Suggestion out{};
-            out.clip=p.v.clip;out.variant=p.v.variant;out.frame=p.v.frame;out.inFrames=n;out.execute=true;
+            out.clip=p.v.clip;out.variant=p.v.variant;out.frame=p.v.frame;out.inFrames=n;out.execute=!recovered;out.pre=recovered;
             return out;
         }
-        if(!p.rtArmed||(!p.v.clip&&v.clip))break;
-        if(p.v.epoch!=initial){
+        if(!p.rtArmed)break;
+        if(!p.v.clip&&v.clip)recovered=true;
+        if(p.v.epoch!=initial&&p.v.clip){
             // Neutral RT includes the opening part of I before it turns
             // into the charge. A directional slash or a slash initiated
             // from another combo is a real separate action.
@@ -1338,7 +1415,7 @@ Suggestion Combat::releaseCharge(float x,float z) const noexcept {
     if(!charge(v.clip)||chargeReleased||!(previous&RT))return out;
     Combat p=*this;
     Input in{previous&LT,axis(x),axis(z)};
-    in.exhausted=exhaustedNow;
+    in.exhausted=exhaustedNow;in.stamina=staminaNow;
     for(int n=0;n<=30;++n){
         p.step(in);
         if(!charge(p.v.clip)){
@@ -1442,8 +1519,10 @@ void Combat::dashStep(Input in) noexcept {
 Window Combat::allowed(Track kind,int f) const noexcept {
     const int i=v.clip;
     if(i==0){
+        if(stowed&&!airborneNow&&!slidingNow)
+            return {false,kind==Track::Normal||kind==Track::Spirit||kind==Track::Dodge,false};
         const bool ok=(kind==Track::WpOff&&!stowed&&!airborneNow&&!slidingNow)||
-            (kind==Track::WpOn&&stowed&&!airborneNow&&!slidingNow)||kind==Track::Normal||kind==Track::Thrust||kind==Track::Fade||
+            kind==Track::Normal||kind==Track::Thrust||kind==Track::Fade||
             kind==Track::Spirit||kind==Track::Dodge||kind==Track::SpiritThrust||
             kind==Track::Focus||kind==Track::Charge||
             (kind==Track::Sheath&&options.wakeSheath&&options.ascendance&&wakeTime>0);
@@ -1467,9 +1546,7 @@ Window Combat::allowed(Track kind,int f) const noexcept {
         // The OFF key precedes _All. Once the blade is seated, _All returns
         // the idle draw set rather than reopening the weapon's combo tree.
         const bool generic=window(i,f,Track::All,options.useOverrides).generic;
-        const bool ok=kind==Track::WpOn||kind==Track::Normal||kind==Track::Thrust||
-            kind==Track::Spirit||kind==Track::SpiritThrust||kind==Track::Fade||
-            kind==Track::Focus||kind==Track::Dodge||kind==Track::Charge;
+        const bool ok=kind==Track::Normal||kind==Track::Spirit||kind==Track::Dodge;
         return {false,generic&&ok,generic};
     }
     if(isDouble(v.variant)||v.variant==Flurry||v.variant==DashOut||v.variant==DashBack||
@@ -1528,14 +1605,25 @@ bool Combat::execute(const Request& r) noexcept {
     if(ok&&r.serial&&v.epoch!=epoch)lastLink={r.serial,r.buttons,r.source,r.pressedAt,frame,v.clip,v.variant,r.pre,r.paused};
     return ok;
 }
-bool Combat::dispatch(const Request& r) noexcept {
-    const int i=v.clip;
+float Combat::doubleCost() const noexcept {
+    // Local tuning: start with one dodge. Not a claimed Ascendance data value.
+    return rollStamina*(10-clamp(options.constitution,0,5))/10.f;
+}
+bool Combat::canDouble() const noexcept {
+    return !exhaustedNow&&(staminaNow<0.f||staminaNow>=doubleCost());
+}
+bool Combat::dispatch(const Request& r,int prior) noexcept {
+    const int i=prior?prior:v.clip;
     const float x=r.x,z=r.z;
     const bool red=v.aura==3;
     const bool extension=options.ascendance;
     const auto d=direction(x,z,options.deadzone);
     const bool active=mag2(x,z)>options.deadzone*options.deadzone;
     const bool back120=active&&z<0&&4*z*z>mag2(x,z);
+    // All grounded Y re-draws have the same entry. Resolve rank when
+    // the buffered request becomes legal, not when the key was pressed.
+    const int crimsonStart=d==Forward?286:d==Back?287:285;
+    const int drawStart=!active?1:red?crimsonStart:200;
     if(v.variant==RadianceFlash&&r.kind==Track::Normal&&v.countered){
         enter(251,x,z,Pursuit);
         return true;
@@ -1559,19 +1647,16 @@ bool Combat::dispatch(const Request& r) noexcept {
         if(i!=390&&!freeFall(i))return false;
         enter(red?348:v.aura?345:342,x,z);return true;
     case Track::WpOn:
-        if((i==0&&stowed)||roundStored(i,v.frame)){enter(1,x,z);return true;}
         if(i!=2&&i!=3&&i!=295)return false;
-        if(r.buttons==LT){enter(1,x,z);return true;}
         if(r.buttons==RT)return spirit(x,z,1);
-        if(r.buttons==Y){enter(red?(d==Forward?286:d==Back?287:285):200,x,z);return true;}
-        if(r.buttons==B){enter(209,x,z);return true;}
-        if(r.buttons==(RT|Y)){enter(230,x,z);return true;}
+        if(r.buttons==Y){enter(drawStart,x,z);return true;}
         return false;
     case Track::Normal:
+        if((!i&&stowed)||roundStored(i,v.frame)){enter(drawStart,x,z);return true;}
         if(red){
             if(i==285||i==286||i==287)enter(288,x,z);
             else if(i==288)enter(289,x,z);
-            else enter(d==Forward?286:d==Back?287:285,x,z);
+            else enter(crimsonStart,x,z);
         }else enter(i==200?201:i==201?195:200,x,z);
         return true;
     case Track::Thrust:
@@ -1641,6 +1726,7 @@ bool Combat::dispatch(const Request& r) noexcept {
     case Track::Draw:
         if(!sheath(i))return false;
         if((r.buttons&B)&&extension){
+            if(!canDouble())return false;
             const float threshold=boundedPositive(options.doubleStepThreshold,1.f);
             enter(251,x,z,moved(x,z,threshold)?DoubleForward:Double);
         }
@@ -1656,6 +1742,7 @@ bool Combat::dispatch(const Request& r) noexcept {
             if(exhaustedNow)return false;
             const auto side=direction(x,z,.33f);
             enter(side==Back?60:side==Left?62:side==Right?63:61,x,z);
+            v.rollOrigin=r.yaw;
             return true;
         }
         enter(0,x,z);v.armorFrames=redChargeFrames=0;v.dodge=true;
@@ -1852,19 +1939,24 @@ void Combat::advance(Input in) noexcept {
         // and a smooth procedural ramp, with the first step settled by impact.
         if(offset&&activeAge<=offset+13){
             const float step=boundedPositive(options.doubleStepMeters,8.f);
-            const float portion=0.826075f;
-            if(cut<=0)v.forwardDeltaMeters=step*portion*(smooth(activeAge/25.f)-smooth((activeAge-1)/25.f));
-            else v.forwardDeltaMeters=step*(1.f-portion)*(smooth(cut/13.f)-smooth((cut-1)/13.f));
+            // One continuous transfer without stopping and launching again at tick 25.
+            // Match both measured landmarks while sharing a single tangent at 25.
+            const auto travel=[](int t){
+                constexpr float p=.826075f,velocity=.019f;
+                if(t<=25){float u=t/25.f;return p*smooth(u)+25*velocity*u*u*(u-1);}
+                float u=(t-25)/13.f;return p+(1-p)*smooth(u)+13*velocity*u*(1-u)*(1-u);
+            };
+            v.forwardDeltaMeters=step*(travel(activeAge)-travel(activeAge-1));
         }
         if(cut>0&&cut<39){
             const float dt=smooth(cut/38.f)-smooth((cut-1)/38.f);
             v.lateralDeltaMeters=.05009f*dt;
             v.forwardDeltaMeters-=.13270f*dt;
         }
-        if(cut>=39){enter(249,v.directionX,v.directionZ,ReturnBlue);return;}
+        if(cut>=39){enter(249,0,0,ReturnBlue);return;}
         // Re-time the existing 251 sample to the separately documented double.
-        v.frame=cut<0?activeAge*5/25:cut<13?
-            (offset?5+cut*6/13:cut*11/13):cut<19?11+(cut-13)*10/6:
+        v.frame=cut<0?(activeAge*8+12)/25:cut<13?
+            (offset?8+(cut*3+6)/13:(cut*11+6)/13):cut<19?11+(cut-13)*10/6:
             cut<33?21+(cut-19)*9/14:30+(cut-33)*10/5;
         updatePhase();return;
     }
@@ -1890,7 +1982,7 @@ void Combat::advance(Input in) noexcept {
     }
     if(charge(i)){
         if(!(in.held&RT)||in.exhausted)chargeReleased=true;
-        if(chargeAt<17400)chargeAt+=chargeVelocity*(chargeAt>=3000?11:10);
+        if(chargeAt<22800)chargeAt+=chargeVelocity*(chargeAt>=3000?11:10);
         const int level=chargeAt>=17400?4:chargeAt>=9600?3:2;
         v.charge=level<chargeTier?chargeTier:level;
         // updateKijinCharge adds 0.1 per second of action time, also
@@ -2030,7 +2122,9 @@ void Combat::request(Request req,bool advancing) noexcept {
     else buffered=req;
 }
 void Combat::gather(Track kind,unsigned buttons,Input in,bool advancing) noexcept {
+    if(kind==Track::Draw&&(buttons&B)&&options.ascendance&&!canDouble())return;
     Request req{kind,in.x,in.z,0,v.frame,buttons};
+    req.yaw=in.yaw;
     const Window w=allowed(kind,v.frame);
     if(!w.pre&&!w.execute)return;
     if(++accepted==0)++accepted;
@@ -2071,7 +2165,7 @@ void Combat::sample(Input in,bool advancing) noexcept {
     const unsigned core=held&(RT|Y|B|A|X);
     const unsigned pressed=edge&core;
     previous=held;
-    exhaustedNow=in.exhausted;
+    exhaustedNow=in.exhausted;staminaNow=in.stamina;
     v.focus=(held&LT)!=0;
     if(v.clip==290&&v.focus)focusCounter=true;
     airborneNow=in.airborne&&!in.landed;
@@ -2183,7 +2277,7 @@ void Combat::sample(Input in,bool advancing) noexcept {
             else if(core==Y)gather(Track::JumpSlash,Y,in,advancing);
             else if(core==RT)gather(Track::JumpSpirit,RT,in,advancing);
         }else if((v.clip==2||v.clip==3||v.clip==295)&&
-                 (core==Y||core==B||core==RT||core==(RT|Y))){
+                 (core==Y||core==RT)){
             gather(Track::WpOn,core,in,advancing);
         }else if(sheath(v.clip)){
             if(core==RT)gather(Track::IaiSpirit,RT,in,advancing);
@@ -2201,7 +2295,7 @@ void Combat::sample(Input in,bool advancing) noexcept {
         else if(core==X)gather(Track::WpOff,X,in,advancing);
     }else if((edge&RB)&&helmControls)gather(Track::WpOff,RB,in,advancing);
     else if(runSheathe)gather(Track::WpOff,RB,in,advancing);
-    else if((edge&LT)&&!core&&!(held&RB))gather(Track::WpOn,LT,in,advancing);
+
     if(!advancing)return;
     if(single.active()&&((held&single.buttons)!=single.buttons||timer>=single.due||
        !allowed(single.kind,v.frame+(speedRemainder+playbackTenths())/10).execute)){
@@ -2220,7 +2314,7 @@ void Combat::sample(Input in,bool advancing) noexcept {
             if(execute(b))return;
         }else if(!w.pre&&!w.execute)buffered={};
     }
-    if(rtArmed&&core==RT&&!charge(v.clip)&&!sheath(v.clip)&&!airborneNow&&
+    if(rtArmed&&core==RT&&!exhaustedNow&&!charge(v.clip)&&!sheath(v.clip)&&!airborneNow&&!slidingNow&&
        rtTime>=clamp(options.chargeHoldFrames,1,180)){
         if(canWarmup&&v.clip==208&&v.frame<47&&!hitOnce){
             if(paid&&v.aura<3)gain(10);
@@ -2231,7 +2325,8 @@ void Combat::sample(Input in,bool advancing) noexcept {
         if(v.clip==290&&v.confirmed&&boostMode()&&v.frame>=80){
             startCharge(in.x,in.z,true);return;
         }
-        if(allowed(Track::Charge,v.frame).execute&&v.clip){
+        if((v.clip&&allowed(Track::Charge,v.frame).execute)||
+           (!v.clip&&!stowed&&!single.active()&&!buffered.active())){
             startCharge(in.x,in.z);
             return;
         }
@@ -2256,17 +2351,54 @@ void Combat::sample(Input in,bool advancing) noexcept {
            !(in.held&(RT|RB|LT))&&mag2(in.x,in.z)>=.88f*.88f){
             // cDodgeToRun opens on the first move key. Its two clips only
             // continue the previous roll. Neither spends stamina or re-arms.
-            if(in.z*in.z>=.67101007f*mag2(in.x,in.z)){
-                enter(in.z>=0?64:65,in.x,in.z);
+            // The dodge path now follows the stick exactly. Test the same
+            // 35-degree gate in the original command frame, not its rotated
+            // presentation: an oblique roll must not earn a free dash.
+            const float offset=in.yaw-v.rollOrigin;
+            const float z=in.z*std::cos(offset)+in.x*std::sin(offset);
+            if(z*z>=.67101007f*mag2(in.x,in.z)){
+                enter(z>=0?64:65,in.x,in.z);
                 return;
             }
         }
-        if((movement&&window(v.clip,v.frame,Track::Move,options.useOverrides).execute)||
+        // Ordinary roundslash permits Move at 128, but seats the blade at 150.
+        const bool seating=(v.clip==213||v.clip==292)&&!roundStored(v.clip,v.frame);
+        if((movement&&!seating&&window(v.clip,v.frame,Track::Move,options.useOverrides).execute)||
            (!movement&&closing&&window(v.clip,v.frame,Track::Idle,options.useOverrides).execute)){
             enter(0);
             if(closing)v.forceSheathe=true;
         }
     }
+}
+// Called only once the host has returned to grounded weapon-ready control.
+// Enter on this same logic step. No phantom prior slash, hit credit, guard
+// frames during native recovery, or free meter for the weapon change.
+bool Combat::fromStock(const Input& in) noexcept {
+    if(!in.followStock||in.sheathed||in.down||in.airborne||in.naturalRise||
+       v.clip||v.dodge||v.forceSheathe||downWas)return false;
+    const unsigned key=in.followStock;
+    Request req{};req.buttons=key;req.x=in.x;req.z=in.z;req.yaw=in.yaw;
+    switch(key){
+    case Y:req.kind=Track::Normal;break;
+    case B:req.kind=Track::Thrust;break;
+    case Y|B:req.kind=Track::Fade;break;
+    case RT:req.kind=Track::Spirit;break;
+    case RT|Y:req.kind=Track::SpiritThrust;break;
+    case RT|A:req.kind=Track::Sheath;break;
+    case RT|B:req.kind=Track::Counter;break;
+    case LT|RB:req.kind=Track::Focus;break;
+    case A:if(in.exhausted)return false;req.kind=Track::Dodge;break;
+    default:return false;
+    }
+    sync(in.held);
+    stowed=slidingNow=airborneNow=false;stage=0;v.focus=(in.held&LT)!=0;
+    if(key==RT){rtArmed=true;rtTime=0;}
+    if(in.stockPrevious==202||((key==Y||key==B)&&in.stockPrevious))
+        return dispatch(req,in.stockPrevious);
+    if(key==(RT|B)){enter(v.aura==3?290:226,in.x,in.z);return true;}
+    if(key==Y&&v.aura<3){enter(in.afterHeavy?195:201,in.x,in.z);return true;}
+    if(key==B&&in.afterHeavy){enter(211,in.x,in.z);return true;}
+    return dispatch(req);
 }
 void Combat::step(Input in) noexcept {
     in.x=axis(in.x);in.z=axis(in.z);
@@ -2278,11 +2410,12 @@ void Combat::step(Input in) noexcept {
         timer=0;
     }
     ++timer;
-    exhaustedNow=in.exhausted;
-    clocks(in.held);
+    exhaustedNow=in.exhausted;staminaNow=in.stamina;
+    clocks(in.held,in.art);
     in.landed|=frozenLanding;
     frozenLanding=false;
     const int old=v.epoch;
+    if(in.followStock)fromStock(in);
     if(frozenBoost){
         const bool radiance=frozenBoost>=2,rb=frozenBoost==3;
         frozenBoost=0;
@@ -2307,13 +2440,34 @@ void Combat::step(Input in) noexcept {
         v.woundConfirmed=true;
     }
 }
-void Combat::hostStep(unsigned held) noexcept {
+bool Combat::afterZanshin(unsigned request) noexcept {
+    if(v.clip||downWas||v.dodge||v.forceSheathe||airborneNow||
+       (request!=Y&&request!=RT&&request!=(RT|A)))return false;
+    sync(request==(RT|A)?request:0u);
+    enter(250);
+    return true;
+}
+bool Combat::dischargeReady() const noexcept {
+    const int i=v.clip;
+    // A hold can last indefinitely. There is no previous swing to wait
+    // for at rest, in the guard stance or while charging.
+    if(!i||sheath(i)||charge(i))return true;
+    if(helmAir(i)||aerial(i)||v.variant==AirSheathe)return false;
+    // F16 arms the cut. A missed landing has no pulse to arm.
+    if(i==237&&v.frame<16)return false;
+    return allowed(Track::Sheath,v.frame).execute;
+}
+void Combat::hostStep(unsigned held,int art,bool discharge) noexcept {
     // Called instead of step() on each unpaused, unfrozen native tick.
     // Hold back old button edges, movement and guard windows. During a
     // native roll we need its configured no-hit countdown to keep advancing.
-    if(v.clip||startup||clashArmor||v.armorFrames||helmQ.age>=0||releaseQ.age>=0){
+    if(v.clip||startup||clashArmor||v.armorFrames||(!discharge&&helmQ.age>=0)||releaseQ.age>=0){
         const int recovery=staminaHold,roll=v.rollFrames;
+        // A legal discharge is the same handoff as special sheath. Do
+        // not delete an already-paid Helm Breaker's seven timed pulses.
+        const int landed=helmQ.age;
         interrupt();
+        if(discharge)helmQ.age=landed;
         staminaHold=recovery;v.rollFrames=roll;
     }
     sync(held);
@@ -2323,7 +2477,7 @@ void Combat::hostStep(unsigned held) noexcept {
     v.dodge=v.forceSheathe=v.focus=false;
     v.staminaCost=0;
     v.airWorldX=v.airWorldZ=v.lateralDeltaMeters=v.forwardDeltaMeters=0;
-    clocks();
+    clocks(0,art);
 }
 void Combat::freeze(Input in) noexcept {
     if(!boostMode())clearBoost();

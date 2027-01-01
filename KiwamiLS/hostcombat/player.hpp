@@ -40,7 +40,7 @@ struct PlayerState {
     bool airborne=false,down=false,rising=false,hitstun=false;
     bool exhausted=false;
     float weaponGauge=0,maxWeaponGauge=0;
-    bool weaponFull=false;
+    bool weaponFull=false,zanshin=false,shadow=false;
     bool nativeSheathed=false,nativeRoll=false;
     int baseEvadeEnd=-1;  // Inclusive native sample threshold before skill modifiers.
     explicit operator bool() const noexcept {return actor!=0;}
@@ -116,6 +116,8 @@ inline PlayerState playerState(Address base,Address p) noexcept {
     s.exhausted=!(s.stamina>0);
     s.weaponGauge=read<float>(u+0xcc);s.maxWeaponGauge=read<float>(u+0xc8);
     s.weaponFull=s.maxWeaponGauge>0 && s.weaponGauge>=s.maxWeaponGauge;
+    const auto art=byteAt(p,0x630);
+    s.zanshin=(art==1||art==2);s.shadow=(art==2);
     s.position=read<Vec3>(p+0x40);
     s.groundNormal=read<Vec3>(p+0x70);
     s.floor=read<float>(p+0x60);s.verticalSpeed=read<float>(p+0x8c);
@@ -276,6 +278,48 @@ inline int interactionAction(Image m,Address p) noexcept {
 }
 inline bool nativeInteraction(Image m,Address p) noexcept {
     return interactionAction(m,p)>=0;
+}
+
+// Start only a verified, native continuation row from a grounded idle or
+// walk while the adapter is yielding a real outgoing attack window. The
+// action manager still owns animation, attack data, damage and transitions.
+inline bool requestContinuation(Address base,const PlayerState& s,int action,int motion) noexcept {
+    using namespace detail;
+    if(!s||s.nextAction!=0xffff||s.hitstop>0||s.down||s.hitstun||s.rising||
+       s.airborne||s.hp<=0||s.frame<0||!((s.action>=0&&s.action<=5)||
+       (s.action>=220&&s.action<=229)))return false;
+    if(!((action==102&&motion==102)||(action==103&&motion==104)||(action==104&&motion==106)||
+         (action==122&&motion==122)||(action==123&&motion==124)))return false;
+    const Image m=identify(base);
+    const Address p=s.actor,status=p+0x5d0,table=ref(status,0x10);
+    if(!soloBattle(m,p)||!m.tachi(ref(p))||!m.matches(ref(status),m.type->CActActionStatus)||
+       ref(status,8)!=p||!table||read<int>(status+0x3c,-1)!=s.action||
+       read<int>(status+0x40,-1)!=0xffff||read<int>(p+0xd0,-1)!=s.motion)return false;
+    const auto target=ref(table,0x18+8*action),row=motionRow(p,motion);
+    if(!target||!row||wordAt(target,0)!=motion||(uintAt(row,4)&0x20000000u))return false;
+    using Fn=bool(__fastcall*)(Address,unsigned,unsigned);
+    __try {return reinterpret_cast<Fn>(base+0x61f80)(status,unsigned(action),8);}
+    __except(1){return false;}
+}
+
+// Acknowledged handoff from a known Tachi recovery. This uses the same
+// native transition API as requestStance. Never modify the current action,
+// write the next action ourselves or pre-empt an incoming hit / other request.
+inline bool requestFollow(Address base,const PlayerState& s) noexcept {
+    using namespace detail;
+    if(!s||s.nextAction!=0xffff||s.hitstop>0||s.down||s.hitstun||s.rising||
+       s.nativeSheathed||s.airborne||s.hp<=0||s.action<100||s.action>258||
+       s.motion<100||s.motion>221||s.frame<0)return false;
+    const Image m=identify(base);
+    const Address p=s.actor,status=p+0x5d0,table=ref(status,0x10);
+    if(!soloBattle(m,p)||!m.tachi(ref(p))||!m.matches(ref(status),m.type->CActActionStatus)||
+       ref(status,8)!=p||!table||read<int>(status+0x3c,-1)!=s.action||
+       read<int>(status+0x40,-1)!=0xffff||read<int>(p+0xd0,-1)!=s.motion)return false;
+    const auto idle=ref(table,0x18),row=motionRow(p,0);
+    if(!idle||!row||wordAt(idle,0)||wordAt(idle,8)||(uintAt(row,4)&0x20000000u))return false;
+    using Fn=bool(__fastcall*)(Address,unsigned,unsigned);
+    __try {return reinterpret_cast<Fn>(base+0x61f80)(status,0u,8);}
+    __except(1){return false;}
 }
 
 // Call on an unpaused, neutral core tick with no roll / utility request.

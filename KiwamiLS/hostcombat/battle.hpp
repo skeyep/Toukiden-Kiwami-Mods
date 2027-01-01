@@ -51,6 +51,8 @@ inline bool liveTarget(Image m,Address mgr,unsigned slot,Target& out) noexcept {
 
 template<class Engine>
 class BasicBattle {
+    // Keep the native scratch block 16-byte aligned independently of Image.
+    Scratch scratch{};
     Image module{};
     Address manager=0,player=0,queue=0,attackRow=0;
     Target targets[23]{};
@@ -59,7 +61,6 @@ class BasicBattle {
     const Incoming* presenting=nullptr;
     const Contact* contactNow=nullptr;
     std::uint64_t practiceTarget=0;
-    Scratch scratch{};
     bool busy=false,filterDone=false,practiceReady=false;
     int practiceEpoch=0;
     unsigned count=0;
@@ -188,6 +189,11 @@ class BasicBattle {
                 init.row=row;
             }
         }
+        // The pinned plain row lacks the native Zanshin flag (bit 5).
+        // Never duplicate a marked stock attack or the tutorial finisher.
+        const auto art=byteAt(player,0x630);
+        const bool canMark=!owner && storesCut(art) && !(uintAt(init.row,0)&0x20) &&
+            c.part<uintAt(t.status,0x22c) && byteAt(partDescriptor(t.data,c.shape),7)==c.part;
         result.hpBefore=int(uintAt(t.status,0x228));
         result.scale=owner ? 1.f : float(mv)/float(wordAt(attackRow,0xe));
         const auto attackerUnit=ref(player,0x168);
@@ -206,7 +212,8 @@ class BasicBattle {
         }
         result.stopBefore=read<float>(player+0x6d8,-1.f);
         busy=true;
-        result.sent=Engine::submit(module,init,result.scale,part);
+        Event paid{};
+        result.sent=Engine::submit(module,init,result.scale,part,paid);
         result.partsApplied=part.applied;
         result.stopAfter=read<float>(player+0x6d8,-1.f);
         if(result.sent && !nativeAttackerStop)
@@ -221,6 +228,12 @@ class BasicBattle {
             result.hpAfter=read<int>(t.status+0x228,-1);
             if(part.table && part.table==ref(t.status,0x238) && c.part<uintAt(t.status,0x22c))
                 result.partAfter=int(wordAt(part.table,c.part*2));
+            // Before the first break, the boss may spend only part durability.
+            // One accepted hit can lower both pools. Run the cut selector once.
+            const bool cutPart=result.partAfter>=0 && result.partAfter<result.partBefore;
+            if(canMark && result.sent && (result.damaged()||cutPart) && result.hpAfter>0 &&
+               active() && current(t) && byteAt(player,0x630)==art && c.part<uintAt(t.status,0x22c))
+                result.inscribed=Engine::inscribe(module,player,t.actor,c.part,paid);
         }
         return result;
     }
@@ -267,6 +280,10 @@ public:
         return u ? read<float>(u+0xbc) : 0;
     }
     unsigned enemyCount() const noexcept {return queue ? count : 0;}
+    std::uint64_t liveToken(Address actor) const noexcept {
+        for(const auto& t:targets) if(t.actor==actor && current(t))return t.token;
+        return 0;
+    }
     int hp(std::uint64_t token) const noexcept {
         if(queue) if(auto t=find(token)) return read<int>(t->status+0x228,-1);
         return -1;
@@ -427,9 +444,10 @@ public:
 #ifdef KLS_QA
     // Read-only independent check for QA. Convex distance at sampled
     // substeps provides an upper bound. The production sweep stays untouched.
-    float closestSample(const Sweep& s) noexcept {
+    float closestSample(const Sweep& s,std::uint64_t token=0,U32 joint=0) noexcept {
         float gap=1e6f;
-        for(const auto& t:targets)if(t.token)shapes(t,[&](Contact,const Hull& hull){
+        for(const auto& t:targets)if(t.token&&(!token||t.token==token))shapes(t,[&](Contact part,const Hull& hull){
+            if(token&&part.joint!=joint)return true;
             for(int j=0;j<=16;++j){
                 const float f=j/16.f;
                 auto c=hull.closest(lerp(s.prevGrip,s.grip,f),lerp(s.prevTip,s.tip,f));
@@ -497,11 +515,29 @@ public:
             }
         }
     }
-    // Only after Combat::hit confirms a focus wound in this same sweep.
+    // Request 100 uses a smaller volume than the normal thrust. A nearby
+    // plate, alternate pool or new occupant of a recycled slot cannot pay it.
+    Contact sweptJoint(std::uint64_t token,U32 joint,const Sweep& volume) noexcept {
+        if(!token || busy || !queue || !active()) return {};
+        const auto t=find(token);
+        if(!t || !current(*t))return {};
+        Contact result{};
+        shapes(*t,[&](Contact c,const Hull& hull){
+            if(c.joint!=joint)return true;
+            Impact impact{};
+            if(swept(volume,hull,impact)){
+                c.point=impact.point;c.time=impact.time;c.distance=impact.distance;
+                result=c;
+            }
+            return false;
+        });
+        return result;
+    }
+    // Only after the combat core accepts this wound in the current sweep.
     // Never replace c.joint in native strikes. This consumes a local mark
     // for a single boss opening without modifying any game state.
     bool consumeFocus(const Contact& c,int clip) noexcept {
-        if(!((clip>=460 && clip<=462) || (clip>=467 && clip<=469) || clip==473) ||
+        if(!((clip>=460 && clip<=462) || (clip>=465 && clip<=469) || clip==473) ||
            !c || !c.weak || contactNow!=&c || c.sample!=sample ||
            busy || !checkNative || !active()) return false;
         const auto t=find(c.token);
@@ -510,6 +546,10 @@ public:
     // Evaluate before Combat::hit, only within this synchronous blade sweep.
     // A repeated sample of the same thrust cannot promote damage dealt by
     // that very thrust into a wound. The underlying Contact stays unchanged.
+    bool practiceOpening(const Contact& c) const noexcept {
+        return !busy&&checkNative&&count==1&&c.token==targets[0].token&&
+            c.actor==targets[0].actor&&c.sample==sample&&damagedPracticeTarget(module,player,c);
+    }
     bool trainingFocus(const Contact& c,int clip,int epoch) noexcept {
         if(clip<460 || clip>462 || epoch<=0 || contactNow!=&c || c.sample!=sample ||
            busy || !checkNative || count!=1 || !c || c.weak || !active()) return false;
@@ -554,6 +594,26 @@ public:
         if(busy || !queue) return {};
         const Target* t=find(token);
         return t ? byJoint(*t,joint,true) : Contact{};
+    }
+    // A severed shape may disappear between a wound and its finisher.
+    // Prefer the original pool. Only a live hull on the identical actor
+    // generation can replace it, never a nearby actor or a recycled slot.
+    Contact attached(std::uint64_t token,U32 joint) noexcept {
+        if(busy || !queue || !active()) return {};
+        const Target* t=find(token);
+        if(!t) return {};
+        auto c=byJoint(*t,joint,true);
+        if(c) return c;
+        const auto root=read<Vec3>(t->actor+0x40);
+        float best=0.f;
+        shapes(*t,[&](const Contact& candidate,const Hull&){
+            const float distance=length2(sub(candidate.center,root));
+            if(candidate.hp&&position(candidate.center)&&(!c||distance<best)){
+                c=candidate;best=distance;
+            }
+            return true;
+        });
+        return c;
     }
     StrikeResult strike(std::uint64_t token,U32 joint,int mv,bool nativeAttackerStop=false,float partsBreakRate=1.f) noexcept {
         if(busy || !queue) return {};

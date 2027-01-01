@@ -29,22 +29,29 @@ struct Splash {
         float size=0,angle=0;
         bool delayed=false,shell=false;
     };
-    struct Mark {Vec3 pos{};unsigned joint=0;};
+    struct Mark {Vec3 pos{};std::uint64_t token=0;unsigned group=0;float score=0;bool practice=false;};
     std::array<Mark,16> marks{};
     unsigned marksFrame=0;
-    int count=0;
+    int count=0,visible=0;
     std::array<Burst,36> bursts{};
     unsigned clock=0,index=0;
     bool active=true;
-    void clear(){bursts={};index=clock=0;count=0;marksFrame=0;}
+    void clear(){bursts={};index=clock=0;count=visible=0;marksFrame=0;}
     void begin(){
         if(clock==api->frame)return;
         clock=api->frame;count=0;
     }
-    void mark(const Contact& c){
-        if(!active||!c.weak||(!c.bodyOpening&&!c.severed)||count>=int(marks.size()))return;
-        if(c.bodyOpening&&c.part!=0)return;
-        marks[count++]={c.center,c.joint};marksFrame=api->frame;
+    void mark(const Contact& c,bool practice=false){
+        if(!c||(!practice&&(!c.weak||(!c.bodyOpening&&!c.severed)))||!detail::position(c.center))return;
+        // One opportunity per oni and damage pool, not per collision sphere.
+        const unsigned group=c.focusJoint()>>16;
+        const float score=practice?c.center.y:c.radius+((c.bodyOpening&&c.part==0)?10000.f:0.f);
+        for(int i=0;i<count;++i)if(marks[i].token==c.token&&marks[i].group==group){
+            if(score>marks[i].score)marks[i]={c.center,c.token,group,score,practice};
+            marksFrame=api->frame;return;
+        }
+        if(count>=int(marks.size()))return;
+        marks[count++]={c.center,c.token,group,score,practice};marksFrame=api->frame;
     }
     void contact(const Contact& c,int clip,int part,int mv,unsigned color,bool delay,bool shell=false,float angle=0.f){
         if(!active||!c)return;
@@ -68,18 +75,51 @@ struct Splash {
         bursts[n]={pos,api->frame,color,clip,part,strength,phi,delay,shell};
     }
     void render(Draw& pen,bool lt){
-        if(!active)return;
-        if(lt&&api->frame-marksFrame<2)for(int i=0;i<count;++i){
-            Point p;
-            if(!pen.project(marks[i].pos,p))continue;
-            float pulse=.68f+.32f*cosf((api->frame%1024)*.26f);
-            pen.circle(p,27.f+6.f*pulse,rgba(0xfc220e,int(165*pulse)),rgba(0xf82700,0),20);
-            for(int k=-1;k<=1;++k){
-                Point a=p+Point{float(k*4),float(k*3)};
-                Point dir=polar(-.76f,(1-abs(k)*.41f)*(18.f+5.f*pulse));
-                for(float sign:{-1.f,1.f})feather(pen,a,dir*sign,3.4f,0xff2816,int(130+100*pulse));
+        visible=0;
+        // Focus tells the player about a gameplay state. It must also work
+        // when the optional impact particles (HitEffects) are disabled.
+        if(lt&&api->frame-marksFrame<=1){
+            Point centres[16]{};bool practice[16]{};
+            int closest=-1;float best=1.e10f;
+            for(int i=0;i<count;++i){
+                Point p;
+                if(!pen.project(marks[i].pos,p)||p.x<16.f||p.x>pen.width-16.f||p.y<16.f||p.y>704.f)continue;
+                bool overlap=false;
+                for(int n=0;n<visible;++n){
+                    Point gap=centres[n]-p;
+                    if(gap.x*gap.x+gap.y*gap.y<900.f){overlap=true;break;}
+                }
+                if(overlap)continue;
+                auto q=p-Point{pen.width*.5f,360.f};
+                float score=q.x*q.x+q.y*q.y;
+                if(score<best){closest=visible;best=score;}
+                practice[visible]=marks[i].practice;centres[visible++]=p;
+            }
+            const float pulse=.5f+.5f*cosf((api->frame%24000)*.20943951f);
+            for(int i=0;i<visible;++i){
+                auto p=centres[i];bool priority=i==closest;
+                const float r=(priority?18.5f:13.f)+2.3f*pulse;
+                pen.circle(p,1.9f*r,rgba(0xff370c,167),rgba(0xfe1700,0),36);
+                for(int k=-1;k<=1;++k){
+                    Point a=p+Point{float(k*3),float(k*2)};
+                    Point u=polar(-.84f,(1-abs(k)*.47f)*(r*.89f));
+                    for(float side:{-1.f,1.f})feather(pen,a,u*side,3.1f,0xff210c,int(182+70*pulse));
+                }
+                for(int k=0;k<4;++k){
+                    float angle=(k+.5f)*1.57079633f;
+                    for(int j=0;j<8;++j){
+                        auto a=p+polar(angle-.39f+.0975f*j,r);
+                        auto b=p+polar(angle-.39f+.0975f*(j+1),r);
+                        pen.line(a,b,3.1f,rgba(0x501407,185));
+                        pen.line(a,b,1.5f,rgba(0xffc581,priority?238:172));
+                    }
+                }
+                if(priority&&p.y>66){
+                    pen.label(p.x-(practice[i]?30.5f:15.5f),p.y-r-18.f,practice[i]?L"练习伤口":L"伤口",rgba(0xffedd1),15.f);
+                }
             }
         }
+        if(!active)return;
         for(size_t j=0;j<bursts.size();++j){
             auto& b=bursts[j];
             const unsigned age=api->frame-b.start-2;

@@ -1,40 +1,44 @@
 # 《讨鬼传 极》Mod 合集
 
-这里维护我为《讨鬼传 极》制作的 Mod。每款都能单独安装、停用和卸载。
+**[下载管理器完整版](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.3.2/KiwamiManager-1.3.2-Full.zip)**　·　[仅管理器](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.3.2/KiwamiManager-1.3.2.zip)　·　[太刀连携图和出招表](KiwamiLS/README.md)
 
-适用于 Windows 64 位 Steam 版《讨鬼传 极》（Build 791838）。管理器 1.2.0 可从 Steam 原游戏入口按启用状态启动。太刀是个人单机测试版，含太刀的安装包请勿公开转发。
+适用于 Windows 64 位 Steam 版《讨鬼传 极》（Build 791838）。太刀和自由锁定用于繁中程序的离线单人任务，可以和简中、跳字一起用。
 
-[下载管理器完整版](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.2.0/KiwamiManager-1.2.0-Full.zip) · [只下载管理器](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.2.0/KiwamiManager-1.2.0.zip)
+## 第一次安装
 
-**首次安装**　把完整版解压到游戏目录外，双击 `KiwamiManager.exe`，点所需模组旁的「安装」。已安装的模组会自动识别。点击状态即可启停，「管理」里可以调整设置、检查或卸载。使用独立版时，将下表的原始 ZIP 拖到窗口即可导入。
+1. 退出游戏和启动器。把完整版解压到游戏目录外，双击 `KiwamiManager.exe`。
+2. 点「太刀 → 安装」会一起装好自由锁定。简中和跳字按需选装。老版本点「管理 → 更新」。
+3. 点「启动游戏」，在大和处选太刀教学。打开任务菜单再按 **RT** 或 **F1** 可以翻指南。
 
-**从 Steam 开始游戏**　把管理器放在这台电脑的固定位置，点击「Steam 启动 → 复制」。备份《讨鬼传 极》原有的启动选项，在 Steam 库内右键游戏 → 属性 → 通用 → 启动选项，把命令放在原参数前并留一个空格。已有其他工具的 `%command%` 时请勿叠加。之后可关闭管理器，直接点原游戏「开始游戏」。换电脑或移动管理器后，请在新位置重新复制命令。
+[![模组管理器 1.3.2](KiwamiManager/docs/window.jpg)](KiwamiManager/)
 
-[![模组管理器](KiwamiManager/docs/window.jpg)](KiwamiManager/)
+## 残心解放接居合
+
+按住 **RB** 点一下 **B** 开残心，松开 RB。试试 **X → B → X → B**，打出来是速攻击Ⅰ、突刺、速攻击Ⅱ、上挑斩。两套刀法接着数，命中都能留刀伤。
+
+再按 **RB+B** 解放。刀回鞘就能按 **Y** 拔刀，或者等鬼出手，按 **RT** 居合拔刀气刃斩。气力耗尽时也会自动解放。正在戳伤口或登龙，会等到收势能纳刀时再放。
+
+**R3** 选定或取消目标，轻点 **LB** 对准一次。站定长按 **LB** 鬼祓。**LB 加面键** 使用御魂技能。更多派生见[太刀说明](KiwamiLS/README.md)，逐帧窗口在管理器「太刀 → 管理 → 连携时机」。
 
 ## 独立安装包
 
-只装其中一款也可以直接使用下表的安装包。GitHub 的 **Code → Download ZIP** 是合集源码。
-
-| Mod | 安装包 | 用途 |
+| 模组 | 安装包 | 用途 |
 | --- | --- | --- |
-| [伤害跳字](KiwamiHits/) | [KiwamiHits 1.0.4](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiHits-v1.0.4/KiwamiHits-1.0.4.zip) | 在命中处显示招式名、实际伤害和会心特效 |
-| [简体中文](KiwamiZH/) | [KiwamiZH 1.0.0](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiZH-v1.0.0/KiwamiZH-1.0.0-Steam-791838.zip) | 将繁中版转换为简体中文，校订菜单、正文与指引 |
-| [太刀](KiwamiLS/) | [KiwamiLS 0.9.0](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiLS-v0.9.0/KiwamiLS-0.9.0.zip) | 气刃连段、见切、居合与兜割，附游戏内指南和离线连携表 |
+| [太刀](KiwamiLS/) | [0.9.6，含自由锁定](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiLS-v0.9.6/KiwamiLS-0.9.6.zip) | 原式和荒野刀法混接，残心解放接居合 |
+| [自由锁定](KiwamiLS/lock/) | [1.0.2](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiLock-v1.0.2/KiwamiLock-1.0.2.zip) | 自由镜头、选定目标、鬼祓和御魂键位，可单独使用 |
+| [伤害跳字](KiwamiHits/) | [1.0.4](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiHits-v1.0.4/KiwamiHits-1.0.4.zip) | 命中处的招式名、实际伤害和会心特效 |
+| [简体中文](KiwamiZH/) | [1.0.0](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiZH-v1.0.0/KiwamiZH-1.0.0-Steam-791838.zip) | 简中菜单、剧情与指引 |
 
-## 安装和恢复
+**60 帧补丁** 另从 [xueguantou 的 R26 发布页](https://github.com/xueguantou/toukiden-kiwami-tw60/releases/tag/r26) 下载保留原版开场的普通版 ZIP。用「60 帧补丁 → 安装 → 选择 ZIP」，保持压缩包原样。请勿覆盖游戏目录里的 `dinput8.dll`。补丁通过管理器或已关联的 Steam 入口生效。补丁开启时用 **F7** 临时切换太刀，其他时候用 **F8**。
 
-安装、升级或卸载前先退出游戏及启动器。每款模组也能通过自己的入口操作。
+## 从 Steam 进游戏和卸载
 
-- **伤害跳字**　把整个 `KiwamiHits` 文件夹解压到游戏目录，双击 `启用跳字.cmd`。停用、检查和卸载入口在 `KiwamiHits\tools`。从 1.0.2 或 1.0.3 升级可在管理器中点「管理 → 更新」保留配置。
-- **简体中文**　解压到游戏目录外，运行 `安装简中.cmd`。从游戏目录的 `启动讨鬼传极·简中.cmd` 开始游戏。检查、启用、禁用和卸载入口在 `KiwamiZH`。请勿直接编辑 `assets` 里的共享文件。
-- **太刀**　解压到游戏目录外，运行 `安装太刀.cmd`。检查、启停和卸载入口在 `KiwamiLS\tools`。在游戏中按右摇杆或 F1 翻看指南，在管理器中选「太刀 → 管理 → 连携时机」查看按键时机。
-- **管理器**　升级时另解压新版并更新启动选项。删除前先恢复原启动选项，退出后可删除独立管理器文件夹，保留已安装的 Mod 和设置。
+在管理器点「Steam 启动 → 复制」。先记下原启动选项，把复制的命令放在原参数前，留一个空格。已有其他工具使用 `%command%` 时直接用管理器启动。移动管理器后需重新复制。详见[管理器说明](KiwamiManager/)。
 
-安装包的 SHA-256 见各自的 [Releases](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases) 页面。
+退出游戏后点击模组状态即可停用或重新启用。「管理」里可以检查或卸载。自由锁定是太刀的前置，先停用或卸载太刀，再移除自由锁定。删除管理器前，请恢复 Steam 原启动选项，并移走要保留的 `SaveBackups` 存档备份。删除管理器本身会保留已装模组。
 
-## 维护
+单独安装太刀时，把压缩包完整解压到游戏目录外，运行 `安装太刀.cmd`。检查、启停和卸载在游戏目录的 `KiwamiLS\tools`。自由锁定的独立入口在 `KiwamiLock\tools`。其他两个模组各自的恢复方法见[跳字](KiwamiHits/)和[简中](KiwamiZH/)。
 
-[伤害跳字](KiwamiHits/docs/maintenance.md) · [简体中文](KiwamiZH/README.md#构建和维护) · [太刀](KiwamiLS/BUILD.md) · [管理器](KiwamiManager/README.md#开发)
+[所有版本与校验值](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases) · [太刀源码构建](KiwamiLS/BUILD.md) · [跳字维护](KiwamiHits/docs/maintenance.md) · [简中维护](KiwamiZH/README.md#构建和维护) · [管理器开发](KiwamiManager/README.md#开发)
 
-由 skeyep 制作。游戏及相关商标归各自权利人所有。各项目使用的第三方组件与字体许可随项目提供。
+由 skeyep 制作。非官方模组，游戏与商标归各自权利人所有。第三方组件与字体许可随包附上。

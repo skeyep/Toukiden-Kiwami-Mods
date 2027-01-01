@@ -37,8 +37,7 @@ struct Score {
     void parry(const kls::View& v){
         if(!v.countered||signalled==unsigned(v.epoch)||!(v.clip==226||v.clip==290||v.clip==252))return;
         signalled=v.epoch;
-        emit(v.clip==252?Voice::iaiCounter:Voice::seeCounter,.48f,v,"counter");
-        emit(Voice::ring,.60f,v,"chime");
+        emit(v.clip==252?Voice::iaiCounter:Voice::seeCounter,v.clip==252?.76f:.48f,v,"counter");
     }
     void sample(const kls::View& v,float velocityCm){
         const bool fresh=last.epoch!=v.epoch||last.clip!=v.clip;
@@ -47,21 +46,22 @@ struct Score {
             for(const auto& e:track){
                 if(e.clip>v.clip)break;
                 if(e.clip!=v.clip||e.frame<=lower||e.frame>v.frame)continue;
-                if(e.id==Voice::sheath_lock&&v.clip==249&&v.variant==kls::ReturnBlue)continue;
                 if(e.id==Voice::wind00){
                     unsigned speed=velocityCm<38?0u:velocityCm<92?1u:2u;
                     emit(offset(e.id,speed*4+cut++%4),e.volume,v,"edge");
                     if(v.aura==3)emit(Voice::spirit_red_layer,.20f,v,"red");
-                }else if(e.id==Voice::iai0)
-                    emit(offset(e.id,std::clamp(v.aura,0,3)),e.volume,v,"draw");
+                }else if(e.id==Voice::iai0){
+                    constexpr float trim[]={1.f,1.13f,1.09f,1.08f};
+                    const int tier=std::clamp(v.aura,0,3);
+                    emit(offset(e.id,tier),e.volume*trim[tier],v,"draw");
+                }
                 else emit(e.id,e.volume,v,"motion");
             }
         }
         if(v.charge>last.charge&&v.charge>=2&&v.charge<=4)
             emit(offset(Voice::charge1,v.charge-2),v.charge==4?.45f:.36f,v,"charge");
-        if(v.blue&&!last.blue)emit(Voice::sheath_lock,.53f,v,"blue",1.085f);
         if(v.aura>last.aura){
-            emit(Voice::level_up,.46f,v,"rank");
+            emit(Voice::level_up,v.clip==252&&v.confirmed?.265f:.46f,v,"rank");
             if(v.clip==213||v.clip==292)emit(Voice::roundRank,.36f,v,"rank");
         }
         parry(v);
@@ -81,8 +81,8 @@ struct Score {
         delayed=api->frame;echoClip=d.clip;echoPhase=d.phase;
         kls::View v{};v.clip=d.clip;v.frame=d.phase;
         if(d.clip==252){
-            emit(Voice::hit_large,.44f,v,"iai");
-            emit(Voice::iai_success,.32f,v,"iai");
+            // The success signal has already played on the contact frame.
+            emit(Voice::hit_large,.49f,v,"iai");
         }else{
             bool slash=d.clip==237;
             bool end=slash?d.phase==7:d.phase==14;

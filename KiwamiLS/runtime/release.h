@@ -36,7 +36,7 @@ struct Release {
     template<class World> bool average(World& world,Vec3& aim,float yaw) const noexcept {
         Vec3 sum{};int live=0;
         for(int i=0;i<n;++i){
-            auto part=world.locate(anchor,marks[i].joint);
+            auto part=world.attached(anchor,marks[i].joint);
             if(!part||!part.hp||!detail::position(part.center))continue;
             auto p=part.joint==marks[i].joint?
                 detail::add(part.center,rotate(marks[i].local,yaw)):part.point;
@@ -54,7 +54,7 @@ struct Release {
         return seed;
     }
     bool submit(const kls::Damage& d) noexcept {
-        if(d.clip!=295||d.epoch!=epoch||d.phase<3||d.phase>14||!ready)return false;
+        if(!anchor||d.target!=anchor||d.clip!=295||d.epoch!=epoch||d.phase<3||d.phase>14||!ready)return false;
         const int index=d.phase-3;
         auto& s=slots[index];
         if(s.first>=0||s.due||s.done)return false;
@@ -87,7 +87,7 @@ struct Release {
                 }else{
                     shot.center=aim;
                     if(time!=last){
-                        auto c=world.locate(anchor,marks[0].joint);
+                        auto c=world.attached(anchor,marks[0].joint);
                         if(c)shot.center=c.point;
                     }
                 }
@@ -96,10 +96,14 @@ struct Release {
             }
             Contact best{};
             world.nearby(shot.center,radius,[&](const Contact& c){
-                if(!c||!c.hp||!detail::position(c.point))return;
-                if(!best||(c.token==anchor&&best.token!=anchor)||
-                   ((c.token==anchor)==(best.token==anchor)&&c.distance<best.distance))best=c;
+                if(!c||c.token!=anchor||!c.hp||!detail::position(c.point))return;
+                if(!best||c.distance<best.distance)best=c;
             });
+            // Keep the authored spread for contact selection, but a shell
+            // that passes outside a moving victim still lands on its mark
+            // on the very same tick. Never lend it to a bystander.
+            if(!best)best=world.attached(anchor,marks[i%n].joint);
+            if(!best.hp||best.token!=anchor)best={};
             if(best&&land(best,d,shot.angle)){
                 shot.done=true;changed=true;
             }else if(time-shot.born+1>=life)shot.born=-1;

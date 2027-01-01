@@ -37,16 +37,33 @@ try{
             $seen.Add($row.Path,$true)
         }
         if($seen.ContainsKey('tools\files.csv') -or $seen.Count+1 -ne $payload.Count){throw 'Unlisted file inside data/'}
-        foreach($name in 'tools\Manage.ps1','bin\KiwamiLS.dll','bin\dinput8.dll','settings.ini'){
+        foreach($name in 'tools\Manage.ps1','bin\KiwamiLS.dll','settings.ini'){
             if(!$seen.ContainsKey($name)){throw "Required file missing $name"}
         }
+        if($seen.ContainsKey('bin\dinput8.dll')){throw 'dinput8.dll must belong to KiwamiLock only'}
+        $prefix='requires\KiwamiLock\data\'
+        $lockCatalog=$zip.GetEntry('requires/KiwamiLock/data/tools/files.csv')
+        if(!$lockCatalog -or $lockCatalog.Length -gt 2MB){throw 'Missing or invalid KiwamiLock catalog'}
+        $reader=[IO.StreamReader]::new($lockCatalog.Open(),[Text.Encoding]::UTF8,$true)
+        try{$lockRows=$reader.ReadToEnd()|ConvertFrom-Csv}finally{$reader.Dispose()}
+        $lockFiles=@{}
+        foreach($row in $lockRows){
+            $filename=$prefix+$row.Path
+            if($lockFiles.ContainsKey($row.Path) -or !$entries.ContainsKey($filename) -or $entries[$filename] -ne $row.SHA256){
+                throw "Repeated or mismatched lock entry $($row.Path)"
+            }
+            $lockFiles.Add($row.Path,$true)
+        }
+        $lockCount=@($entries.Keys|Where-Object {$_.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)}).Count
+        if(!$lockFiles.ContainsKey('bin\dinput8.dll') -or $lockFiles.ContainsKey('bin\KiwamiLS.dll') -or
+           $lockFiles.ContainsKey('tools\files.csv') -or $lockFiles.Count+1 -ne $lockCount){throw 'Incorrect KiwamiLock payload'}
         $constants=[ordered]@{
             ReleaseFile=$source.Name
             PackageHash=$package
             ManagerHash=$payload['tools\Manage.ps1']
             ListHash=$payload['tools\files.csv']
             CoreHash=$payload['bin\KiwamiLS.dll']
-            ProxyHash=$payload['bin\dinput8.dll']
+            ProxyHash=$entries[$prefix+'bin\dinput8.dll']
         }
         $code=Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Longsword.cs') -Raw
         foreach($pin in $constants.GetEnumerator()){

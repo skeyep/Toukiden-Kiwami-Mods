@@ -23,6 +23,21 @@ struct HintPlan {
         if(n==limit){overflow=true;return;}
         list[n++]={text,pad,key,tint,a.pre,a.retap,mask,a.clip,a.variant,a.inFrames};
     }
+    // Apply this host's button assignments after computing the weapon
+    // branches. Keep the airborne cancel, never offer ground X as sheathe.
+    // Gameplay supplies the same pre-input flags used by its input filter.
+    void quickAttack(bool air,bool ready,bool buffer,bool chosen=false,const wchar_t* name=L"速攻击Ⅰ",int action=101,bool flip=false,bool flipQueued=false){
+        if(air)return;
+        int out=0;
+        for(int i=0;i<n;++i)if(list[i].mask!=X&&list[i].mask!=(X|A))list[out++]=list[i];
+        n=out;
+        if(ready||buffer){
+            Suggestion s{};
+            s.clip=-action;s.pre=!ready;s.execute=ready;
+            add(name,L"X",L"X",chosen?gold:white,X,s);
+            if(flip){s.clip=-180;add(L"翻身斩",L"X+A",L"X+;",flipQueued?gold:white,X|A,s);}
+        }
+    }
     void plan(const Combat& live,const Input& input,bool drawn,bool interaction=false,bool freezeNext=false){
         n=0;overflow=false;
         // Host draw state can change on an animation boundary before the
@@ -66,6 +81,10 @@ struct HintPlan {
             }
             return;
         }
+        if((!v.clip&&!drawn)||((v.clip==2||v.clip==3||v.clip==295||v.clip==213||v.clip==292)&&v.frame>=weaponOffFrame(v.clip))){
+            key(Y,L"Y",L"L");key(RT,L"RT",L"'");
+            return;
+        }
         if(v.focus)key(LT|RB,L"LT+RB",L"V+R");
         const bool charging=(v.clip>=275&&v.clip<=279)||v.clip==281||v.clip==283;
         if(charging){
@@ -83,10 +102,7 @@ struct HintPlan {
             if(!interaction||input.x*input.x+input.z*input.z>.04f||v.focus)key(A,L"A",L";");
             key(X,L"X",L"X");
         }
-        if(!v.clip&&!drawn&&!v.focus){
-            key(LT,L"LT",L"V");
-            add(L"鬼祓",L"按住 LS",L"按住 空格",white,LS,{});
-        }
+
     }
 };
 }

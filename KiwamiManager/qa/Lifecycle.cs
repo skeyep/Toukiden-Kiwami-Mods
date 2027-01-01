@@ -102,7 +102,7 @@ class Lifecycle {
             byte[] marker=Encoding.UTF8.GetBytes("Unrelated plugin fixture");
             using(var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write))f.Write(marker,0,marker.Length);
             try {
-                Require(Read(dir,Sword).State==State.Unknown,"foreign plugin not detected");
+                Require(Read(dir,file=="dinput8.dll"?(Module)Lock:Sword).State==State.Unknown,"foreign plugin not detected");
                 MustFail(()=>Apply(dir,Sword,ActionKind.Install,archive));
                 Require(!Directory.Exists(Sword.Home(dir)) && File.ReadAllBytes(path).SequenceEqual(marker),"conflict changed");
             }finally{
@@ -121,10 +121,24 @@ class Lifecycle {
         string proxy=At("dinput8.dll"),held=At("proxy.fixture");
         File.Move(proxy,held);
         try {
-            Require(Read(dir,Sword).State==State.Unknown,"partial sword pair not recognized");
-            MustFail(()=>KiwamiManager.Launch.Steam(new[]{At(Launcher)},true));
-            MustFail(()=>Apply(dir,Sword,ActionKind.Enable));
+            Require(Read(dir,Lock).State==State.Off && Read(dir,Sword).State==State.Off,"missing camera entry not detected");
+            MustFail(()=>Apply(dir,Sword,ActionKind.Check));
+            byte[] foreign=Encoding.UTF8.GetBytes("other camera fixture");
+            File.WriteAllBytes(proxy,foreign);
+            try{
+                Require(Read(dir,Lock).State==State.Unknown && Read(dir,Sword).State==State.Unknown,"changed camera entry");
+                MustFail(()=>KiwamiManager.Launch.Steam(new[]{At(Launcher)},true));
+                MustFail(()=>Apply(dir,Sword,ActionKind.Enable));
+                Require(File.ReadAllBytes(proxy).SequenceEqual(foreign),"overwrote a foreign proxy");
+            } finally {if(File.ReadAllBytes(proxy).SequenceEqual(foreign))File.Delete(proxy);}
         }finally{ File.Move(held,proxy); }
+        Require(Read(dir,Lock).State==State.On,"precondition missing");
+        string cameraHash=Hash(proxy);
+        Require(Hash(At(@"KiwamiLock\bin\dinput8.dll"))==cameraHash,"wrong owner");
+        Require(!File.Exists(At(@"KiwamiLS\bin\dinput8.dll")),"duplicate camera");
+        MustFail(()=>Apply(dir,Lock,ActionKind.Disable));
+        MustFail(()=>Apply(dir,Lock,ActionKind.Remove));
+        Step(Lock,ActionKind.Check,State.On);
         string config=At(@"KiwamiLS\settings.ini");
         byte[] original=File.ReadAllBytes(config);
         try {
@@ -132,10 +146,12 @@ class Lifecycle {
             custom.Value[0]=22;custom.Value[4]=0;custom.Save();
             string customized=Hash(config);
             Step(Sword,ActionKind.Disable,State.Off);
-            Require(!File.Exists(proxy) && !File.Exists(At("KiwamiLS.dll")) && Hash(config)==customized,
-                    "sword disable changed the configuration or left a plugin");
+            Require(Hash(proxy)==cameraHash && !File.Exists(At("KiwamiLS.dll")) && Hash(config)==customized,
+                    "sword disable changed configuration or the independent camera");
+            Step(Lock,ActionKind.Disable,State.Off);
+            Require(!File.Exists(proxy),"camera remains after disable");
             Step(Sword,ActionKind.Enable,State.On);
-            Require(Hash(config)==customized,"sword enable discarded user configuration");
+            Require(Hash(config)==customized && Hash(proxy)==cameraHash,"enabling failed to preserve user configuration and camera");
             var off=SwordSettings.Enabled(Sword.Home(dir));
             off.Value[0]=0;off.Save();
             Require(Read(dir,Sword).State==State.Off,"sword disabled in INI");
@@ -235,6 +251,90 @@ class Lifecycle {
         string original=Path.Combine(Path.GetDirectoryName(dir),"original-inventory.txt");
         if(args[1]=="updates"){Updates(args[2],args[3]);return;}
         if(args[1]=="previous"){PreviousHits(args[2]);return;}
+        if(args[1]=="sword-update"){
+            var entry=Read(dir,Sword);
+            string oldVersion=args[3],swordCfg=At(@"KiwamiLS\settings.ini");
+            bool bothOff=args[4]=="bothOff";
+            bool detached=args[4]=="detached"||bothOff, iniOff=args[4]=="disabled", altered=args[4]!="default";
+            bool separate=oldVersion=="0.9.4" || oldVersion=="0.9.5";
+            if(separate){
+                Require(Read(dir,Lock).CanUpdate && Read(dir,Lock).State==State.On,"paired lock not recognized");
+                MustFail(()=>Apply(dir,Lock,ActionKind.Update,Path.Combine(Path.GetDirectoryName(args[2]),Lock.Archive)));
+                Require(Read(dir,Sword).State==State.On && Read(dir,Lock).Version==(oldVersion=="0.9.5"?"1.0.1":"1.0.0"),"cross-version pair must be protected");
+            }
+            Require(entry.State==State.On && entry.Version==oldVersion && entry.CanUpdate,"Existing sword must be a known version.");
+            if(altered){
+                var choice=new SwordSettings(Sword.Home(dir));
+                choice.Value[0]=22;choice.Value[4]=0;choice.Save();
+            }
+            if(detached)Step(Sword,ActionKind.Disable,State.Off);
+            if(bothOff)Step(Lock,ActionKind.Disable,State.Off);
+            if(iniOff){
+                var flag=SwordSettings.Enabled(Sword.Home(dir));flag.Value[0]=0;flag.Save();
+            }
+            string before=Hash(swordCfg);
+            State expected=detached||iniOff?State.Off:State.On;
+            Require(Read(dir,Sword).State==expected,"Old enablement");
+            Step(Sword,ActionKind.Update,expected,args[2]);
+            var next=Read(dir,Sword);
+            Require(next.Version==Sword.Version && !next.CanUpdate,"New version detection");
+            Require(Hash(swordCfg)==(altered?before:Hash(args[5])),"Unexpected swordCfg after upgrade");
+            Require(Read(dir,Lock).Version==Lock.Version,"dependency not upgraded");
+            Require(File.Exists(At("dinput8.dll"))==(separate?!bothOff:!detached&&!iniOff) && File.Exists(At("KiwamiLS.dll"))==(!detached&&!iniOff),"Pair state changed.");
+            Step(Sword,ActionKind.Check,expected);
+            if(detached||iniOff)Step(Sword,ActionKind.Enable,State.On);
+            Require(Sword.Guide(dir)==At(@"KiwamiLS\manual\timing.html"),"Guide not usable from manager.");
+            Require(!File.Exists(At(@"KiwamiLS\motion\cache\inplace\490.g2a")) && !File.Exists(At(@"KiwamiLS\motion\cache\inplace\491.g2a")),"Retired clips remained.");
+            SteamPlan(Tw);
+            if(altered){
+                var old=new SwordSettings(Sword.Home(dir));
+                Require(old.Value[0]==22 && old.Value[4]==0,"User swordCfg lost on re-enable");
+                // Only the fixture is changed here. Restore the stock test INI so the
+                // subsequent removal cannot write a new backup to the real profile.
+                File.Copy(args[5],swordCfg,true);
+            }
+            Step(Sword,ActionKind.Remove,State.Empty);
+            SteamPlan(Tw);
+            Step(Lock,ActionKind.Remove,State.Empty);
+            SteamPlan(Launcher);Guard();
+            Console.WriteLine(oldVersion+" -> "+Sword.Version+" ("+args[4]+") passed.");
+            return;
+        }
+        if(args[1]=="lock-update"){
+            bool off=args[3]=="off";
+            var old=Read(dir,Lock);
+            Require(old.State==State.On && (old.Version=="1.0.0" || old.Version=="1.0.1") && old.CanUpdate,"old lock");
+            if(off)Step(Lock,ActionKind.Disable,State.Off);
+            Step(Lock,ActionKind.Update,off?State.Off:State.On,args[2]);
+            if(off)Step(Lock,ActionKind.Enable,State.On);
+            Step(Lock,ActionKind.Check,State.On);SteamPlan(Tw);
+            Step(Lock,ActionKind.Remove,State.Empty);SteamPlan(Launcher);Guard();
+            return;
+        }
+        if(args[1]=="camera"){
+            var before=CoreFiles();
+            Require(Packages.Identify(args[2])==Lock,"Standalone camera archive");
+            Step(Lock,ActionKind.Install,State.On,args[2]);
+            Require(Read(dir,Sword).State==State.Empty,"camera mistaken for sword");
+            Step(Lock,ActionKind.Check,State.On);
+            SteamPlan(Tw);
+            Step(Lock,ActionKind.Disable,State.Off);
+            SteamPlan(Launcher);
+            Step(Lock,ActionKind.Enable,State.On);
+            Step(Sword,ActionKind.Install,State.On,args[3]);
+            Step(Sword,ActionKind.Disable,State.Off);
+            Step(Lock,ActionKind.Remove,State.Empty);
+            Require(Read(dir,Sword).State==State.Off,"sword must be dormant with no camera");
+            MustFail(()=>Apply(dir,Sword,ActionKind.Enable));
+            Step(Lock,ActionKind.Install,State.On,args[2]);
+            Step(Sword,ActionKind.Enable,State.On);
+            Step(Sword,ActionKind.Remove,State.Empty);
+            Step(Lock,ActionKind.Check,State.On);
+            Step(Lock,ActionKind.Remove,State.Empty);
+            Require(before==CoreFiles(),"Camera only restore failed");
+            Guard();Console.WriteLine("Standalone lock, activation, dependency removal, recovery and restore passed.");
+            return;
+        }
         if(args[1]=="sword"){
             Require(Read(dir,Sword).State==State.Empty,"Expected clean fixture.");
             var before=CoreFiles();
@@ -242,6 +342,8 @@ class Lifecycle {
             SwordChecks(args[2]);
             Step(Sword,ActionKind.Disable,State.Off);
             Step(Sword,ActionKind.Remove,State.Empty);
+            SteamPlan(Tw);
+            Step(Lock,ActionKind.Remove,State.Empty);
             SteamPlan(Launcher);
             Require(CoreFiles()==before,"Sword-only restore failed");
             Console.WriteLine("Sword-only restore passed.");
@@ -254,6 +356,8 @@ class Lifecycle {
             Step(Hits,ActionKind.Remove,State.Empty);
             Require(Read(dir,Sword).State==State.On,"Removing Hits affected Sword.");
             Step(Sword,ActionKind.Remove,State.Empty);
+            SteamPlan(Tw);
+            Step(Lock,ActionKind.Remove,State.Empty);
             SteamPlan(Launcher);
             Require(CoreFiles()==File.ReadAllText(original),"changed original files");
             Console.WriteLine("All original paths, sizes and SHA-256 values identical.");
@@ -298,6 +402,8 @@ class Lifecycle {
         Game.Launch(dir,true);
         SteamPlan(Tw);
         Step(Sword,ActionKind.Disable,State.Off);
+        SteamPlan(Tw);
+        Step(Lock,ActionKind.Disable,State.Off);
         SteamPlan(Launcher);
         Step(Chinese,ActionKind.Enable,State.On);
         SteamPlan(Tw,@"KiwamiZH\assets");
@@ -310,7 +416,7 @@ class Lifecycle {
         Step(Hits,ActionKind.Remove,State.Empty);
         Require(Read(dir,Chinese).State==State.On,"removing Hits affected Chinese");
         Step(Hits,ActionKind.Install,State.On,hits);
-        Require(All.All(mod=>Read(dir,mod).State==State.On),"Expected all three enabled");
-        Console.WriteLine("Three enabled. Ready for UI checks.");
+        Require(All.All(mod=>Read(dir,mod).State==(mod==Frames?State.Empty:State.On)),"Expected four enabled with optional frame patch absent");
+        Console.WriteLine("Four enabled. Ready for UI checks.");
     }
 }

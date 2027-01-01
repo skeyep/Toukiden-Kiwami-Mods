@@ -52,13 +52,18 @@ namespace KiwamiManager {
             Closed(root);
             var zh=Modules.Read(root,Modules.Chinese);
             var sword=Modules.Read(root,Modules.Sword);
+            var camera=Modules.Read(root,Modules.Lock);
             Require(zh.State!=State.Unknown,"简中安装状态异常，请先检查。");
-            Require(sword.State!=State.Unknown,"太刀安装状态异常，请先检查。");
-            bool direct=zh.State==State.On || sword.State==State.On;
+            Require(camera.State!=State.Unknown || !Directory.Exists(Modules.Lock.Home(root)),
+                "自由锁定的文件不匹配，请在模组管理器检查自由锁定。");
+            Require(sword.State!=State.Unknown,"太刀文件与安装记录不一致，请在模组管理器检查太刀版本。");
+            var fps=Modules.Read(root,Modules.Frames);
+            Require(fps.State!=State.Unknown,"请检查 60 帧补丁目录和 R26 原始 ZIP。");
+            bool direct=zh.State==State.On || sword.State==State.On || camera.State==State.On || fps.State==State.On;
             var exe=Child(root,direct?Tw:Launcher);
             string cwd=root;
             if(direct) {
-                Require(Matches(exe,TraditionalHash),"简中或太刀需要原版繁中程序，请核对 Steam 游戏文件。");
+                Require(Matches(exe,TraditionalHash),"已启用的模组需要原版繁中程序，请核对 Steam 游戏文件。");
                 if(zh.State==State.On) {
                     // Use the pinned tool's full preflight. Never execute a path from its output.
                     cwd=Child(root,@"KiwamiZH\assets");
@@ -74,6 +79,11 @@ namespace KiwamiManager {
             start.EnvironmentVariables["SteamAppId"]="363130";
             start.EnvironmentVariables["SteamGameId"]="363130";
             start.EnvironmentVariables[Guard]="1";
+            start.EnvironmentVariables.Remove("KIWAMI_TW60_R26");
+            if(fps.State==State.On) {
+                Modules.Frames.Play(root,start,camera,sword,check);
+                return start;
+            }
             if(!check) {
                 using(var child=Process.Start(start)) {
                     Require(child!=null && (!direct || !child.WaitForExit(1500)),

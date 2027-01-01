@@ -16,6 +16,14 @@ static bool eq(float a,float b,float epsilon=.001f){return std::fabs(a-b)<epsilo
 struct TestEngine {
     inline static unsigned shapeCalls=0,markCalls=0,strikeCalls=0;
     inline static bool enabled=true;
+    inline static Address cutTarget=0;
+    inline static unsigned cuts=0,cutPart=0;
+    static bool inscribe(Image,Address p,Address target,unsigned part,const Event& paid) noexcept {
+        assert(paid.data[0] && paid.data[0]==byteAt(p,0x630));
+        assert(storesCut(byteAt(p,0x630)));
+        cutTarget=target;cutPart=part;++cuts;
+        return true;
+    }
     inline static EventInput last{};
     static bool supports(Image m) noexcept {return Native::supports(m);}
     static bool shapes(Image m,Address actor,Pool& pool) noexcept {
@@ -51,7 +59,7 @@ struct TestEngine {
         assert(history && !id && part==3);
         ++markCalls;return true;
     }
-    inline static bool bypassPart=false;
+    inline static bool bypassPart=false,plated=false;
     static void __fastcall fakePart(Address ctx,Address u,Address a,Address row,U8 remote,
                                    Address flags,U8 index) {
         assert(!remote && flags && index==1 && ref(ctx,8)==u && ref(a,0x168)==u && row==ref(ctx,0x10));
@@ -68,7 +76,8 @@ struct TestEngine {
         else partDamage(ctx,unit,actor,ref(ctx,0x10),0,flags,1);
         assert(read<float>(ctx+0x30)==original && uintAt(ctx,0x68)==7);
     }
-    static bool submit(Image,const EventInput& init,float scale,PartRequest& part) noexcept {
+    static bool submit(Image,const EventInput& init,float scale,PartRequest& part,Event& paid) noexcept {
+        paid.data[0]=byteAt(init.attacker,0x630);
         assert(init.attacker && init.defender && !init.effect && !init.bullet && !init.unit);
         assert(init.point.w==1 && init.direction.w==0);
         if(wordAt(init.row,0xe)==250) assert(uintAt(init.row,0)==0x22038082u && scale==1.f);
@@ -90,7 +99,8 @@ struct TestEngine {
             resolveEvent(fakeEvent,&event,part);
             assert(!pendingPart && !part.context);
         }
-        put(p,(std::max)(0,hp-damage));return true;
+        if(!plated)put(p,(std::max)(0,hp-damage));
+        return true;
     }
 };
 
@@ -208,6 +218,50 @@ static void queueTest(){
     assert(b.begin(s.base,s.queue));
     assert(b.filter([](const Incoming&){return false;}).removed==29);
     assert(!uintAt(s.queue,countOff));b.end();
+}
+static void zanshinTest(){
+    Scene s;BasicBattle<TestEngine> b;
+    assert(b.begin(s.base,s.queue));
+    const auto c=b.nearest({135,5,0},5);
+    assert(c && c.part==5 && c.actor==s.small);
+    TestEngine::cuts=0;
+    assert(!b.strike(c,12).inscribed);
+    put(s.player+0x630,U8(1));
+    const auto a=b.strike(c,18);
+    assert(a.damaged()&&a.inscribed&&TestEngine::cuts==1&&TestEngine::cutTarget==s.small&&TestEngine::cutPart==5);
+    assert(!b.strike(c,0).inscribed);
+    assert(b.strike(c.token,c.joint,10).inscribed&&TestEngine::cuts==2);
+    put(s.player+0x630,U8(3));
+    assert(!b.strike(c,15).inscribed);
+    put(s.player+0x630,U8(1));
+    put(s.small+0x160,21u);
+    assert(!b.strike(c,12).sent);
+    assert(TestEngine::cuts==2);
+    b.end();
+    assert(b.begin(s.base,s.queue));
+    const auto d=b.nearest({135,5,0},5);
+    assert(d&&d.token!=c.token);
+    const auto end=b.strike(d,500);
+    assert(end.hpAfter==0&&!end.inscribed&&TestEngine::cuts==2);
+    b.end();
+    TestEngine::strikeCalls=0;
+    Scene plated;BasicBattle<TestEngine> guard;
+    put(plated.player+0x630,U8(2));
+    const Address now=ref(ref(ref(plated.boss,0x168),0x90),0x238);
+    put(now+10,U16(100));
+    assert(guard.begin(plated.base,plated.queue));
+    auto armor=guard.nearest({555,5,0},5);
+    assert(armor&&armor.part==5);
+    TestEngine::plated=true;
+    assert(!guard.strike(armor,22).inscribed&&TestEngine::cuts==2);
+    nativeParts=TestEngine::fakePart;
+    const auto first=guard.strike(armor,22);
+    assert(!first.damaged()&&first.partBefore==100&&first.partAfter==78&&first.inscribed&&TestEngine::cuts==3);
+    TestEngine::plated=false;
+    const auto both=guard.strike(armor,31);
+    assert(both.damaged()&&both.partAfter==47&&both.inscribed&&TestEngine::cuts==4);
+    nativeParts=nullptr;guard.end();TestEngine::strikeCalls=0;
+    puts("PASS Zanshin: HP, armor, both, neither, follow-up, invalid MV, release, identity and kill");
 }
 static void hitTest(){
     Scene s;BasicBattle<TestEngine> b;
@@ -1201,6 +1255,12 @@ static void woundTest(){
     put(parts+14*42,U16(0x386));put(parts+14*42+7,U8(7));put(parts+14*42+8,U8(255));
     put(shapes+0x16+1,U8(13));put(now,U16(1311));put(st+0x221,U8(0));next();
     assert(!limb().weak && !root().weak);
+    for(U16 hp:{U16(756),U16(378),U16(25),U16(1)}){
+        put(now+14,hp);next();
+        auto hit=limb();
+        assert(hit.partHp==hp&&!hit.weak&&!hit.severed&&!hit.bodyOpening);
+    }
+    std::puts("attached pool 7: full, half, 25/756 and 1/756 are ordinary physical hits");
     put(now+14,U16(0));assert(!limb().weak);
     // The raw break flag remains set at zero durability. If this boss
     // lacks owner, links, mapped pool or base, it still accepts ordinary
@@ -1231,6 +1291,22 @@ static void woundTest(){
     b.sweep({{520,0,0},{520,0,0},{520,0,0},{520,0,0},1},collect,true,true);
     assert(n==1 && order[0]==0);
     std::puts("focus preference: default armor first, same-capsule leg first, missed leg never selected");
+    // Second thrust volume must intersect this exact hit shape independently.
+    const auto picked=limb();
+    const auto again=b.sweptJoint(picked.token,picked.joint,crossing);
+    assert(again && again.token==picked.token && again.joint==picked.joint &&
+           again.part==7 && again.weak && again.actor==s.boss);
+    const Sweep nearPlate{{520,0,0},{520,0,0},{520,0,0},{520,0,0},1};
+    assert(b.sweptJoint(picked.token,root().joint,nearPlate));
+    assert(!b.sweptJoint(picked.token,picked.joint,nearPlate));
+    assert(!b.sweptJoint(0,picked.joint,crossing));
+    assert(!b.sweptJoint(minor.token,picked.joint,crossing));
+    assert(!b.sweptJoint(picked.token,0xffffffffu,crossing));
+    assert(!b.consumeFocus(again,460) && !b.consumeFocus(again,465));
+    b.end();
+    assert(!b.sweptJoint(picked.token,picked.joint,crossing));
+    assert(b.begin(s.base,s.queue));
+    std::puts("focus 100: exact token and joint required, missed plate, stale and closed sweep rejected");
     assert(limb().focusJoint()==((7u<<16)|1));
     put(st+0x221,U8(0));put(now+14,U16(634));put(a+0x6e0,U8(10));next();
     assert(limb().weak && !root().weak);
@@ -1238,7 +1314,7 @@ static void woundTest(){
     reject(parts+14*42,U16(0x382));reject(now+14,U16(757));
     reject(table+7*3+2,U8(255));reject(st+0x238,Address(0));
     b.nearby({555,10,0},1,[&](const Contact& hit){
-        assert(b.consumeFocus(hit,461) && !b.consumeFocus(hit,461));
+        assert(b.consumeFocus(hit,465) && !b.consumeFocus(hit,466));
     });
     next();assert(limb().severed && !limb().weak);
     put(st+0x221,U8(1));put(now,U16(0));next();assert(root().weak && !limb().weak);
@@ -1309,7 +1385,7 @@ static void interactionTest(){
     std::puts("interaction: 16 slots x 2 commands x 2 stances, type/uses, local party and action vetoes");
 }
 int main(int argc,char** argv){
-    woundTest();
+    zanshinTest();woundTest();
     interactionTest();
     partsTest();TestEngine::strikeCalls=0;gradedArmorTest();armorTest();TestEngine::markCalls=0;
     blendTest();releaseTest();stanceTest();rollTest();

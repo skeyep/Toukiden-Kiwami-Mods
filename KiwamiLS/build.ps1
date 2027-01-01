@@ -6,11 +6,11 @@ if(-not $env:VCToolsInstallDir){& "$vsroot\Common7\Tools\Launch-VsDevShell.ps1" 
 $dir="$PSScriptRoot\build"
 [void][IO.Directory]::CreateDirectory($dir)
 $opts=@('/nologo','/std:c++17','/W3','/O2','/Zi','/utf-8','/MT','/EHsc','/DUNICODE','/D_UNICODE','/DNOMINMAX','/DWIN32_LEAN_AND_MEAN','/LD',"/I$PSScriptRoot")
-
-$src=@("$PSScriptRoot\runtime\entry.cpp")
+$src=@("$PSScriptRoot\runtime\entry.cpp","$PSScriptRoot\lock\lock.cpp")
 $name='dinput8'
 if($Plugin){
   $src=@("$PSScriptRoot\runtime\plugin.cpp","$PSScriptRoot\combat\combat.cpp");$name='KiwamiLS'
+}
   $m="$PSScriptRoot\vendor\minhook\src"
   if(!(Test-Path -LiteralPath "$dir\minhook.lib") -or (Get-ChildItem -LiteralPath $m -Recurse -File | Where-Object LastWriteTime -gt (Get-Item -LiteralPath "$dir\minhook.lib").LastWriteTime)){
     Push-Location $dir
@@ -22,10 +22,8 @@ if($Plugin){
     }finally{Pop-Location}
   }
   $src+="$dir\minhook.lib"
-}
 Push-Location $dir
 try{
   & cl @opts @src "/Fe:$name.dll" "/Fd:$name-obj.pdb" /link /debug /PDBALTPATH:%_PDB% /incremental:no user32.lib advapi32.lib shell32.lib ole32.lib dxguid.lib gdi32.lib
   if($LASTEXITCODE){throw "Building $name failed"}
-
 }finally{Pop-Location}

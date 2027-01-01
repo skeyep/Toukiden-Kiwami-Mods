@@ -1,5 +1,8 @@
 #pragma once
 #include "hunter.h"
+#ifdef KLS_QA
+#include "qa/filming.hpp"
+#endif
 namespace engine {
 // Only offset the current local world view. Restore the input camera by the
 // end of presentation, including the last frame of an interrupted cue.
@@ -7,6 +10,9 @@ struct Camera {
     unsigned start=0,impact=0,turn=0,modified=0;
     float strength=1.f;
     bool active=true;
+#ifdef KLS_QA
+    Filming filming{};
+#endif
     Address view=0;
     Vec3 origEye{},origTarget{},newEye{},newTarget{};
     float prevAir=0,airZoom=0,falloff=0;
@@ -57,6 +63,10 @@ struct Camera {
             prevAir+=std::clamp(alt-prevAir,-110.f,95.f);
             modified=api->frame;
         }
+#ifdef KLS_QA
+        filming.readKey(api->frame);
+        if(!filming.active)
+#endif
         if(d.push==0&&d.side==0&&d.vertical==0&&falloff<=0&&airZoom<=.001f)return;
         const float scale=std::clamp(strength,.0f,1.5f);
         const float push=std::min(.12f*distance,d.push*scale);
@@ -75,6 +85,12 @@ struct Camera {
         const float pull=std::clamp(1570.f-distance,0.f,930.f)*air;
         newEye=detail::add(detail::add(e,shake),detail::mul(fw,push-pull));
         newEye.y+=air*118.f;
+#ifdef KLS_QA
+        if(filming.active){
+            auto anchor=read<Vec3>(h.actor+0x20);anchor.y=read<float>(h.actor+0x60);
+            filming.compose(newEye,newTarget,anchor,fw,air,alt);
+        }
+#endif
         e=newEye;a=newTarget;
 #ifdef KLS_QA
         api->log("VIEW move %.1f jolt %.1f %.1f air%.1f dist %.1f -> %.1f eyeY %.1f targetY %.1f",push,shake.x,shake.y,alt,

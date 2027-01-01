@@ -114,7 +114,7 @@ namespace KiwamiManager {
                     try { current=p.MainModule.FileName; }
                     catch (InvalidOperationException) { continue; }
                     catch (Win32Exception) { throw new InvalidOperationException("请先退出游戏及启动器。"); }
-                    Require(!String.Equals(Path.GetDirectoryName(current),root,StringComparison.OrdinalIgnoreCase),
+                    Require(!String.Equals(Path.GetDirectoryName(current),root,StringComparison.OrdinalIgnoreCase) && !Modules.Frames.Owns(root,current),
                         "请先退出游戏及启动器。");
                 }
             }

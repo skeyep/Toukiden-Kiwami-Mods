@@ -54,7 +54,7 @@ if($Packages) {
     $dir=(Resolve-Path -LiteralPath $Packages).ProviderPath
     [void][Reflection.Assembly]::Load([IO.File]::ReadAllBytes($exe.FullName))
     foreach($mod in [KiwamiManager.Modules]::All){
-        if(!$mod.Digest){continue}
+        if(!$mod.Digest -or $mod.Id -eq 'Kiwami60'){continue}
         $zip=Join-Path $dir $mod.Archive
         if((Get-FileHash -LiteralPath $zip).Hash -cne $mod.Digest){throw "Expected release package $($mod.Archive)"}
         $members.Add("packages/$($mod.Archive)",$zip)

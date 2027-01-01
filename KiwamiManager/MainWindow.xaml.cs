@@ -75,18 +75,22 @@ namespace KiwamiManager {
             for(int i=0;i<Modules.All.Length;i++) AddRow(Modules.Read(GameRoot,Modules.All[i]),i);
             SelectRow(selected);
         }
+        const double RowHeight=58;
         void AddRow(Entry model,int i){
             var mod=model.Mod;
-            var holder=new Grid {Height=97,Background=Brushes.Transparent};
+            var holder=new Grid {Height=RowHeight,Background=Brushes.Transparent};
             var strip=new Grid{Background=(Brush)FindResource("FocusBand"),OpacityMask=(Brush)FindResource("Fade"),
                 Margin=new Thickness(-9,0,-9,0),IsHitTestVisible=false};
             strips.Add(strip);holder.Children.Add(strip);
             var row=new Grid{Margin=new Thickness(0,0,0,1)};
             foreach(double n in new[]{130,247,140,214,166,23})row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(n)});
-            var icon=Glyph(mod==Modules.Hits?"Burst":mod==Modules.Sword?"Sword":"Scroll",
-                           mod==Modules.Hits?59:62,mod==Modules.Hits);
+            var icon=Glyph(mod==Modules.Hits?"Burst":mod==Modules.Sword?"Sword":mod==Modules.Lock?"TargetMark":mod==Modules.Frames?"Fan":"Scroll",
+                           mod==Modules.Hits?41:43,mod==Modules.Hits);
             icon.Margin=new Thickness(10,0,0,0);Cell(row,icon,0);
-            var title=Text(mod.Name,40);
+            var title=Text(mod.Name,33);
+            if(mod==Modules.Frames)holder.ToolTip="xueguantou 制作 · R26 普通版。由管理器或 Steam 启动，保留原版开场。";
+            if(mod==Modules.Lock)holder.ToolTip="R3 选定或取消目标，轻点 LB 对正，站定长按 LB 鬼祓。";
+            if(mod==Modules.Sword)holder.ToolTip="太刀 0.9.6 需要自由锁定 1.0.2。安装或更新太刀时会一并准备前置。";
             title.Margin=new Thickness(2,0,0,3);
             Cell(row,title,1);
             var ver=Text(model.Version,31);
@@ -103,7 +107,7 @@ namespace KiwamiManager {
                 mark.Margin=new Thickness(0,0,13,0);
                 state.Children.Add(mark);
             }
-            var stateLabel=Text(model.Status,33);
+            var stateLabel=Text(model.Status,31);
             stateLabel.Margin=new Thickness(0,0,0,2);
             if(model.State!=State.On)stateLabel.Foreground=Ink(model.State==State.Unknown?"#992A13":"#74512E");
             state.Children.Add(stateLabel);
@@ -120,7 +124,7 @@ namespace KiwamiManager {
                 model.State==State.NoGame?"定位":String.IsNullOrEmpty(mod.Digest)?"待发布":"安装";
             action.IsEnabled=verb!="待发布";
             var content=new StackPanel{Orientation=Orientation.Horizontal};
-            content.Children.Add(Text(verb,32));
+            content.Children.Add(Text(verb,29));
             if(menu) content.Children.Add(new ShapePath{Data=Geometry.Parse("M 0,0 H 16 L 8,11 Z"),
                 VerticalAlignment=VerticalAlignment.Center,Fill=Ink("#42210C"),Margin=new Thickness(9,4,0,0)});
             action.Content=content;
@@ -143,6 +147,13 @@ namespace KiwamiManager {
         }
         void Toggle(Entry item) {
             var op=item.State==State.Hidden?ActionKind.Show:item.State==State.On?ActionKind.Disable:ActionKind.Enable;
+            if(item.Mod==Modules.Sword && !item.CanUpdate && op==ActionKind.Enable){
+                var camera=Modules.Read(GameRoot,Modules.Lock);
+                if(camera.State==State.Empty){
+                    Ask("太刀需要自由锁定","安装",()=>PickFor(Modules.Lock),"前置已卸载。请先安装自由锁定，再启用太刀。");
+                    return;
+                }
+            }
             Do(item.Mod,op);
         }
         void MenuAction(string label,Action click) {
@@ -173,6 +184,7 @@ namespace KiwamiManager {
                 MenuAction(item.State==State.On?"停用":item.State==State.Hidden?"显示跳字":"启用",()=>Toggle(item));
                 MenuAction("检查",()=>Do(mod,ActionKind.Check));
                 if(mod.Settings!=null)MenuAction("设置",()=>Edit(mod));
+                if(mod==Modules.Frames)MenuAction("补丁原页",()=>OpenFrames(false));
                 if(mod==Modules.Sword && Modules.Sword.HasGuide(GameRoot))
                     MenuAction("连携时机",OpenSwordGuide);
                 if(item.CanUpdate)MenuAction("更新",()=>PickFor(mod));
@@ -184,7 +196,7 @@ namespace KiwamiManager {
             if(Directory.Exists(dir)) MenuAction("模组目录",()=>Explore(dir));
             else MenuAction("游戏目录",()=>Explore(GameRoot));
             if(item.Installed)MenuAction("卸载",()=>Ask("卸载"+mod.Name+"？","卸载",()=>Do(mod,ActionKind.Remove)));
-            OpenMenu(560,133+row*97-ListArea.VerticalOffset,row);
+            OpenMenu(560,130+row*RowHeight-ListArea.VerticalOffset,row);
         }
         void Dismiss() {
             if(Busy)return;
@@ -279,7 +291,23 @@ namespace KiwamiManager {
             ChooseGame();return false;
         }
         void Import(object sender,RoutedEventArgs e){if(EnsureRoot())PickFor(null);}
+        void OpenFrames(bool zip) {
+            try { Process.Start(new ProcessStartInfo(zip?FramesModule.Download:FramesModule.Source){UseShellExecute=true}); }
+            catch(Exception ex){Notice("无法打开浏览器",ex.Message);}
+        }
         void PickFor(Module mod){
+            if(mod==Modules.Frames && Packages.Locate(mod)==null) {
+                Options.Children.Clear();
+                MenuAction("下载原包",()=>OpenFrames(true));
+                MenuAction("选择 ZIP",()=>ChooseArchive(mod));
+                MenuAction("补丁原页",()=>OpenFrames(false));
+                int row=Array.IndexOf(Modules.All,mod);
+                OpenMenu(560,130+row*RowHeight-ListArea.VerticalOffset,row);
+                return;
+            }
+            ChooseArchive(mod);
+        }
+        void ChooseArchive(Module mod){
             if(mod!=null){
                 string local=Packages.Locate(mod);
                 if(local!=null){ImportFile(local,mod);return;}
@@ -297,7 +325,17 @@ namespace KiwamiManager {
                 Game.Require(current.State==State.Empty || current.CanUpdate,"已存在同名模组，请先检查安装状态。");
                 var action=current.CanUpdate?ActionKind.Update:ActionKind.Install;
                 string verb=current.CanUpdate?"更新":"安装";
-                Ask(verb+mod.Name+" "+mod.Version+"？",verb,()=>Do(mod,action,path),GameRoot);
+                if(mod==Modules.Lock && (Modules.Sword.HasLegacyProxy(GameRoot) || Modules.Read(GameRoot,Modules.Sword).CanUpdate)){
+                    Ask("请先更新太刀","更新",()=>PickFor(Modules.Sword),"更新太刀时会一并安装或更新自由锁定，保留原有启用状态。");
+                    return;
+                }
+                string note=mod==Modules.Frames?"xueguantou 制作，保留原版开场。\n用管理器或已关联的 Steam 入口启动。":GameRoot;
+                if(mod==Modules.Sword && Modules.Read(GameRoot,Modules.Lock).CanUpdate){
+                    note="会同时更新自由锁定至 "+Modules.Lock.Version+"，保留太刀设置。";
+                }else if(mod==Modules.Sword && Modules.Read(GameRoot,Modules.Lock).State!=State.On){
+                    note=current.State==State.Off?"同时准备自由锁定，保留太刀的停用状态。":"同时安装或启用前置「自由锁定」。";
+                }
+                Ask(verb+mod.Name+" "+mod.Version+"？",verb,()=>Do(mod,action,path),note);
             }catch(Exception e){ Notice("无法导入",e.Message); }
         }
         void OnDrag(object sender,DragEventArgs e){

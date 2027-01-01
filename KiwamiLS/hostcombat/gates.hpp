@@ -13,13 +13,29 @@ enum class PlayGate : unsigned {
 inline bool runningMenu(int index,unsigned flags) noexcept {
     return index==0 && (flags&0x852u)==0x40u;
 }
-inline PlayGate playGate(Image m,Address actor,bool allowMenu=false,bool simulate=false) noexcept {
+// Camera accepts weapon actors after an additional exact vtable check.
+inline bool battleFrame(Image m,Address table) noexcept {
+    if(!m)return false;
+    if(m.matches(table,m.type->CBattleFrame))return true;
+    // R26 copies the game's frame dispatch table to present an extra image.
+    // Only the two rendering slots change. All combat ownership checks below
+    // still use the game's own objects, including the offline mission gate.
+    if(!m.renderR26 || table!=m.renderR26+0x182d0)return false;
+    const auto stock=m.at(m.type->CBattleFrame);
+    if(!stock)return false;
+    for(int i=0;i<18;++i){
+        const auto expected=i==3?m.renderR26+0x2810:i==4?m.renderR26+0x3dd0:ref(stock,8*i);
+        if(!expected||ref(table,8*i)!=expected)return false;
+    }
+    return true;
+}
+inline PlayGate checkedGate(Image m,Address actor,bool allowMenu,bool simulate,Address expected) noexcept {
     if(!m || m.type->timestamp!=0x5608987e || m.type->image_size!=0x922000) return PlayGate::Build;
     const auto& t=*m.type;
     const Address scene=ref(m.at(0x8473d8));
     if(!m.matches(ref(scene),t.CBattleMain) || read<int>(scene+8,-1)!=7) return PlayGate::Scene;
     const Address frame=ref(scene,0x30),menu=ref(frame,0x28);
-    if(!m.matches(ref(frame),t.CBattleFrame) ||
+    if(!battleFrame(m,ref(frame)) ||
        !m.matches(ref(menu),t.CBattlePauseWin)) return PlayGate::Frame;
     const Address mission=ref(m.at(0x798b60)),state=ref(m.at(0x798ad8));
     // The native damage/reaction path uses the first byte to branch to
@@ -37,7 +53,11 @@ inline PlayGate playGate(Image m,Address actor,bool allowMenu=false,bool simulat
        !m.matches(ref(mgr,0x480),t.CActUnitLinkList)) return PlayGate::Camp;
     const Address allies=ref(m.at(0x798b18));
     if(!m.matches(ref(allies),t.CUnitAllyManager)) return PlayGate::Party;
-    if(!actor || !m.tachi(ref(actor)) || read<int>(actor+0x178,-1)!=1) return PlayGate::Player;
+    if(!actor || !expected || ref(actor)!=expected) return PlayGate::Player;
+    const auto weapon=read<int>(actor+0x178,-1);
+    // The lock controller checks a whitelist of player vtables before
+    // calling this gate. The sword adapter still accepts only type 1.
+    if(m.matches(expected,t.CActUnitPlayerTachi)?weapon!=1:(weapon<2||weapon>9))return PlayGate::Player;
     Address slots[4]{};
     bool local=false;
     for(unsigned i=0;i<4;++i) {
@@ -72,6 +92,9 @@ inline PlayGate playGate(Image m,Address actor,bool allowMenu=false,bool simulat
     if(!linked) return PlayGate::Player;
     if(!allowMenu && menuUp && !(simulate&&runningMenu(page,flags))) return PlayGate::Menu;
     return PlayGate::Ready;
+}
+inline PlayGate playGate(Image m,Address actor,bool allowMenu=false,bool simulate=false) noexcept {
+    return m ? checkedGate(m,actor,allowMenu,simulate,m.at(m.type->CActUnitPlayerTachi)) : PlayGate::Build;
 }
 inline bool soloTick(Image m,Address actor) noexcept {
     return playGate(m,actor,false,true)==PlayGate::Ready;

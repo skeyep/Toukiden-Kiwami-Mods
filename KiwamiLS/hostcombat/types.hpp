@@ -5,9 +5,12 @@
 namespace tkls::host {
 using Address=std::uintptr_t;
 
+// Re-identification is also used by native hand-offs and hit dispatch.
+inline Address verifiedPresentationModule=0;
 struct Image {
     Address base=0;
     const TypeMap* type=nullptr;
+    Address renderR26=0; // Set only for the verified original TW60 R26 module.
     constexpr explicit operator bool() const noexcept { return base && type; }
     constexpr Address at(std::uint32_t rva) const noexcept {
         return bool(*this) && rva && rva < type->image_size ? base + rva : 0;
@@ -41,7 +44,7 @@ inline Image identify(Address base) noexcept {
     if (read<std::uint32_t>(nt)!=0x4550 || read<std::uint16_t>(nt+4)!=0x8664 || read<std::uint16_t>(nt+24)!=0x20b) return {};
     const auto t=lookup_types(read<std::uint32_t>(nt+8),read<std::uint32_t>(nt+24+56));
     if(!t) return {};
-    Image module{base,t};
+    Image module{base,t,verifiedPresentationModule};
     const auto vt=module.at(t->CActUnitPlayerTachi);
     if(ref(vt)!=base+0x8b250 || ref(vt,161*8)!=base+0x855f0 || ref(vt,162*8)!=base+0x855f0) return {};
     return module;
