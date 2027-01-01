@@ -1,8 +1,8 @@
 # 讨鬼传 极 · 太刀
 
-**0.9.6 单人测试版**　Windows x64 · Steam 繁体中文程序 Build 791838 · 离线单人任务
+**0.9.7 单人测试版**　Windows x64 · Steam 繁体中文程序 Build 791838 · 离线单人任务
 
-本版需要 **自由锁定 1.0.2**，安装包已包含。装备太刀后，按 **X** 直接出原式速攻击，按 **Y** 或 **B** 走《荒野》刀法，按住 **RB** 切换原式。打开任务菜单，按 **RT** 或 **F1** 查阅七页指南。
+本版需要 **自由锁定 1.0.3**，安装包已包含。装备太刀后，按 **X** 直接出原式速攻击，按 **Y** 或 **B** 走《荒野》刀法，按住 **RB** 切换原式。打开任务菜单，按 **RT** 或 **F1** 查阅七页指南。
 
 ## 先试这三组连携
 
@@ -11,7 +11,7 @@
 | 手柄 | 实际出刀 |
 | --- | --- |
 | **X → B → X → B** | 速攻击Ⅰ → 突刺 → 速攻击Ⅱ → 上挑斩 |
-| **X → Y → X → Y** | 速攻击Ⅰ → 直斩 → 速攻击Ⅱ → 逆袈裟斩 |
+| **X → Y → X → Y** | 速攻击Ⅰ → 逆袈裟斩 → 速攻击Ⅱ → 逆袈裟斩 |
 | **X+A → RT** | 翻身斩 → 气刃踏步斩。X 和 A 一起按，无须按 RB |
 
 **翻身斩** 和 **袈裟斩** 转入《荒野》时可接相同的刀法。想留在原式，翻身斩后可以按 X 接速攻击Ⅰ，或按住 RB 和 Y 蓄力。想让袈裟斩接原式终段，在 Y+B 后按 X 接速攻击Ⅳ，或按 RB+Y 接强攻击Ⅲ。向左、向右的袈裟斩也一样。
@@ -23,14 +23,18 @@
 - **鬼千切**　原作武器槽满后，靠近目标，按住 RB 同按 Y 和 B。武器槽与练气、刃色分开计算。要使出鬼千切·极，还需共斗槽满足条件，并靠近可协力的同伴。
 - **集中突刺**　按住 LT 查看部位，对准破损处再按 RB。先按 LT，避免把 RB 识别成起跑。普通部位可以受伤，只有符合破损条件的目标才会引出后续攻击。从突刺到派生收势，每碰到一个能破坏的新伤口升一刃，最高红刃。同一伤口反复命中只算一次。刀尖要碰到伤口才有第二次突刺伤害。太刀教学的训练靶剩余体力不高于四分之三时，按住 LT 可看见一个练习伤口。
 
-多伤口时的旋转追击暂用三段，每段基础动作值 10，取自单伤口追击。多伤口的原始伤害参数尚未核实。
+**集中突刺命中后**　刀身和刀尖各判定一次，接一刀回带，再往选定的方向斩两次。向前或不推摇杆向前收势，向左、向右或向后推，用对应方向收势。多处破损也走这套动作。前段没有刺到伤口就没有追击。
+
+**伤口破坏**　首次破伤后经过 18 个动作步结算。每只鬼分别计数，第一处以 30、第二处以 50、第三处以 80 为基准。后续新破损不再等待。大型鬼按最大体力换算，并交给本作的伤害判定。部位防御、硬壳和教学靶保底会影响实际扣血。破伤不会重复加刀伤或升刃。
+
+**动作值调整**　荒野路线的斩击、气刃突刺与居合追伤提高约 20%。登龙起跳、气刃兜割、练气解放无双斩、原式和破伤奖励保持各自倍率。在 `settings.ini` 的 `[Combat]` 下写入 `WildDamagePercent=100` 可用原倍率。旧配置不必修改，缺省为 120。
 
 ## 安装与还原
 
-1. 退出游戏和启动器。用 **模组管理器 1.3.2** 时，选择太刀一行的「安装」或「管理 → 更新」，即可一并安装前置。也可按下面的步骤手动安装。
+1. 退出游戏和启动器。用 **模组管理器 1.3.3** 时，选择太刀一行的「安装」或「管理 → 更新」，即可一并安装前置。也可按下面的步骤手动安装。
 2. 将完整压缩包解压到游戏目录外，保留 `data` 和 `requires` 两个目录。双击 **安装太刀.cmd**，也可把游戏目录或 `ToukidenKiwami_tw.exe` 拖到这个脚本上。
 3. 照常从 Steam 选择繁体中文进入，装了简中可继续使用简中入口。在大和处选择太刀教学，或装备太刀进入单人任务。
-4. 0.9.0 至 0.9.5 可直接升级。0.9.4 和 0.9.5 会同时更新自由锁定。更早的版本会拆分共用入口。升级保留修改过的太刀设置和停用状态。如果 `dinput8.dll` 属于别的插件，安装会停止并保留原文件。
+4. 0.9.0 至 0.9.6 可直接升级。0.9.4 至 0.9.6 会同时更新自由锁定。更早的版本会拆分共用入口。升级保留修改过的太刀设置和停用状态。如果 `dinput8.dll` 属于别的插件，安装会停止并保留原文件。
 
 战斗中按 **F8** 可在本次游戏切换太刀刀法。通过管理器开启 60 帧补丁时改按 **F7**，独立的自由锁定继续生效。要长期停用、启用、检查或卸载，先退出游戏。打开游戏目录下的 `KiwamiLS\tools`，双击对应入口。
 
@@ -81,7 +85,7 @@
 
 **残心解放的收势**　残心持续消耗气力，两种刀法命中都可留下刀伤。开启时每秒约回 6.67 练气。长按 B 开启影残心，每秒约回 13.33，与居合拔刀斩的回气取较快一种。普通解放从 F64 起、跨步解放从末段 F96 起，右上角会用空心圆提示 **Y** 和 **RT** 可以预输入。刀伤结算完自动进入特殊纳刀。可以继续按住 RB，无需再按 RT+A。按 **Y** 接居合拔刀斩，按 **RT** 接居合拔刀气刃斩。不出招时沿用特殊纳刀的等待时间，约 4.5 秒后收势。
 
-**两种刀法都能垫刀**　右上角出现对应招名后，可用 RT+A 纳刀、RT+B 见切、RT+Y 气刃突刺。三组都能加按 RB，预输入和衔接时机相同。按住 RB 也不会延长窗口。要从速攻击接《荒野》的直斩、突刺，则松开 RB 再按 Y 或 B。
+**两种刀法都能垫刀**　右上角出现对应招名后，可用 RT+A 纳刀、RT+B 见切、RT+Y 气刃突刺。三组都能加按 RB，预输入和衔接时机相同。按住 RB 也不会延长窗口。非红刃时，速攻击或强攻击后松开 RB 按 Y，直接接逆袈裟斩。B 仍按进度接突刺或上挑斩。
 
 **原式积累练气**　速攻击四段分别加 23、23、24、30。强攻击三段加 26、30、35。真空斩加 40，速追击加 30，强追击加 35。翻身斩加 20，解放加 23，跨步斩和解放分开算。鬼千切加 50。数值按混合刀法设定。挥空不加，同一段打到多个部位只算一次。
 
@@ -96,7 +100,7 @@
 | 同伴指令 | 先按 LB 再按 LT | 右 Shift |
 | 任务菜单、太刀指南 | Menu → RT | Tab → F1 |
 
-R3 选中后保留游戏原生标记，镜头始终由右摇杆控制。轻点 LB 在松开时朝目标对正一次，随后仍可自由环顾。没有选定时，先找 RB 暂选的鬼，再找同区的大型鬼和小鬼。没有合适的目标时按原作复位。站定长按 LB 约 0.2 秒开始鬼祓，按住和松开都不转镜头。LB 加面键直接使用右下角对应技能，无需等鬼祓动作开始。原来的左摇杆按键仍可辅助鬼祓。
+R3 选中后保留游戏原生标记，镜头始终由右摇杆控制。轻点 LB 在松开时朝目标对正一次，随后仍可自由环顾。摇杆持续前推时会随镜头改向，无须先松手。持刀跑动时画圈保持直跑姿势。没有选定时，先找 RB 暂选的鬼，再找同区的大型鬼和小鬼。没有合适的目标时按原作复位。站定长按 LB 约 0.2 秒开始鬼祓，按住和松开都不转镜头。LB 加面键直接使用右下角对应技能，无需等鬼祓动作开始。原来的左摇杆按键仍可辅助鬼祓。
 
 按住 LT 只查看部位，不开启全屏滤色或鬼眼图标。用 View 切换完整鬼眼。菜单里的指南用方向键左右翻页，按 A、B 或 Esc 返回。退出菜单后松开原先按住的移动键或摇杆再移动。
 
@@ -147,7 +151,7 @@ R3 选中后保留游戏原生标记，镜头始终由右摇杆控制。轻点 L
 | 突刺 | B 突刺 → B 上挑斩。攻击后推左或右并按 Y+B，侧移袈裟斩 |
 | 升刃 | 练气足够时，RT 气刃斩Ⅰ → RT Ⅱ → RT Ⅲ → RT 气刃大回旋斩。最后一刀命中升刃 |
 | 蓄力 | 按住 RT → 看右上角松开 RT 后的招式。蓄足后松开，接气刃大回旋斩 |
-| 见切 | 攻击后 RT+B → 避开来袭并使回斩命中 → RT 大回旋。空练气的普通见切只能短暂避伤 |
+| 见切 | 攻击后 RT+B → 避开来袭并使回斩命中 → 轻点 RT 大回旋。红刃见切未成功时轻点 RT 出气刃踏步斩。回斩落空可按住 RT 蓄力，蓄满再松开出大回旋。空练气的普通见切只能短暂避伤 |
 | 拔刀 | 攻击后 RT+A → Y 居合拔刀斩，或 RT 居合拔刀气刃斩。后者迎击成功并命中可升刃 |
 | 兜割 | 有刃色时 RT+Y 突刺命中 → 起跳 → 再按 Y 或 RT 提前下劈，或等自然落地。提前空中收刀按 X、RB 或 A，可保留刃色 |
 | 解放 | 红刃起跳、兜割命中 → 落地再按 RT 接练气解放无双斩。追击取决于斩击是否命中目标 |
@@ -186,9 +190,9 @@ R3 选中后保留游戏原生标记，镜头始终由右摇杆控制。轻点 L
 | View / LongGrip | 1 | 任务中延长握柄 26 厘米，0 使用原握柄。刀刃与刀镡保持原样 |
 | Audio / Volume | 68 | 太刀附加音效的音量 |
 
-**60 帧补丁**　可选用 xueguantou 的 [R26 普通版](https://github.com/xueguantou/toukiden-kiwami-tw60/releases/tag/r26)。在管理器点「60 帧补丁 → 安装 → 下载原包」，将下载的 ZIP 拖回窗口。从管理器或已关联的 Steam 入口启动。请保留游戏目录里的自由锁定入口，不要把补丁里的同名文件覆盖进去。
+**60 帧补丁**　可选用 xueguantou 的 [R26 普通版](https://github.com/xueguantou/toukiden-kiwami-tw60/releases/tag/r26)。在管理器点「60 帧补丁 → 安装 → 下载原包」，将下载的 ZIP 拖回窗口。从管理器或已关联的 Steam 入口启动。请保留游戏目录里的自由锁定入口，不要把补丁里的同名文件覆盖进去。0.9.7 会在补帧上重画气刃槽和连携提示。输入、伤害和刃色时长仍按游戏步进结算。连续慢帧时，R26 会自动恢复原生帧率。确认已自动回退后，可在战斗稳定时按一次 F8 重新尝试。
 
-**已有管理器**　太刀 0.9.6 和自由锁定 1.0.2 配套管理器 1.3.2。沿用原启动方式时请先更新管理器。若移动了管理器目录，请重新复制 Steam 启动命令。回退到 0.9.5 或更早版本时，先卸载太刀和自由锁定，再使用原来的太刀完整包及配套管理器。
+**已有管理器**　太刀 0.9.7 和自由锁定 1.0.3 配套管理器 1.3.3。沿用原启动方式时请先更新管理器。若移动了管理器目录，请重新复制 Steam 启动命令。回退到 0.9.6 或更早版本时，先卸载太刀和自由锁定，再使用原来的太刀完整包及配套管理器。
 
 ### 适用范围
 
@@ -196,14 +200,14 @@ R3 选中后保留游戏原生标记，镜头始终由右摇杆控制。轻点 L
 
 ## English
 
-**KiwamiLS 0.9.6** is a Long Sword mod for the Traditional Chinese Steam executable, build 791838 on Windows x64. Use offline in single-player missions.
+**KiwamiLS 0.9.7** is a Long Sword mod for the Traditional Chinese Steam executable, build 791838 on Windows x64. Use offline in single-player missions.
 
-Exit the game and launcher. Extract the entire archive outside the game folder, including `data` and `requires`. Run **安装太刀.cmd** or drop the game folder onto it. This installs the required KiwamiLock 1.0.2. Use the Traditional Chinese executable or your existing Simplified Chinese launcher. The matching manager is 1.3.2.
+Exit the game and launcher. Extract the entire archive outside the game folder, including `data` and `requires`. Run **安装太刀.cmd** or drop the game folder onto it. This installs the required KiwamiLock 1.0.3. Use the Traditional Chinese executable or your existing Simplified Chinese launcher. The matching manager is 1.3.3.
 
 Open the mission menu with Menu or Tab, then press RT or F1. Click the right stick to select or clear a target without turning the camera. Tap LB to face the marked target once. Hold LB while stationary to purify, or combine LB with a face button for Mitama skills. Hold LT to see part status, then press RB for Focus Strike.
 
 Use Y or B for basic attacks, hold RT to charge, and follow an attack with RT+B for Foresight Slash or RT+A for Special Sheathe. Draw from the stance with Y or RT. Press RT+Y to thrust. After launch, press Y or RT again for an early cut, or wait for automatic descent. Sheathe before the cut with X, RB or A to keep the aura level. Follow a successful red-aura Helm Breaker with RT for Spirit Release Slash.
 
-Press X for a native light attack. X → B → X → B carries both chains forward. Press X+A together for the native flip, then RT for Spirit Step Slash. Follow Fade Slash with X or RB+Y for the native light or heavy finisher. Hold RB for native actions such as Y for a heavy attack and B for the wound stance. Zanshin refills the Spirit Gauge over time. Shadow Zanshin doubles the rate. Both releases flow into Special Sheathe automatically. Keep holding RB and press Y or RT to draw. Attacks from either style can lead into RT+A, RT+B or RT+Y with RB held or released. Focus Strike grants one level per distinct wound opened through the follow-through, up to red. For Destroyer, fill the original Weapon Gauge and hold RB while pressing Y+B together. Use RT+Y to finish the final training objective. [Open the offline input chart](manual/timing.html) to follow both styles and compare red and non-red commands. With red aura, draw on the move with Y for Crimson Slash I. Press Y again for Crimson Slash II. A stationary Y draws the weapon. When your weapon is drawn, press Y after Spirit Blade I, II or III to switch to Crimson Slash I. Tap RT to continue the spirit combo or hold RT to charge.
+Press X for a native light attack. Outside red, Y after a native light or heavy attack goes directly to the reverse slash. If the Foresight return misses, hold RT to charge and release at full charge. X → B → X → B carries both chains forward. Press X+A together for the native flip, then RT for Spirit Step Slash. Follow Fade Slash with X or RB+Y for the native light or heavy finisher. Hold RB for native actions such as Y for a heavy attack and B for the wound stance. Zanshin refills the Spirit Gauge over time. Shadow Zanshin doubles the rate. Both releases flow into Special Sheathe automatically. Keep holding RB and press Y or RT to draw. Attacks from either style can lead into RT+A, RT+B or RT+Y with RB held or released. Focus Strike grants one level per distinct wound opened through the follow-through, up to red. For Destroyer, fill the original Weapon Gauge and hold RB while pressing Y+B together. Use RT+Y to finish the final training objective. [Open the offline input chart](manual/timing.html) to follow both styles and compare red and non-red commands. With red aura, draw on the move with Y for Crimson Slash I. Press Y again for Crimson Slash II. A stationary Y draws the weapon. When your weapon is drawn, press Y after Spirit Blade I, II or III to switch to Crimson Slash I. Tap RT to continue the spirit combo or hold RT to charge. Wilds attacks default to 120% except Helm Breaker and Spirit Release. Set `WildDamagePercent=100` in `[Combat]` to restore the original multiplier. Wound damage and native moves are separate.
 
 F8 toggles the mod for this session. Use F7 instead when launching with the optional R26 patch. Exit before using **检查太刀.cmd** (check), **停用太刀.cmd** (disable), **启用太刀.cmd** (enable) or **彻底卸载太刀.cmd** (uninstall, then Y) in `KiwamiLS\tools`. Customized settings are backed up to `%LOCALAPPDATA%\KiwamiLS-backups` on uninstall. Removing the sword leaves KiwamiLock active. Disable or remove the sword first, then KiwamiLock, to restore stock controls. Personal use only.

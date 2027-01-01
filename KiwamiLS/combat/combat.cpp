@@ -375,7 +375,7 @@ const wchar_t* moveName(int clip,int variant) noexcept {
     case 461:return L"左移集中突刺";
     case 462:return L"右移集中突刺";
     case 465:return L"集中追击";
-    case 466:return L"伤口破坏";
+    case 466:return L"集中突刺·无尽";
     case 467:return L"集中追击·前";
     case 468:return L"集中追击·左";
     case 469:return L"集中追击·右";
@@ -648,6 +648,10 @@ int Combat::factor(int clip,int rank) const noexcept {
     int k=options.auraDamage?auraRate(rank<0?entryAura:rank):1000;
     if(dryCharge&&clip==v.clip)k=(k*dryChargePercent+50)/100;
     if((clip==226||clip==290)&&v.countered)k=(k*13+5)/10;
+    // Apply once before final MV rounding. Native actions bypass this
+    // function. Helm Breaker and Spirit Release retain their own scaling.
+    if(clip>=195&&clip!=295&&!(clip>=232&&clip<=237))
+        k=(k*clamp(options.wildDamagePercent,50,200)+50)/100;
     if(!options.ascendance)return k;
     const bool boostOn=boostMode()&&v.boostFrames>0;
     if(boostMode()&&(clip==295||(clip>=232&&clip<=237))){
@@ -709,7 +713,29 @@ bool Combat::confirmDamage(const Damage& d) noexcept {
     gain(shellGain[d.shellSet]);
     return true;
 }
+void Combat::armWound(Token id,std::uint32_t joint) noexcept {
+    if(breakCount>=Capacity){++v.overflows;return;}
+    int ordinal=1;
+    for(int i=0;i<weakParts.count-1;++i)if(weakParts.entries[i].target==id)++ordinal;
+    breaks[breakCount++]={id,joint,ordinal,v.clip,v.epoch};
+    if(breakDelay<0)breakDelay=18; // wp03 _WeakPointBreakFirstDelayTime = 0.3 s
+    if(!breakDelay)deliverWounds(); // _WeaskPointBreakContinueDelayTime = 0
+}
+void Combat::deliverWounds() noexcept {
+    for(int i=0;i<breakCount;++i){
+        const auto& b=breaks[i];
+        // wp03weakpointbreakrate, normalized to the common RawScarVital
+        // of 100. The 3..10 keys interpolate 0.8 -> 1.0. The host maps
+        // this independent break damage onto a native enemy receipt.
+        const int n=clamp(b.ordinal,1,10);
+        const int points=n==1?30:n==2?50:80+(20*(n-3)+3)/7;
+        if(size==Queue){++v.overflows;break;}
+        queue[(head+size++)%Queue]={b.token,b.joint,points,b.clip,b.ordinal,0,b.epoch,points};
+    }
+    breakCount=0;
+}
 void Combat::delays() noexcept {
+    if(breakDelay>0&&!--breakDelay)deliverWounds();
     if(iaiQ.age>=0&&++iaiQ.age>=iaiDelay){
         // WP03_Shell rows 122..124 are independent of the base 7..9.
         constexpr int instantPulse[]={0,58,75,89};
@@ -842,14 +868,14 @@ bool Combat::confirmPoint(Token target,std::uint32_t joint) noexcept {
 void Combat::retryFocus(Token target) noexcept {
     // A missing native shape does not spend this phase. A submitted
     // strike, even if it paid only part durability, must never replay.
-    if(!target||v.phase<0||(!focusStart(v.clip)&&v.clip!=465&&v.clip!=466&&!focusEnd(v.clip)))return;
+    if(!target||v.phase<0||(!focusStart(v.clip)&&v.clip!=466&&!focusEnd(v.clip)))return;
     for(int n=0;n<seen.count;++n)if(seen.entries[n].target==target){
         seen.entries[n]=seen.entries[--seen.count];break;
     }
 }
 bool Combat::canClaimOpening(Token target,std::uint32_t joint) const noexcept {
     if(!acceptsOpening(target)||v.phase<0)return false;
-    if(!focusStart(v.clip)&&!((v.clip==465||v.clip==466||focusEnd(v.clip))&&focusHit&&v.woundConfirmed))return false;
+    if(!focusStart(v.clip)&&!((v.clip==466||focusEnd(v.clip))&&focusHit&&v.woundConfirmed))return false;
     const int shift=clamp(options.jointPartShift,0,31);
     for(int k=0;k<weakParts.count;++k){
         const auto& h=weakParts.entries[k];
@@ -865,9 +891,9 @@ int Combat::hit(Token target,std::uint32_t joint,bool weak) noexcept {
         weakParts.entries[weakParts.count++]=contact;
         ++weakCount;
         focusHit=v.woundConfirmed=true;
-        // 465 pays all contacts together on F125. The first mark in 466
-        // is already paid at F8, before the sweep. New ones pay once here.
-        if((focusEnd(i)||i==466||(i==465&&v.frame>=125))&&v.aura<3)raise();
+        // Initial wounds pay at the 466 strike. Later physical contacts
+        // grant one level each even if their enemy already took this cut.
+        if((focusEnd(i)||i==466)&&v.aura<3)raise();
     }
     if(!seen.add(contact,v.overflows))return -1;
     lastPassiveGain=300; // Also refreshes for attacks that give no spirit.
@@ -1033,8 +1059,9 @@ void Combat::enter(int i,float x,float z,int variant) noexcept {
         drawn.count=0;
         iaiQ.age=-1;
     }
-    if(i!=465&&i!=466&&!focusEnd(i)){
-        weakParts.count=weakCount=pointCount=0;focusMark={};pointPaid=false;
+    if(i!=466&&!focusEnd(i)){
+        if(!breakCount)breakDelay=-1;
+        registeredWounds=weakParts.count=weakCount=pointCount=0;focusMark={};pointPaid=false;
         focusHit=false;
     }
     buffered=single=frozen={};
@@ -1139,13 +1166,6 @@ void Combat::updatePhase() noexcept {
             if(v.variant==Pursuit)v.rawMv=p==0?60:120;
             if(v.variant==Dividing)v.rawMv=67;
             if(v.variant==Flurry)v.rawMv=10;
-            // Set 38 has three active windows but no resolved attack row.
-            // For this port's confirmed multi-wound route only, borrow
-            // the 466 break tick (39) once per window. Keep source tables raw.
-            if(i==465&&s.set==38&&!v.rawMv&&focusHit&&v.woundConfirmed&&weakCount>1){
-                const auto* cut=entry(466,options.useOverrides);
-                if(cut&&cut->phases&&strikes[cut->first].set==39)v.rawMv=strikes[cut->first].raw;
-            }
             if(i==295)v.releaseQuery=true;
             break;
         }
@@ -1386,7 +1406,9 @@ Suggestion Combat::holdCharge(float x,float z) const noexcept {
     if(downWas||exhaustedNow||sheath(v.clip)||charge(v.clip)||airborneNow||slidingNow||(!v.clip&&stowed)||roundStored(v.clip,v.frame))return {};
     // The originating move owns the hint. A held trigger may cross a
     // phase boundary, but must not be advertised through a different attack.
-    if((previous&RT)&&!rtArmed)return {};
+    const bool fromCounterChord=(v.clip==226||v.clip==290)&&!v.confirmed&&
+        (previous&(RT|B|Y|A|X))==(RT|B);
+    if((previous&RT)&&!rtArmed&&!fromCounterChord)return {};
     Combat p=*this;
     Input in{(previous&LT)|RT,axis(x),axis(z)};
     in.sheathed=stowed;
@@ -1692,6 +1714,15 @@ bool Combat::dispatch(const Request& r,int prior) noexcept {
             }
             if(v.confirmed)return spirit(x,z,4);
             if(r.pressedAt<50)return false;
+            // Preserve a held trigger across the first legal step. A tap
+            // still selects KIJIN_FRONT, and a release before F80 is stored.
+            if(!exhaustedNow&&rtArmed&&(previous&(RT|B|Y|A|X))==RT&&
+               (rtTime>1||r.pre||options.spiritLagFrames>0)){
+                if(rtTime>=clamp(options.chargeHoldFrames,1,180)){
+                    startCharge(x,z);return true;
+                }
+                if(v.frame+1<v.lastFrame){buffered=r;return true;}
+            }
             enter(214,x,z);return true;
         }
         if(i==252&&v.frame<145)return v.confirmed&&spirit(x,z,3);
@@ -2067,16 +2098,14 @@ void Combat::advance(Input in) noexcept {
         if(v.frame==80){releaseDebt=releaseCost;armRelease();}
     }
     if(focusStart(i)&&focusHit&&v.frame>=50){
-        enter(weakCount>1?465:466,in.x,in.z);
+        // Set 38/101 on the unused 465 has no matching RCOL. A second
+        // scar cannot change the motion or create an extra flurry.
+        enter(466,in.x,in.z);
         v.woundConfirmed=true;
         return;
     }
-    if(i==465&&v.frame==125){
-        for(int k=0;k<clamp(weakCount,1,3);++k)if(v.aura<3)raise();
-        gain(50);
-    }
     if(i==466&&v.frame==8){
-        if(weakCount>0&&v.aura<3)raise();
+        for(int k=0;k<weakCount&&v.aura<3;++k)raise();
         gain(50);
     }
     if(i==466&&v.frame>=84){
@@ -2164,6 +2193,8 @@ void Combat::sample(Input in,bool advancing) noexcept {
     const unsigned edge=held&~previous;
     const unsigned core=held&(RT|Y|B|A|X);
     const unsigned pressed=edge&core;
+    const bool fromCounterChord=(v.clip==226||v.clip==290)&&!v.confirmed&&
+        (previous&(RT|B|Y|A|X))==(RT|B);
     previous=held;
     exhaustedNow=in.exhausted;staminaNow=in.stamina;
     v.focus=(held&LT)!=0;
@@ -2244,7 +2275,7 @@ void Combat::sample(Input in,bool advancing) noexcept {
     // A leading trigger edge can arrive entirely inside hitstop. Arm it
     // immediately but count hold duration only on actual simulation ticks.
     if(core==RT){
-        if(edge&RT){rtArmed=true;rtTime=0;}
+        if((edge&RT)||fromCounterChord){rtArmed=true;rtTime=0;}
         if(advancing&&rtArmed&&rtTime<3600)++rtTime;
     }else{
         rtTime=0;
@@ -2322,6 +2353,12 @@ void Combat::sample(Input in,bool advancing) noexcept {
             startCharge(in.x,in.z);
             return;
         }
+        // A held RT can rescue a missed return from the first legal
+        // spirit cancel. It starts ordinary charge, never a free roundslash.
+        if((v.clip==226||v.clip==290)&&!v.confirmed&&
+           window(v.clip,v.frame,Track::Spirit,options.useOverrides).execute){
+            startCharge(in.x,in.z);return;
+        }
         if(v.clip==290&&v.confirmed&&boostMode()&&v.frame>=80){
             startCharge(in.x,in.z,true);return;
         }
@@ -2393,10 +2430,13 @@ bool Combat::fromStock(const Input& in) noexcept {
     sync(in.held);
     stowed=slidingNow=airborneNow=false;stage=0;v.focus=(in.held&LT)!=0;
     if(key==RT){rtArmed=true;rtTime=0;}
-    if(in.stockPrevious==202||((key==Y||key==B)&&in.stockPrevious))
-        return dispatch(req,in.stockPrevious);
+    // The native flip mirrors Fade Slash. For a normal hybrid exit the
+    // intervening native cut already supplies the setup for the reverse cut.
+    // Only thrusts and the red chain resume their previous Wilds cursor.
+    if(in.stockPrevious==202)return dispatch(req,202);
+    if(key==Y&&v.aura<3){enter(195,in.x,in.z);return true;}
+    if((key==Y||key==B)&&in.stockPrevious)return dispatch(req,in.stockPrevious);
     if(key==(RT|B)){enter(v.aura==3?290:226,in.x,in.z);return true;}
-    if(key==Y&&v.aura<3){enter(in.afterHeavy?195:201,in.x,in.z);return true;}
     if(key==B&&in.afterHeavy){enter(211,in.x,in.z);return true;}
     return dispatch(req);
 }

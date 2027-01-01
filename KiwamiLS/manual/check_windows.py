@@ -203,7 +203,7 @@ for heavy,rank,gauge,direction,*indexes in db['exits']:
     paths={L[ix][4]:L[ix][3] for ix in indexes}
     assert paths['B']==('突刺' if heavy in (0,211) else '上挑斩'),(heavy,paths)
     if direction==0:
-        target='逆袈裟斩' if heavy in (1,201) else '直斩' if heavy in (0,200) else '踏步斩'
+        target='踏步斩' if heavy==202 else '逆袈裟斩'
         if rank==3:target='赤刃斩Ⅱ' if heavy in (285,286,287) else '赤刃斩Ⅲ' if heavy==288 else '赤刃斩Ⅰ'
         assert paths['Y']==target,(heavy,paths,target)
     if heavy==202:assert paths['RT']=='气刃踏步斩' and paths['Y+B']=='突刺'

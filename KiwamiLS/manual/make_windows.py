@@ -75,7 +75,7 @@ def check(seq,spans):
 def valid(g):
     c,rank,gauge,hit,stage,variant,focus,direction,_=g
     if not c and hit and not focus:return False
-    if c in (234,236):return False
+    if c in (234,236,465):return False
     if 275<=c<=283 and hit:return False # charging itself has no hit, only the release does
     if c in (232,233,235,237) and rank<1:return False
     if c in (285,286,287,288,289,290,292,293,294) and rank!=3:return False
@@ -160,6 +160,7 @@ def build(file,dst,verify=False):
         if c in (64,65):name='翻滚接前跑' if c==64 else '翻滚接回身跑'
         if c in range(161,169): name+= ' · '+('俯卧' if c<165 else '仰卧')+('','','左','右')[(c-161)%4]
         if c==237:name='兜割落地 · '+('手动' if stage==6 else '自然')
+        if c==466:name+=' · 破伤'
         if c==317:name+=' · 踏入'
         if c==216:name+=' · 续斩'
         if 275<=c<=279 and stage:name+=' · 气刃'+'ⅠⅡⅢ'[stage-1]+'后'

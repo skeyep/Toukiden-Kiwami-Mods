@@ -166,46 +166,26 @@ int main(){
         }
         p.update(g(0),base+22);CHECK(!p.pendingCenter);
     }
-    // Same world-space heading under arbitrary camera rotation or wrap.
-    for(int t=0;t<64;++t)for(int a=-36;a<=36;++a){
-        auto raw=g(0,int(31200*std::sin(t*.13)),int(31200*std::cos(t*.13)));
-        Walk w;w.begin(raw,.73f);CHECK(w.active);
-        auto out=raw;float cam=.1f*a;w.correct(out,cam);
-        auto angle=[](const XINPUT_GAMEPAD& v,float yaw){return yaw-std::atan2(float(v.sThumbLX),float(v.sThumbLY));};
-        CHECK(std::abs(std::remainder(angle(raw,.73f)-angle(out,cam),6.2831853f))<.00005f);
-        // Focus already held, pressed mid-turn, then released. Keep walking
-        // in exactly the old world direction through the entire camera ease.
-        for(unsigned i=2;i<=12;i++){
-            out=raw;out.bLeftTrigger=i%3==1?0:255;
-            out.wButtons=i%2?RB:0;
-            const float ease=.73f+(cam-.73f)*i/12.f;
-            w.correct(out,ease,i);
-            CHECK(w.active);
-            CHECK(std::abs(std::remainder(angle(raw,.73f)-angle(out,ease),6.2831853f))<.00005f);
+    // Camera recenter is a one-shot request. A held stick, including
+    // repeated XInput polls and circular steering, must leave unchanged.
+    for(int sign:{-1,1})for(int samples:{12,19,29,60,83})for(int radius:{8400,15400,32766})
+    for(bool focused:{true,false})for(unsigned repeat:{1u,4u}){
+        Pad path{};
+        for(int j=-3;j<=samples*3;++j){
+            const float angle=sign*6.2831853f*std::max(0,j)/samples;
+            const auto flags=WORD(j==-2||j==-1?LB:j%samples==7?XINPUT_GAMEPAD_A:0);
+            auto raw=g(flags,int(radius*sinf(angle)),int(radius*cosf(angle)));
+            raw.bLeftTrigger=focused?255:0;
+            for(unsigned k=0;k<repeat;++k){
+                auto out=raw;
+                path.update(raw,42+j,focused);
+                path.standalone(out,42+j);
+                CHECK(out.sThumbLX==raw.sThumbLX&&out.sThumbLY==raw.sThumbLY);
+                CHECK(path.pendingCenter==(j==0&&k==0));
+                CHECK(!(out.wButtons&LB)&&!path.skill);
+                path.pendingCenter=false;
+            }
         }
-        auto idle=g(0);w.correct(idle,cam);CHECK(!w.active);
-        w.begin(raw,.2f);auto steer=g(0,raw.sThumbLY,-raw.sThumbLX);
-        w.correct(steer,cam);CHECK(!w.active);
-    }
-    // Several continuous turns after an LB recenter, including crossing
-    // +/-pi, repeated packets and a roll with the stick still held.
-    for(int sign:{-1,1})for(int samples:{12,19,29,60,83})for(float r:{8400.f,15400.f,32766.f})
-    for(int offset=-18;offset<=18;++offset){
-        const float entry=2.9f;
-        auto raw=g(0,0,int(r)); Walk w;w.begin(raw,entry,42);
-        for(int j=0;j<=samples*3;j++){
-            const float angle=sign*6.2831853f*j/samples;
-            const float yaw=std::remainder(entry+.172f*offset*std::min(1.f,j/8.f),6.2831853f);
-            raw=g(j%samples==7?XINPUT_GAMEPAD_A:0,int(r*sinf(angle)),int(r*cosf(angle)));
-            if(j%17<5)raw.bLeftTrigger=255;
-            auto out=raw;w.correct(out,yaw,j+42);
-            CHECK(w.active);
-            CHECK(fabsf(std::remainder(yaw-atan2f(float(out.sThumbLX),float(out.sThumbLY))-entry+angle,6.2831853f))<.00030f);
-            auto repeat=raw;w.correct(repeat,yaw,j+42);
-            CHECK(repeat.sThumbLX==out.sThumbLX&&repeat.sThumbLY==out.sThumbLY);
-        }
-        auto fresh=g(0,int(r),0);w.correct(fresh,entry,43+samples*3);
-        CHECK(!w.active);
     }
     std::printf("lock toggle, packet repetition, tap, hold, menu, skills, walk, targets, one-shot %u checks passed\n",checks);
 }

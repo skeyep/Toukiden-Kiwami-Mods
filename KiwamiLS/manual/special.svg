@@ -722,8 +722,8 @@ text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif}
 <text x="718.5" y="321" class="" font-size="22" font-weight="700" text-anchor="middle" fill="#fffefa">回斩命中后 RT</text>
 <text x="718.5" y="363" class="" font-size="27" font-weight="800" text-anchor="middle" fill="#281e1f">气刃大回旋斩</text>
 <polyline points="557,334 597.0,334.0" fill="none" stroke="#664929" stroke-width="7" stroke-linejoin="round"/><path d="M0 0L-20 -13V13Z" fill="#664929" transform="translate(608,334) rotate(0.0)"/>
-<text x="877" y="315" class="" font-size="22" font-weight="500" text-anchor="start" fill="#174779">普通见切需有练气才能反击。</text>
-<text x="877" y="349" class="" font-size="22" font-weight="500" text-anchor="start" fill="#174779">回斩打空时无法直出大回旋斩。</text>
+<text x="877" y="315" class="" font-size="22" font-weight="500" text-anchor="start" fill="#174779">红刃失手，点 RT 接气刃踏步斩。</text>
+<text x="877" y="349" class="" font-size="22" font-weight="500" text-anchor="start" fill="#174779">回斩落空可按住 RT，蓄满后松开。</text>
 <path d="M52 454H1385" stroke="#ab926b" stroke-width="1.4"/><path d="M54 429l19 -19 19 19 -19 19Z" fill="#af1e35"/>
 <text x="73" y="437" class="serif" font-size="21" font-weight="800" text-anchor="middle" fill="#fff8df">二</text>
 <text x="103" y="439" class="serif" font-size="31" font-weight="900" text-anchor="start" fill="#5c341f">特殊纳刀</text>
@@ -1534,7 +1534,7 @@ text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif}
 <rect x="342" y="408" width="213" height="86" rx="11" fill="#8fcae2"/>
 <rect x="347" y="414" width="203" height="32" rx="13" fill="#251f22"/>
 <text x="448.5" y="438" class="" font-size="22" font-weight="700" text-anchor="middle" fill="#fffefa">Y</text>
-<text x="448.5" y="480" class="" font-size="27" font-weight="800" text-anchor="middle" fill="#281e1f">直斩</text>
+<text x="448.5" y="480" class="" font-size="27" font-weight="800" text-anchor="middle" fill="#281e1f">逆袈裟斩</text>
 <polyline points="287,451 327.0,451.0" fill="none" stroke="#664929" stroke-width="7" stroke-linejoin="round"/><path d="M0 0L-20 -13V13Z" fill="#664929" transform="translate(338,451) rotate(0.0)"/>
 <rect x="612" y="408" width="213" height="86" rx="11" fill="#be293e"/>
 <path fill="#be293e" d="M590 417l13 34-13 34Z"/>
@@ -1550,7 +1550,7 @@ text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif}
 <text x="1123" y="430" class="" font-size="22" font-weight="500" text-anchor="start" fill="#174779">红刃时按 Y</text>
 <text x="1123" y="464" class="" font-size="22" font-weight="500" text-anchor="start" fill="#174779">切入赤刃斩。</text>
 <text x="69" y="539" class="" font-size="21" font-weight="500" text-anchor="start" fill="#174779">速Ⅰ从 F18 可预输入，F30 接攻击，F36 可翻滚。强Ⅰ从 F26 可预输入，F46 接攻击或回避。</text>
-<text x="69" y="573" class="" font-size="21" font-weight="500" text-anchor="start" fill="#174779">原式强攻击Ⅰ后松开 RB，按 Y 接逆袈裟斩。两种刀法后按 RT+A、RT+B、RT+Y 都可保持 RB。</text>
+<text x="69" y="573" class="" font-size="21" font-weight="500" text-anchor="start" fill="#174779">速、强攻击后松开 RB，按 Y 接逆袈裟斩。两种刀法后按 RT+A、RT+B、RT+Y 都可保持 RB。</text>
 <path d="M52 653H1385" stroke="#ab926b" stroke-width="1.4"/><path d="M54 628l19 -19 19 19 -19 19Z" fill="#af1e35"/>
 <text x="73" y="636" class="serif" font-size="21" font-weight="800" text-anchor="middle" fill="#fff8df">二</text>
 <text x="103" y="638" class="serif" font-size="31" font-weight="900" text-anchor="start" fill="#5c341f">翻身斩与袈裟斩</text>
@@ -2352,10 +2352,10 @@ text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif}
 <polyline points="884,318 949.0,318.0" fill="none" stroke="#174779" stroke-width="7" stroke-linejoin="round"/><path d="M0 0L-20 -13V13Z" fill="#174779" transform="translate(960,318) rotate(0.0)"/>
 <rect x="965" y="275" width="280" height="86" rx="11" fill="#8fcae2"/>
 <rect x="970" y="281" width="270" height="32" rx="13" fill="#251f22"/>
-<text x="1105.0" y="305" class="" font-size="22" font-weight="700" text-anchor="middle" fill="#fffefa">F84 前调整方向</text>
+<text x="1105.0" y="305" class="" font-size="22" font-weight="700" text-anchor="middle" fill="#fffefa">F84 按摇杆方向</text>
 <text x="1105.0" y="347" class="" font-size="27" font-weight="800" text-anchor="middle" fill="#281e1f">前、左、右、后</text>
-<text x="929" y="416" class="" font-size="21" font-weight="500" text-anchor="start" fill="#174779">收势再触及新的伤口也会升刃。</text>
-<text x="929" y="450" class="" font-size="21" font-weight="500" text-anchor="start" fill="#174779">最高红刃，仍可破坏多处。</text>
+<text x="929" y="416" class="" font-size="21" font-weight="500" text-anchor="start" fill="#174779">收势时再破伤口也能升刃。</text>
+<text x="929" y="450" class="" font-size="21" font-weight="500" text-anchor="start" fill="#174779">每处破伤单独结算，最多红刃。</text>
 <text x="69" y="434" class="" font-size="21" font-weight="500" text-anchor="start" fill="#664929">前段命中后，移开仍会追击原目标。</text>
 <text x="69" y="468" class="" font-size="21" font-weight="500" text-anchor="start" fill="#664929">从头挥空则没有追加伤害。</text>
 <path d="M52 568H1385" stroke="#ab926b" stroke-width="1.4"/><path d="M54 543l19 -19 19 19 -19 19Z" fill="#af1e35"/>

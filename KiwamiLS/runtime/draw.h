@@ -41,6 +41,10 @@ class Draw {
     std::vector<Vertex> data;
     static constexpr unsigned capacity=65536;
     bool unavailable=false;
+    struct Submitted {
+        IDXGISwapChain* target=nullptr; // identity only, never retain a back buffer
+        UINT frame=0,width=0,height=0,count=0;
+    } last;
     bool init(ID3D11Device* d){
         device=d;d->GetImmediateContext(&context);
         if(!font.init(d))return false;
@@ -118,13 +122,16 @@ float4 p(V x):SV_TARGET{
     }
     void vtx(Point p,Color c){data.push_back({p.x*(2.f/width)-1.f,1.f-p.y*(2.f/720.f),c});}
 public:
+    void invalidate(){last={};}
     void close(){
+        invalidate();
         native.close();font.close();context.Reset();commands.Reset();vertex.Reset();constants.Reset();vs.Reset();ps.Reset();
         layout.Reset();raster.Reset();depth.Reset();blend.Reset();screen.Reset();device.Reset();data.clear();
     }
     float width=1280.f;
     Matrix vp{};
     bool start(IDXGISwapChain* chain,Address p){
+        invalidate();
         if(!chain||unavailable||!p)return false;
         DXGI_SWAP_CHAIN_DESC desc{};if(FAILED(chain->GetDesc(&desc))||!desc.BufferDesc.Height)return false;
         if(!device){
@@ -139,16 +146,31 @@ public:
         hud.clock=float(api->frame%24000)/30.f; // Also animate with Gauge=0.
         data.clear();return true;
     }
-    void finish(IDXGISwapChain* swap){
-        if(data.empty()||!device||!swap||data.size()>capacity)return;
+    unsigned finish(IDXGISwapChain* swap,unsigned frame){
+        invalidate();
+        return submit(swap,frame,false);
+    }
+    unsigned replay(IDXGISwapChain* swap,unsigned frame){
+        if(last.target!=swap||last.frame!=frame||!last.count||last.count!=data.size())return 0;
+        return submit(swap,frame,true);
+    }
+private:
+    unsigned submit(IDXGISwapChain* swap,unsigned frame,bool reuse){
+        if(data.empty()||!device||!swap||data.size()>capacity)return 0;
         ComPtr<ID3D11Texture2D> back;ComPtr<ID3D11RenderTargetView> view;
-        if(FAILED(swap->GetBuffer(0,IID_PPV_ARGS(&back)))||FAILED(device->CreateRenderTargetView(back.Get(),nullptr,&view)))return;
+        if(FAILED(swap->GetBuffer(0,IID_PPV_ARGS(&back)))||FAILED(device->CreateRenderTargetView(back.Get(),nullptr,&view)))return 0;
         D3D11_TEXTURE2D_DESC tex{};back->GetDesc(&tex);
-        D3D11_MAPPED_SUBRESOURCE mapped{};
-        if(FAILED(commands->Map(vertex.Get(),0,D3D11_MAP_WRITE_DISCARD,0,&mapped)))return;
-        memcpy(mapped.pData,data.data(),data.size()*sizeof(Vertex));commands->Unmap(vertex.Get(),0);
-        if(FAILED(commands->Map(constants.Get(),0,D3D11_MAP_WRITE_DISCARD,0,&mapped)))return;
-        memcpy(mapped.pData,&hud,sizeof(hud));commands->Unmap(constants.Get(),0);
+        // R26 renders a fresh back buffer. Reuse only our private vertex
+        // and constant buffers. Rebind a fresh RTV, leave the host state intact.
+        if(reuse){
+            if(tex.Width!=last.width||tex.Height!=last.height)return 0;
+        }else{
+            D3D11_MAPPED_SUBRESOURCE mapped{};
+            if(FAILED(commands->Map(vertex.Get(),0,D3D11_MAP_WRITE_DISCARD,0,&mapped)))return 0;
+            memcpy(mapped.pData,data.data(),data.size()*sizeof(Vertex));commands->Unmap(vertex.Get(),0);
+            if(FAILED(commands->Map(constants.Get(),0,D3D11_MAP_WRITE_DISCARD,0,&mapped)))return 0;
+            memcpy(mapped.pData,&hud,sizeof(hud));commands->Unmap(constants.Get(),0);
+        }
         commands->PSSetConstantBuffers(0,1,constants.GetAddressOf());
         UINT stride=sizeof(Vertex),offset=0;
         D3D11_VIEWPORT viewport{0,0,float(tex.Width),float(tex.Height),0,1};
@@ -169,8 +191,12 @@ public:
             if(data.size()>lightEnd)commands->Draw(UINT(data.size())-lightEnd,lightEnd);
         }else commands->Draw(UINT(data.size()),0);
         ComPtr<ID3D11CommandList> list;
-        if(SUCCEEDED(commands->FinishCommandList(FALSE,&list)))context->ExecuteCommandList(list.Get(),TRUE);
+        if(FAILED(commands->FinishCommandList(FALSE,&list)))return 0;
+        context->ExecuteCommandList(list.Get(),TRUE);
+        if(!reuse)last={swap,frame,tex.Width,tex.Height,UINT(data.size())};
+        return last.count;
     }
+public:
     bool project(Vec3 p,Point& out)const{
         auto m=vp.m;
         float w=p.x*m[3]+p.y*m[7]+p.z*m[11]+m[15];

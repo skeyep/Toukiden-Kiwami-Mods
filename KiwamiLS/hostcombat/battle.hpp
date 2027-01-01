@@ -170,7 +170,7 @@ class BasicBattle {
         });
         return result;
     }
-    StrikeResult apply(const Target& t,const Contact& c,int mv,bool tryTraining,bool nativeAttackerStop,float partsBreakRate) noexcept {
+    StrikeResult apply(const Target& t,const Contact& c,int mv,bool tryTraining,bool nativeAttackerStop,float partsBreakRate,float woundMv=0.f) noexcept {
         StrikeResult result{};
         if(busy || !active() || !current(t) || mv<1 || mv>65535 || !position(c.point) ||
             !attackRow || stockStrike(player)!=attackRow ||
@@ -192,10 +192,10 @@ class BasicBattle {
         // The pinned plain row lacks the native Zanshin flag (bit 5).
         // Never duplicate a marked stock attack or the tutorial finisher.
         const auto art=byteAt(player,0x630);
-        const bool canMark=!owner && storesCut(art) && !(uintAt(init.row,0)&0x20) &&
+        const bool canMark=!owner && !woundMv && storesCut(art) && !(uintAt(init.row,0)&0x20) &&
             c.part<uintAt(t.status,0x22c) && byteAt(partDescriptor(t.data,c.shape),7)==c.part;
         result.hpBefore=int(uintAt(t.status,0x228));
-        result.scale=owner ? 1.f : float(mv)/float(wordAt(attackRow,0xe));
+        result.scale=owner ? 1.f : (woundMv>0.f?woundMv:float(mv))/float(wordAt(attackRow,0xe));
         const auto attackerUnit=ref(player,0x168);
         PartRequest part{};
         if(c.part<uintAt(t.status,0x22c)) {
@@ -614,6 +614,16 @@ public:
             return true;
         });
         return c;
+    }
+    // A wound is a separate damage event, with no second Zanshin inscription,
+    // attacker stop or charge. Re-resolve the joint in this physics batch.
+    StrikeResult breakWound(const Contact& contact,float motion) noexcept {
+        if(busy||!queue||!(motion>=1.f&&motion<=65535.f)||contact.sample!=sample)return {};
+        const Target* t=find(contact.token);
+        if(!t||t->actor!=contact.actor)return {};
+        const auto c=byJoint(*t,contact.joint,true);
+        if(!c||!c.hp||c.part!=contact.part)return {};
+        return apply(*t,c,1,false,false,1.f,motion);
     }
     StrikeResult strike(std::uint64_t token,U32 joint,int mv,bool nativeAttackerStop=false,float partsBreakRate=1.f) noexcept {
         if(busy || !queue) return {};

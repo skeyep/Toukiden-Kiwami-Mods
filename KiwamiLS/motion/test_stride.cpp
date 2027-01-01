@@ -1,5 +1,6 @@
 // Feed the real stride controller its local tracks without loading the game.
 #include "../runtime/stride.h"
+#include "../runtime/controls.h"
 #include <array>
 #include <cassert>
 #include <cmath>
@@ -62,6 +63,7 @@ void circle(int sign,int dt,int period,float power,bool aim){
     x.face=camera;
     for(int t=0;t<130;t+=dt)x.tick(camera,camera,power,aim,dt);
     int clips=0;
+    Sim straightRun=x;
     Vec3 origin=x.position;
     for(int t=0;t<period*3;t+=dt){
         const float wish=wrap(camera+sign*(2.f*Stride::pi*t/period));
@@ -77,13 +79,14 @@ void circle(int sign,int dt,int period,float power,bool aim){
         if(aim)assert(Stride::aimWalk(x.s.id)||Stride::aimStep(x.s.id));
         else{
             if(t)assert(sign*wrap(x.face-old)>0);
-            if(t>=4&&period<=240)assert(x.s.id==(sign==1?37:36));
-            if(period==480)assert(x.s.id==30);
+            straightRun.tick(camera,camera,power,false,dt);
+            assert(x.s.id==30&&x.s.frame==straightRun.s.frame);
+            assert(x.s.fraction==straightRun.s.fraction&&x.s.beat==straightRun.s.beat);
         }
         ++points;
     }
     if(!aim){
-        assert(clips==(period==480?0:1));
+        assert(clips==0);
         if(period%dt==0)assert(length(detail::sub(x.position,origin))<.04f);
     }
     const float end=x.face;
@@ -109,7 +112,8 @@ void reversal(int dt,float power){
         }
         assert(angleError(x.face,goal)<.001f);
     }
-    // A camera recenter changes only view when the caller holds world intent.
+    // A constant explicit world goal remains valid independently of the
+    // view. The physical stick is tested against the rotating view below.
     const float world=x.face;
     for(int t=0;t<36;t+=dt){
         float camera=wrap(world+5.f*t*deg);
@@ -125,12 +129,49 @@ void reversal(int dt,float power){
     x.tick(0,0,.245f,false,dt);
     assert(!x.s.moving()&&length(x.step)==0);
 }
-void bankContinuity(){
-    for(int id:{36,37})for(int i=0;i<50;++i){
-        const int arc=Stride::intoArc(id,i);
-        const int phase=Stride::fromArc(id,arc);
-        assert(std::min(abs(phase-i),50-abs(phase-i))<=1);
+void followCamera(){
+    const auto saved=*api;
+    int samples=0;
+    float worst=0;
+    for(int dt:{1,2})for(int turn:{-179,-90,90,179})for(bool focus:{false,true})
+    for(int direction:{-1,0,1})for(int magnitude:{11000,16384,32767})for(int lift:{-1,6}){
+        *api={};api->connected=true;
+        Controls controls;Sim x;
+        const float base=170.f*deg;
+        x.face=base;
+        for(int j=-48;j<94;++j){
+            const float theta=direction*6.f*deg*std::max(0,j-3);
+            const float view=wrap(base+turn*deg*std::clamp(float(j)/8,0.f,1.f));
+            auto& raw=api->pad.Gamepad;
+            api->frame=unsigned(j+60);
+            raw.wButtons=j==-2||j==-1?XINPUT_GAMEPAD_LEFT_SHOULDER:0;
+            raw.bLeftTrigger=focus?255:0;
+            raw.sThumbLX=SHORT(std::lround(magnitude*sinf(theta)));
+            raw.sThumbLY=SHORT(std::lround(magnitude*cosf(theta)));
+            if(lift>=0&&j==lift)raw.sThumbLX=raw.sThumbLY=0;
+            api->route.update(raw,api->frame,controls.focus);
+            if(j==0){assert(api->route.pendingCenter);api->route.pendingCenter=false;}
+            const auto cmd=controls.sampleAt(view,x.face);
+            const float expected=wrap(view-theta);
+            const float wish=wrap(x.face+atan2f(-cmd.x,cmd.z));
+            x.tick(view,wish,hypotf(cmd.x,cmd.z),focus,dt);
+            if(lift>=0&&j==lift){assert(length(x.step)==0);continue;}
+            if(j<0)continue;
+            const float err=angleError(tangent(x.step),expected);
+            worst=std::max(worst,err);
+            if(length(x.step)==0||err>=.01f){
+                std::fprintf(stderr,"dt %d turn %d LT %d dir %d mag %d lift %d j %d clip %d frame %d distance %.4f wish %.5f expected %.5f error %.5f\n",dt,turn,focus,direction,magnitude,lift,j,x.s.id,x.s.frame,length(x.step),wish,expected,err);
+                std::exit(2);
+            }
+            if(!focus)assert(x.s.id!=36&&x.s.id!=37);
+            if(!focus&&!direction&&j>=20)assert(angleError(x.face,expected)<.01f);
+            ++samples;
+        }
     }
+    *api=saved;
+    std::printf("PASS %d camera-relative travel samples, max error %.6f degrees, held, resumed, LT, circles and wrap\n",samples,worst);
+}
+void supportContinuity(){
     for(int id:{30,430,431,432,433,443,444,445,446}){
         const int end=Stride::aimStep(id)?85:int(bank.get(id)->frames.size())-1;
         for(int i=0;i<=end;++i)for(int to:{30,430,431,432,433}){
@@ -223,7 +264,7 @@ int main(){
                     circle(sign,dt,period,p,aim);
         }
     }
-    bankContinuity();rollGeometry();
+    supportContinuity();rollGeometry();followCamera();
     std::printf("PASS %d circle trials, %d polls, max heading %.6f, movement %.6f deg\n",
         circles,points,maxBody,maxPath);
     std::mt19937 rng{0x450};
@@ -237,6 +278,6 @@ int main(){
     }
     int count=0,ids=0;
     for(int n:hits){count+=n;ids+=n!=0;}
-    assert(ids==24);
+    assert(ids==22&&!hits[36]&&!hits[37]);
     std::printf("PASS %d calls over %d clips, peak random speed %.3f cm/tick\n",count,ids,free.maxSpeed);
 }

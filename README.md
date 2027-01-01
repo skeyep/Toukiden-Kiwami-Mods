@@ -1,8 +1,10 @@
 # 《讨鬼传 极》Mod 合集
 
-**[下载管理器完整版](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.3.2/KiwamiManager-1.3.2-Full.zip)**　·　[仅管理器](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.3.2/KiwamiManager-1.3.2.zip)　·　[太刀连携图和出招表](KiwamiLS/README.md)
+**[下载管理器完整版](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.3.3/KiwamiManager-1.3.3-Full.zip)**　·　[仅管理器](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.3.3/KiwamiManager-1.3.3.zip)　·　[太刀连携图和出招表](KiwamiLS/README.md)
 
 适用于 Windows 64 位 Steam 版《讨鬼传 极》（Build 791838）。太刀和自由锁定用于繁中程序的离线单人任务，可以和简中、跳字一起用。
+
+**太刀 0.9.7** 修复了 60 帧下气刃槽和连携提示闪烁。已有旧版的玩家请先换用管理器 1.3.3，再点「太刀 → 管理 → 更新」，自由锁定会一起升级。
 
 ## 第一次安装
 
@@ -10,7 +12,7 @@
 2. 点「太刀 → 安装」会一起装好自由锁定。简中和跳字按需选装。老版本点「管理 → 更新」。
 3. 点「启动游戏」，在大和处选太刀教学。打开任务菜单再按 **RT** 或 **F1** 可以翻指南。
 
-[![模组管理器 1.3.2](KiwamiManager/docs/window.jpg)](KiwamiManager/)
+[![模组管理器 1.3.3](KiwamiManager/docs/window.jpg)](KiwamiManager/)
 
 ## 残心解放接居合
 
@@ -24,8 +26,8 @@
 
 | 模组 | 安装包 | 用途 |
 | --- | --- | --- |
-| [太刀](KiwamiLS/) | [0.9.6，含自由锁定](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiLS-v0.9.6/KiwamiLS-0.9.6.zip) | 原式和荒野刀法混接，残心解放接居合 |
-| [自由锁定](KiwamiLS/lock/) | [1.0.2](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiLock-v1.0.2/KiwamiLock-1.0.2.zip) | 自由镜头、选定目标、鬼祓和御魂键位，可单独使用 |
+| [太刀](KiwamiLS/) | [0.9.7，含自由锁定](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiLS-v0.9.7/KiwamiLS-0.9.7.zip) | 原式和荒野刀法混接，残心解放接居合 |
+| [自由锁定](KiwamiLS/lock/) | [1.0.3](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiLock-v1.0.3/KiwamiLock-1.0.3.zip) | 自由镜头、选定目标、鬼祓和御魂键位，可单独使用 |
 | [伤害跳字](KiwamiHits/) | [1.0.4](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiHits-v1.0.4/KiwamiHits-1.0.4.zip) | 命中处的招式名、实际伤害和会心特效 |
 | [简体中文](KiwamiZH/) | [1.0.0](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiZH-v1.0.0/KiwamiZH-1.0.0-Steam-791838.zip) | 简中菜单、剧情与指引 |
 

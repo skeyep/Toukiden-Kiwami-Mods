@@ -16,7 +16,13 @@ static LSTATUS WINAPI qaRegOpen(HKEY key,LPCWSTR sub,DWORD opt,REGSAM r,PHKEY h)
         logLine("test open %ls",sub);
         auto r0=oldCreate(HKEY_CURRENT_USER,L"Software\\KlsQa-363130-20261231",0,nullptr,REG_OPTION_VOLATILE,KEY_READ|KEY_WRITE,nullptr,h,nullptr);
         if(!r0){
-            DWORD res=3,wm=1,m=0; RegSetValueExW(*h,L"Resolution",0,REG_DWORD,(BYTE*)&res,4);
+            DWORD res=3,wm=1,m=0;
+            char capture[8]={};
+            if(GetEnvironmentVariableA("KLS_CAPTURE_RES",capture,sizeof capture)>0){
+                const int id=atoi(capture);
+                if(id>=3&&id<=9)res=id;
+            }
+            RegSetValueExW(*h,L"Resolution",0,REG_DWORD,(BYTE*)&res,4);
             RegSetValueExW(*h,L"WindowMode",0,REG_DWORD,(BYTE*)&wm,4);
             RegSetValueExW(*h,L"MovieMode",0,REG_DWORD,(BYTE*)&m,4);
         }return r0;
@@ -130,7 +136,16 @@ static void qaCommand(){
     }
     if(remaining)--remaining;
 }
-static void qaCapture(IDXGISwapChain* sc){
+static char paired[96]{};
+static unsigned pairFrame=0;
+static void qaCapture(IDXGISwapChain* sc,bool extra=false){
+    if(!extra){
+        paired[0]=0;
+        if(!strncmp(pic,"pair_",5)&&strlen(pic)<63){
+            sprintf_s(paired,"%s_extra",pic);
+            pairFrame=state.frame;
+        }
+    }
     if(!pic[0])return;
     ID3D11Texture2D *buf=nullptr,*cpu=nullptr;
     if(FAILED(sc->GetBuffer(0,IID_PPV_ARGS(&buf))))return;
@@ -151,4 +166,14 @@ static void qaCapture(IDXGISwapChain* sc){
         cpu->Release();
     }
     c->Release();d->Release();buf->Release();pic[0]=0;
+}
+static void qaExtra(IDXGISwapChain* sc,unsigned submitted,unsigned seq){
+    const bool capture=pairFrame==state.frame&&paired[0];
+    static unsigned active=0;
+    if(seq<=10||seq%120==0||capture||(submitted&&++active<=5))
+        logLine("DISPLAY midpoint %u vertices %u pair %d",seq,submitted,capture);
+    if(capture&&strlen(paired)<sizeof(pic)){
+        strcpy_s(pic,paired);paired[0]=0;
+        qaCapture(sc,true);
+    }
 }

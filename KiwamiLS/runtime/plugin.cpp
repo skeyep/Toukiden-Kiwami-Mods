@@ -307,7 +307,24 @@ static bool delayed(kls::Combat& core,float yaw){
     kls::Damage d{};
     bool changed=false;
     while(core.pop(d)){
-        if(d.clip==295)wave.submit(d);
+        if(d.wound()){
+            const auto c=h.battle.attached(d.target,d.joint);
+            if(c&&c.hp&&c.token==d.target){
+                const bool boss=game.matches(ref(c.actor),game.type->CActUnitBoss);
+                const float value=WoundScale::value(d.mv,c.maxHp,boss);
+                const auto mv=h.wounds.motion(c.token,value);
+                const auto r=h.battle.breakWound(c,mv);
+                if(r.sent){
+                    fx.splash.contact(c,d.clip,8+d.phase,d.mv,0xff9943,true,false);
+                    sound.fracture(d);
+                }
+#ifdef KLS_QA
+                api->log("BREAK %d.%d target%llu part%u n%d base%d value%.1f mv%.2f sent%d hp%d->%d durability%d->%d mark%d",
+                    view.clip,view.frame,d.target,c.joint,d.phase,d.mv,value,mv,r.sent,r.hpBefore,r.hpAfter,
+                    r.partBefore,r.partAfter,r.inscribed);
+#endif
+            }
+        }else if(d.clip==295)wave.submit(d);
         else land(core,d,h.battle.locate(d.target,d.joint));
         changed=true;
     }
@@ -329,7 +346,8 @@ static bool contact(kls::Combat& core,Blade a,Blade b,float yaw){
     const auto initial=core.view();
     if(initial.phase>=0){
         const bool focusCut=(initial.clip>=460&&initial.clip<=462)||
-             (initial.clip>=465&&initial.clip<=469)||initial.clip==473;
+             (initial.clip>=466&&initial.clip<=469)||initial.clip==473;
+        if(initial.clip>=460&&initial.clip<=462)h.wounds.begin(initial.epoch);
         auto volume=kls::collision(initial);
         auto point=[](const Blade& blade,float length){
             return detail::lerp(blade.h,blade.t,length/bladeLength);
@@ -391,6 +409,7 @@ static bool contact(kls::Combat& core,Blade a,Blade b,float yaw){
                 auto r=finisher?h.battle.trainingFinisher(c,mv,false,initial.partsBreakRate):h.battle.strike(paidPart,mv,false,initial.partsBreakRate);
                 if(!r.sent&&focusCut)core.retryFocus(c.token);
                 if(r.sent){
+                    if(focusCut)h.wounds.observe(c.token,mv,r.hpBefore,r.hpAfter);
                     if(initial.clip==295)core.rememberReleaseCut(c.token,c.joint);
                     h.stop.trigger(initial);
                     const bool armor=r.partBefore>0&&r.hpBefore==r.hpAfter;
@@ -437,7 +456,10 @@ static bool contact(kls::Combat& core,Blade a,Blade b,float yaw){
                     initial.clip,initial.frame,initial.epoch,c.token,c.joint,value,result.sent,
                     result.hpBefore,result.hpAfter,result.partBefore,result.partAfter);
 #endif
-                if(result.sent&&core.confirmPoint(c.token,c.joint))changed=true;
+                if(result.sent&&core.confirmPoint(c.token,c.joint)){
+                    h.wounds.observe(c.token,value,result.hpBefore,result.hpAfter);
+                    changed=true;
+                }
                 break;
             }
         }
@@ -578,6 +600,7 @@ static void queue(Address q){
             }
         }
     };
+    if(ran&&h.enabled&&!h.paused&&!sound.pool.audible)sound.pool.focus(true);
     counterTrace.inspect(h,q,ran,[&](int index,kls::Token token){
         auto& c=h.at(index);
         if(!c.incoming(token,false)||!c.view().countered)return false;
@@ -699,7 +722,13 @@ static void queue(Address q){
     if(v.flashEvent!=lastFlash){lastFlash=v.flashEvent;if(lastFlash)camera.counter();}
     h.battle.end();
 }
+// Optional export for a lock adapter that understands R26. An older
+// adapter still calls the ABI 2 tick. Never run simulation to fill a frame.
+extern "C" __declspec(dllexport) unsigned KlsRedraw(KlsBridge* s){
+    return s&&s==api&&s->onPresent?fx.pen.replay(s->chain,s->frame):0;
+}
 static void tick(KlsBridge* s){
+    fx.pen.invalidate();
 #ifdef KLS_QA
     lab::AfterFrame capture{s};
 #endif
@@ -806,7 +835,7 @@ static void tick(KlsBridge* s){
             sight.paint(fx.pen,h);
         }
         guide.draw(fx.pen,h,v,fx.hints,fx.splash.visible);
-        fx.pen.finish(s->chain);
+        fx.pen.finish(s->chain,s->frame);
     }
 }
 static void stop(){

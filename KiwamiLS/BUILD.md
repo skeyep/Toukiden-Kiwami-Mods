@@ -1,6 +1,6 @@
 # 太刀与自由锁定的本地构建
 
-[太刀 0.9.6](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/tag/KiwamiLS-v0.9.6) · [自由锁定 1.0.2](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/tag/KiwamiLock-v1.0.2) · [操作和卸载](README.md)
+[太刀 0.9.7](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/tag/KiwamiLS-v0.9.7) · [自由锁定 1.0.3](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/tag/KiwamiLock-v1.0.3) · [操作和卸载](README.md)
 
 在 Windows x64 上使用 Visual Studio C++ x64 工具、Windows SDK、PowerShell 7 和 Python 3.14。先切换到 `KiwamiLS` 目录。
 
@@ -14,10 +14,10 @@
 
 ## 带数据的测试与打包
 
-取上方 0.9.6 太刀发布包，完整解压到空文件夹。将下面的示例路径换成解压出来的 `data` 目录。用原包的清单检查动作、音效与指南数据。请保留游戏目录和已安装的模组原样。
+取上方 0.9.7 太刀发布包，完整解压到空文件夹。将下面的示例路径换成解压出来的 `data` 目录。用原包的清单检查动作、音效与指南数据。请保留游戏目录和已安装的模组原样。
 
 ```powershell
-$data = 'D:\Mods\KiwamiLS-0.9.6\data'
+$data = 'D:\Mods\KiwamiLS-0.9.7\data'
 .\qa\test.ps1 -Data $data
 .\distribution\Package.ps1 -LockOnly -Archive
 .\distribution\Package.ps1 -Data $data -Archive

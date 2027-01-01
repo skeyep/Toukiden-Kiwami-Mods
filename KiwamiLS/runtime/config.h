@@ -16,6 +16,7 @@ struct Settings {
         auto& c=h.controls; auto& opt=h.core.options;
         enabled=on(L"Mod",L"Enabled");
         c.disabled=!enabled;
+        opt.wildDamagePercent=number(L"Combat",L"WildDamagePercent",120,50,200);
         longGrip=on(L"View",L"LongGrip");
         // Do not re-enable removed routes when upgrading a 0.9.2 ini.
         opt.ascendance=false;

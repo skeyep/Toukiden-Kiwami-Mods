@@ -256,11 +256,11 @@ class Lifecycle {
             string oldVersion=args[3],swordCfg=At(@"KiwamiLS\settings.ini");
             bool bothOff=args[4]=="bothOff";
             bool detached=args[4]=="detached"||bothOff, iniOff=args[4]=="disabled", altered=args[4]!="default";
-            bool separate=oldVersion=="0.9.4" || oldVersion=="0.9.5";
+            bool separate=oldVersion=="0.9.4" || oldVersion=="0.9.5" || oldVersion=="0.9.6";
             if(separate){
                 Require(Read(dir,Lock).CanUpdate && Read(dir,Lock).State==State.On,"paired lock not recognized");
                 MustFail(()=>Apply(dir,Lock,ActionKind.Update,Path.Combine(Path.GetDirectoryName(args[2]),Lock.Archive)));
-                Require(Read(dir,Sword).State==State.On && Read(dir,Lock).Version==(oldVersion=="0.9.5"?"1.0.1":"1.0.0"),"cross-version pair must be protected");
+                Require(Read(dir,Sword).State==State.On && Read(dir,Lock).Version==(oldVersion=="0.9.6"?"1.0.2":oldVersion=="0.9.5"?"1.0.1":"1.0.0"),"cross-version pair must be protected");
             }
             Require(entry.State==State.On && entry.Version==oldVersion && entry.CanUpdate,"Existing sword must be a known version.");
             if(altered){
@@ -303,7 +303,7 @@ class Lifecycle {
         if(args[1]=="lock-update"){
             bool off=args[3]=="off";
             var old=Read(dir,Lock);
-            Require(old.State==State.On && (old.Version=="1.0.0" || old.Version=="1.0.1") && old.CanUpdate,"old lock");
+            Require(old.State==State.On && (old.Version=="1.0.0" || old.Version=="1.0.1" || old.Version=="1.0.2") && old.CanUpdate,"old lock");
             if(off)Step(Lock,ActionKind.Disable,State.Off);
             Step(Lock,ActionKind.Update,off?State.Off:State.On,args[2]);
             if(off)Step(Lock,ActionKind.Enable,State.On);

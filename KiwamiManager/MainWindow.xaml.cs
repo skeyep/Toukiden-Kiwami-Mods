@@ -90,7 +90,7 @@ namespace KiwamiManager {
             var title=Text(mod.Name,33);
             if(mod==Modules.Frames)holder.ToolTip="xueguantou 制作 · R26 普通版。由管理器或 Steam 启动，保留原版开场。";
             if(mod==Modules.Lock)holder.ToolTip="R3 选定或取消目标，轻点 LB 对正，站定长按 LB 鬼祓。";
-            if(mod==Modules.Sword)holder.ToolTip="太刀 0.9.6 需要自由锁定 1.0.2。安装或更新太刀时会一并准备前置。";
+            if(mod==Modules.Sword)holder.ToolTip="太刀 0.9.7 需要自由锁定 1.0.3。安装或更新太刀时会一并准备前置。";
             title.Margin=new Thickness(2,0,0,3);
             Cell(row,title,1);
             var ver=Text(model.Version,31);

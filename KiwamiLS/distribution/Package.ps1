@@ -5,7 +5,7 @@ Set-StrictMode -Version Latest
 $project=[IO.Directory]::GetParent($PSScriptRoot).FullName
 $prod=if($LockOnly){'KiwamiLock'}else{'KiwamiLS'}
 $title=if($LockOnly){'自由锁定'}else{'太刀'}
-$release=if($LockOnly){'1.0.2'}else{'0.9.6'}
+$release=if($LockOnly){'1.0.3'}else{'0.9.7'}
 if(!$Destination){$Destination=Join-Path $project "build\$prod-$release"}
 $dst=[IO.Path]::GetFullPath($Destination)
 if((Test-Path -LiteralPath $dst) -or ($Archive -and (Test-Path -LiteralPath ($dst+".zip")))){throw "Output exists: $dst"}
@@ -36,21 +36,21 @@ Add-KlsPart $doc 'README.md'
 $ps=[IO.File]::ReadAllText("$PSScriptRoot\Manage.ps1")
 $null=[IO.Directory]::CreateDirectory("$payload\tools")
 if($LockOnly){
-    $ps=$ps.Replace("own='KiwamiLS' # package identity","own='KiwamiLock' # package identity").Replace("version='0.9.6'","version='1.0.2'").Replace("title='太刀'","title='自由锁定'").Replace('@LOCK_MANIFEST@','')
+    $ps=$ps.Replace("own='KiwamiLS' # package identity","own='KiwamiLock' # package identity").Replace("version='0.9.7'","version='1.0.3'").Replace("title='太刀'","title='自由锁定'").Replace('@LOCK_MANIFEST@','')
     Add-KlsPart "$project\build\dinput8.dll" "bin\dinput8.dll"
 }else{
-    if(!$Dependency){$Dependency=Join-Path ([IO.Directory]::GetParent($dst).FullName) 'KiwamiLock-1.0.2'}
+    if(!$Dependency){$Dependency=Join-Path ([IO.Directory]::GetParent($dst).FullName) 'KiwamiLock-1.0.3'}
     $dep=[IO.Path]::GetFullPath($Dependency)
-    if(!(Test-Path -LiteralPath "$dep\data\tools\files.csv")){throw 'Build KiwamiLock-1.0.2 with -LockOnly first.'}
+    if(!(Test-Path -LiteralPath "$dep\data\tools\files.csv")){throw 'Build KiwamiLock-1.0.3 with -LockOnly first.'}
     if((Get-FileHash -LiteralPath "$dep\data\bin\dinput8.dll").Hash -ne (Get-FileHash -LiteralPath "$project\build\dinput8.dll").Hash){throw 'Rebuild KiwamiLock before packaging the sword.'}
     $ps=$ps.Replace('@LOCK_MANIFEST@',(Get-FileHash -LiteralPath "$dep\data\tools\files.csv").Hash)
     $null=[IO.Directory]::CreateDirectory("$dst\requires\KiwamiLock")
     Copy-Item -LiteralPath "$dep\data" -Destination "$dst\requires\KiwamiLock" -Recurse
     Add-KlsPart "$project\build\KiwamiLS.dll" 'bin\KiwamiLS.dll'
-    if(!$Data){throw 'Pass -Data with the data directory of the original KiwamiLS 0.9.6 release.'}
+    if(!$Data){throw 'Pass -Data with the data directory of the original KiwamiLS 0.9.7 release.'}
     $Data=(Resolve-Path -LiteralPath $Data).ProviderPath
     $catalog=Join-Path $Data 'tools\files.csv'
-    if((Get-FileHash -LiteralPath $catalog).Hash -ne '71B3DF7A6FE7D1675089F0BE8C53D53F0567CF082D5516F3AA016D2399861FF0'){throw 'Original data catalog required.'}
+    if((Get-FileHash -LiteralPath $catalog).Hash -ne '45DA98EB037DD79E1726FABDE32B5C4DE679E8706CE93981256E880431DCF3D7'){throw 'Original data catalog required.'}
     Add-KlsPart "$PSScriptRoot\defaults.ini" 'settings.ini'
     foreach($part in Import-Csv -LiteralPath $catalog -Encoding utf8){
         $rel=$part.Path

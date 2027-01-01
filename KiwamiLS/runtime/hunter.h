@@ -3,6 +3,7 @@
 #include "stride.h"
 #include "vault.h"
 #include "release.h"
+#include "breaks.h"
 #include "zanshin.h"
 #include "combat/stock.h"
 #include "motion/visibility.hpp"
@@ -29,6 +30,7 @@ struct Hunter {
     kls::Combat& at(int i){return i==count-1?core:history[i];}
     Battle battle{};
     Release release{};
+    WoundScale wounds{};
     Address actor=0,scene=0,bindModel=0,bindUnit=0;
     float reference=0,heading=0;
     int turnAge=0;
@@ -165,7 +167,7 @@ struct Hunter {
         controls.returnGuard=controls.focusRB=controls.menuFence=false;controls.clearRoute();controls.nativeFaces=0;controls.link={};controls.cancel={};
         controls.utility=controls.wasUtility=false;sheathePower=0;
         sheathTurn.reset();
-        waitingArt=false;artRecovery=-1;seatPose=advancedSeat=false;meter={};returning={};join={};relay={};promised=until=0;vault={};woundReact.reset();release.clear();core.reset();stop.reset();count=0;battle.reset();batches=0;
+        waitingArt=false;artRecovery=-1;seatPose=advancedSeat=false;meter={};returning={};join={};relay={};promised=until=0;vault={};woundReact.reset();wounds={};release.clear();core.reset();stop.reset();count=0;battle.reset();batches=0;
         if(p){
             pose.yaw=read<float>(p+0x34);
             drawn=!playerState(game.base,p).nativeSheathed;
@@ -174,7 +176,7 @@ struct Hunter {
         }
     }
     static bool locomotion(int a){return a>=0&&(a<=5||(a>=480&&a<=489));}
-    static bool directional(int i){return (i>=275&&i<=278)||(i>=430&&i<=433)||i==202||i==220||i==221||(i>=205&&i<=207)||i==287||i==294||(i>=461&&i<=462);}
+    static bool directional(int i){return (i>=275&&i<=278)||(i>=430&&i<=433)||i==202||i==220||i==221||(i>=205&&i<=207)||i==287||i==294||(i>=461&&i<=462)||i==466||(i>=467&&i<=469)||i==473;}
     void reconcile(const kls::View& v,bool nativeSheathed){
         // Keep the seated attachment until the native action acknowledges.
         if(nativeSheathed||v.clip||drawn||controls.utility||controls.allowRoll)handoff=0;

@@ -14,7 +14,7 @@ struct Score {
     int echoClip=-1,echoPhase=-1;
     void begin(int percent){
         if(!percent)return;
-        if(!pool.start(percent)){pool.close();api->log("SFX unavailable");return;}
+        if(!pool.start(percent)){pool.close();api->log("audio SFX unavailable, retry on entering combat");return;}
         api->log("SFX XAudio2 ready clips%u level%d",clipCount,percent);
     }
     void reset(){last={};signalled=delayed=impactFrame=0;echoClip=echoPhase=-1;pool.gate(false);}
@@ -37,15 +37,18 @@ struct Score {
     void parry(const kls::View& v){
         if(!v.countered||signalled==unsigned(v.epoch)||!(v.clip==226||v.clip==290||v.clip==252))return;
         signalled=v.epoch;
-        emit(v.clip==252?Voice::iaiCounter:Voice::seeCounter,v.clip==252?.76f:.48f,v,"counter");
+        emit(v.clip==252?Voice::iaiCounter:Voice::seeCounter,v.clip==252?.86f:.72f,v,"counter");
     }
     void sample(const kls::View& v,float velocityCm){
         const bool fresh=last.epoch!=v.epoch||last.clip!=v.clip;
+        const bool opener=v.clip==226||v.clip==290||v.clip==251||v.clip==252;
+        // A resumed batch can first observe a fast action after F1.
+        // Carry only its frame-zero cue across that boundary, exactly once.
         const int lower=fresh?std::max(-1,v.frame-2):last.frame;
         if(v.clip&&v.frame>lower){
             for(const auto& e:track){
                 if(e.clip>v.clip)break;
-                if(e.clip!=v.clip||e.frame<=lower||e.frame>v.frame)continue;
+                if(e.clip!=v.clip||e.frame>v.frame||(e.frame<=lower&&!(opener&&fresh&&!e.frame)))continue;
                 if(e.id==Voice::wind00){
                     unsigned speed=velocityCm<38?0u:velocityCm<92?1u:2u;
                     emit(offset(e.id,speed*4+cut++%4),e.volume,v,"edge");
@@ -75,6 +78,13 @@ struct Score {
         emit(offset(shell?Voice::shell0:Voice::body0,sel*3),gain,v,shell?"shell":"body");
         emit(offset(Voice::blade0,sel),broken?.36f:.21f,v,"blade");
         if(broken)emit(Voice::ground_impact2,.34f,v,"break");
+    }
+    unsigned fractureFrame=0;
+    void fracture(const kls::Damage& d){
+        if(fractureFrame==api->frame)return;
+        fractureFrame=api->frame;
+        kls::View v{};v.clip=d.clip;v.frame=d.phase;v.epoch=d.epoch;
+        emit(Voice::ground_impact2,.34f,v,"wound");
     }
     void echo(const kls::Damage& d){
         if(delayed==api->frame&&echoClip==d.clip&&echoPhase==d.phase)return;

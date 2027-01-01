@@ -65,7 +65,10 @@ template<class F> static void hookImport(const char* name,F replacement,F& orig)
 }
 static void** table(void* p){return *(void***)p;}
 static HMODULE plugin=nullptr;
+using Redraw=unsigned(*)(KlsBridge*);
+static Redraw redraw=nullptr;
 static void loadPlugin(){
+    redraw=nullptr;
     if(!state.lockReady)return;
     state.swordFocus=state.swordPad=false;state.temporary=0;
     wchar_t path[MAX_PATH];swprintf_s(path,L"%sKiwamiLS.dll",root);
@@ -81,6 +84,7 @@ static void loadPlugin(){
     if(!plugin){logLine("plugin load error %lu",GetLastError());return;}
     auto f=(Attach)GetProcAddress(plugin,"KlsAttach");
     if(!f||!f(&state))logLine("plugin inactive");
+    else if(state.onPresent)redraw=reinterpret_cast<Redraw>(GetProcAddress(plugin,"KlsRedraw"));
 }
 #ifdef KLS_QA
 #include "isolate.inl"
@@ -90,6 +94,19 @@ static HRESULT STDMETHODCALLTYPE present(IDXGISwapChain* p,UINT sync,UINT flags)
     if(!(flags&DXGI_PRESENT_TEST)){
         state.chain=p;
         if(!state.frame){logLine("present %p",p);state.lockReady=ki_lock::start(state);loadPlugin();}
+        if(ki_lock::intermediate(p)){
+            // A display sample, never a game tick. Do not consume input,
+            // clock the camera, re-evaluate a hit or replay any audio.
+            const unsigned submitted=redraw?redraw(&state):0;
+            static unsigned samples=0;
+            if(++samples==1)logLine("KiwamiLock R26 extra presentation (HUD bridge %d)",!!redraw);
+#ifdef KLS_QA
+            qaExtra(p,submitted,samples);
+#else
+            (void)submitted;
+#endif
+            return oldPresent(p,sync,flags);
+        }
         ++state.frame;
 #ifdef KLS_QA
         qaCommand();
@@ -106,6 +123,19 @@ static HRESULT (STDMETHODCALLTYPE *oldSwap)(IDXGIFactory*,IUnknown*,DXGI_SWAP_CH
 static HRESULT STDMETHODCALLTYPE newSwap(IDXGIFactory* f,IUnknown* d,DXGI_SWAP_CHAIN_DESC* desc,IDXGISwapChain** swap){
 #ifdef KLS_QA
     desc->Windowed=TRUE;desc->BufferDesc.RefreshRate={0,1};
+    wchar_t upper[3]={};
+    if(GetEnvironmentVariableW(L"KLS_TEST_UPPER",upper,3)==1&&upper[0]==L'1'){
+        RECT box{};HWND win=desc->OutputWindow;
+        const auto m=MonitorFromPoint(POINT{1280,-480},MONITOR_DEFAULTTONULL);
+        MONITORINFO info{};info.cbSize=sizeof(info);
+        DWORD id=0;GetWindowThreadProcessId(win,&id);
+        if(id!=GetCurrentProcessId()||!m||!GetMonitorInfoW(m,&info)||
+           info.rcMonitor.bottom>0||!GetWindowRect(win,&box))return E_FAIL;
+        auto r=info.rcMonitor;
+        const LONG padX=(r.right-r.left-box.right+box.left)/2,padY=(r.bottom-r.top-box.bottom+box.top)/2;
+        if(padX<0||padY<0||!SetWindowPos(win,nullptr,r.left+padX,r.top+padY,0,0,
+            SWP_NOSIZE|SWP_NOACTIVATE|SWP_NOZORDER))return E_FAIL;
+    }
 #endif
     HRESULT hr=oldSwap(f,d,desc,swap);
     logLine("swap %dx%d window=%d fmt=%u hr=%08lx",desc->BufferDesc.Width,desc->BufferDesc.Height,desc->Windowed,desc->BufferDesc.Format,hr);

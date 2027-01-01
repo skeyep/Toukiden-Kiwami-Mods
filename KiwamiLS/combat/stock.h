@@ -117,7 +117,7 @@ constexpr Route route(int action,int motion){
     }
 }
 // A mixed chain has two cursors. Native continuations use the actual
-// acknowledged action row. Wilds Y and B resume from the last visible cut.
+// acknowledged row. Thrust and crimson branches resume from the last Wilds cut.
 // No cursor is an attack in itself: no synthetic hit, level or counter time.
 struct Continuation {
     Move light=Move::X1,heavy=Move::Y1;

@@ -10,7 +10,6 @@ using namespace tkls::host;
 namespace {
 KlsBridge* api=nullptr;
 Image image{};
-Walk walking{};
 Recent pinSeen{},previewSeen{};
 Center center{};
 Address actor=0;
@@ -131,10 +130,9 @@ Address __fastcall aim(Address m,Address eye,Address look,Address flags){
         if(manual)pad.pendingCenter=false;
         if(goal)*reinterpret_cast<float*>(m+0xc4)=goal.yaw;
         center.begin(goal,api->frame);
-        if(manual)walking.begin(api->pad.Gamepad,prior,api->frame);
 #ifdef KLS_QA
         api->log("CAM center target%u pin%d yaw%.4f goal%.4f stick%d source%u",
-            goal.target.id,owns,prior,read<float>(m+0xc4),walking.active,unsigned(goal.source));
+            goal.target.id,owns,prior,read<float>(m+0xc4),Pad::moving(api->pad.Gamepad),unsigned(goal.source));
         const auto unit=goal.target.unit;
         api->log("CAM geometry target%u source%u u20 %.4f %.4f %.4f m70 %.4f %.4f %.4f",
             goal.target.id,unsigned(goal.source),
@@ -194,6 +192,14 @@ Address __fastcall updateView(Address m){
     return freeView(m);
 }
 } // namespace
+// R26 brackets only its extra presentation with this byte. Both fields
+// belong to the exact, previously verified module, never to the game.
+// No parity assumption: R26 may skip an extra draw or drop back to stock.
+bool intermediate(IDXGISwapChain* chain){
+    const auto mod=image.renderR26;
+    return mod&&chain&&read<unsigned char>(mod+0x333fe8)==1&&
+           ref(mod,0x89d7e8)==reinterpret_cast<Address>(chain);
+}
 bool start(KlsBridge& link){
     verifiedPresentationModule=verifiedR26();
     image=identify(link.base);api=&link;
@@ -212,16 +218,16 @@ bool start(KlsBridge& link){
        MH_EnableHook(MH_ALL_HOOKS)!=MH_OK){
         MH_Uninitialize();link.log("KiwamiLock camera not ready");return false;
     }
-    link.log("KiwamiLock 1.0.2 ready");return true;
+    link.log("KiwamiLock 1.0.3 ready");return true;
 }
 void input(KlsBridge& link,XINPUT_STATE* out){
     auto& route=link.route;
-    auto& g=link.pad.Gamepad;
+    const auto& g=link.pad.Gamepad;
     const auto p=local(false);
     bool enabled=p&&link.connected&&!(g.wButtons&XINPUT_GAMEPAD_START)&&!(link.keyboard[15]&128);
     if((!p&&actor)||(g.wButtons&XINPUT_GAMEPAD_START)||(link.keyboard[15]&128))menuPoll=link.frame;
     if(!enabled||p!=actor){
-        route.clear(g.wButtons);walking={};center.stop();previewSeen={};
+        route.clear(g.wButtons);center.stop();previewSeen={};
         if(p&&p!=actor){actor=p;closeSelection();}
     }
     if(enabled){
@@ -232,7 +238,8 @@ void input(KlsBridge& link,XINPUT_STATE* out){
             const auto preview=enemy(ref(link.temporary,0x168),actor);
             if(preview.actor==link.temporary)previewSeen.observe(preview,link.frame);
         }
-        walking.correct(g,yaw(p),link.frame);
+        // Both Kiwami and the sword derive travel from the live camera.
+        // Recentring must never rotate the stick back into an older basis.
         out->Gamepad=g;
 #ifdef KLS_QA
         static unsigned lastRequest=~0u;
@@ -250,7 +257,7 @@ void present(KlsBridge& link){
     if(!link.lockReady)return;
     const auto p=local(true);
     if(p!=actor){
-        actor=p;closeSelection();walking={};
+        actor=p;closeSelection();
         link.route.clear(link.pad.Gamepad.wButtons);
     }
     if(!p)return;
@@ -259,12 +266,12 @@ void present(KlsBridge& link){
     else if(owns&&!locked(m))closeSelection();
     else if(owns)observePin(m);
 #ifdef KLS_QA
-    if(owns||walking.active||link.route.lb||link.route.r3||link.route.skill||link.route.pendingLock||
+    if(owns||link.route.lb||link.route.r3||link.route.skill||link.route.pendingLock||
        (center.start&&link.frame-center.start<=12)||
        (link.pad.Gamepad.wButtons&XINPUT_GAMEPAD_RIGHT_SHOULDER)){
         link.log("LOCK pin%d id%u skill%d walk%d yaw%.4f body%.4f mode%x active%d",
             owns,link.selected?read<unsigned>(link.selected+0x160):0,link.route.skill,
-            walking.active,yaw(p),read<float>(p+0x34),read<unsigned>(m+0xe8),read<BYTE>(m+0x2a0));
+            Pad::moving(link.pad.Gamepad),yaw(p),read<float>(p+0x34),read<unsigned>(m+0xe8),read<BYTE>(m+0x2a0));
     }
 #endif
 }

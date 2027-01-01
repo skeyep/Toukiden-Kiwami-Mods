@@ -1350,9 +1350,9 @@ void focusJump(){
     strike(c,10,40);strike(c,33,40);pre(c,60,RT,60,212);
     c.reset();fresh(c,LT|RB,1,0);expect(c,462);
     to(c,34);CHECK(c.hit(21,3,true)==26);CHECK(c.hit(21,4,true)==-1);
-    wait(c,16);expect(c,465);
-    strike(c,44,10);to(c,125);CHECK(c.view().aura==2);
-    to(c,129);fresh(c,0,0,-1);expect(c,473);
+    wait(c,16);expect(c,466);
+    strike(c,8,10);CHECK(c.view().aura==2);
+    to(c,83);fresh(c,0,0,-1);expect(c,473);
     c.options.jointPartShift=16;
     c.reset();fresh(c,LT|RB);to(c,34);
     CHECK(c.hit(21,0x30004,true)==26&&c.hit(21,0x30005,true)==-1);
@@ -1365,7 +1365,7 @@ void focusJump(){
     CHECK(c.openingCount()==3);
     // Different monsters may expose the same part number. Keep attached
     // damage on the first, grant levels to true contacts only, including
-    // flurry phases 465.44/67/95 and the 466.8 break.
+    // the 466.8 break and both cuts of the directional finish.
     c.reset();fresh(c,LT|RB);to(c,34);
     CHECK(c.hit(51,0x30001,true)==26);c.rememberFocus(51,9);
     CHECK(c.thrustPoint()==51&&c.pointValue(51,9)==26);
@@ -1374,12 +1374,13 @@ void focusJump(){
     CHECK(!c.canClaimOpening(51,0x30007)&&c.canClaimOpening(52,0x30001));
     CHECK(c.hit(52,0x30001,true)==26);c.rememberFocus(52,77);
     CHECK(c.openingCount()==2&&c.view().aura==0);
-    wait(c,16);expect(c,465);
-    to(c,44);CHECK(c.hit(52,0x50001,true)==10&&c.view().aura==0);
+    wait(c,16);expect(c,466);
+    to(c,8);CHECK(c.view().aura==2);
+    CHECK(c.hit(52,0x50001,true)==10&&c.view().aura==3);
     CHECK(!c.canClaimOpening(52,0x50002)&&c.openingCount()==3);
-    to(c,67);CHECK(c.hit(52,0x50001,true)==10&&c.openingCount()==3);
-    to(c,95);CHECK(c.hit(51,0x40003,true)==10&&c.openingCount()==4);
-    to(c,125);CHECK(c.view().aura==3);to(c,129);fresh(c,0);expect(c,467);
+    to(c,9);CHECK(c.hit(52,0x50001,true)<0&&c.openingCount()==3);
+    CHECK(c.hit(51,0x40003,true)==10&&c.openingCount()==4);
+    to(c,83);fresh(c,0);expect(c,467);
     to(c,13);CHECK(c.followTarget()==51&&c.followJoint()==9);
     CHECK(c.hit(52,0x60002,true)==40&&c.openingCount()==5&&c.view().aura==3);
     // An ordinary plate can brush the blade 14 frames before its tip
@@ -1393,15 +1394,15 @@ void focusJump(){
         CHECK(!c.pointValue(97,0x70007)&&!c.pointValue(7,0x40003));
         CHECK(c.confirmPoint(97,0x40003)&&!c.confirmPoint(97,0x40003));
         to(c,49);CHECK(c.hit(97,0x60003,true)<0);
-        c.step({});expect(c,465);
-        for(int f:{44,67,95}){
+        c.step({});expect(c,466);
+        for(int f:{8}){
             to(c,f);CHECK(!c.thrustPoint()&&c.followTarget()==97);
             const auto g=c.view().gauge;
             CHECK(c.hit(97,0x40003)==10&&c.hit(97,0x60003)<0);
             c.retryFocus(97);
             CHECK(c.hit(97,0x40003)==10&&c.hit(97,0x60003)<0&&c.view().gauge==g);
         }
-        to(c,125);CHECK(c.view().aura==2);
+        to(c,12);CHECK(c.view().aura==2);
     }
     // Replay the boss path where set 37 clips armor first, then sweeps
     // two different openings. Only the second of them crosses set 100.
@@ -1414,7 +1415,7 @@ void focusJump(){
         CHECK(c.pointJoint(2)==~0u&&!c.confirmPoint(9,0x40002)&&!c.confirmPoint(9,0x90004));
         CHECK(c.pointValue(9,0x90007)==26&&c.confirmPoint(9,0x90007));
         CHECK(!c.pointCandidates()&&!c.confirmPoint(9,0x60004)&&!c.confirmPoint(9,0x90007));
-        wait(c,2);expect(c,465);to(c,44);CHECK(c.followTarget()==9&&c.followJoint()==0x60004);
+        wait(c,2);expect(c,466);to(c,8);CHECK(c.followTarget()==9&&c.followJoint()==0x60004);
         CHECK(c.openingCount()==2&&c.hit(9,0x40002)==10);
     }
     TA::spawn(c,465);to(c,44);CHECK(!c.followTarget()&&c.view().rawMv==0);
@@ -1428,7 +1429,7 @@ void focusJump(){
     TA::spawn(c,467);to(c,13);CHECK(c.hit(21,0x30005,true)==40&&c.view().aura==0);
     c.reset();fresh(c,LT|RB);to(c,34);
     CHECK(c.hit(21,0x30004,true)==26&&c.hit(21,0x40004,true)==-1);
-    wait(c,16);expect(c,465);
+    wait(c,16);expect(c,466);
     c.options.jointPartShift=0;
     TA::spawn(c,200);pre(c,50,LT|RB,70,460);
     c.reset();c.step({Y,0,0,false,false,true});expect(c,340);

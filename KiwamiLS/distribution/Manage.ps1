@@ -8,11 +8,12 @@ $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $source=[IO.Directory]::GetParent($PSScriptRoot).FullName
 $own='KiwamiLS' # package identity
-$version='0.9.6'
+$version='0.9.7'
 $title='太刀'
 $requires='@LOCK_MANIFEST@'
-$previousLock=@('211039A143F7666748E57CB85089662D677EB5092141ACFF8045D054905E6D17','F25FDB25FB0B5E98F4A026314271A2864F7B64DBC2FEAF55E67BCBAB2D17B70B')
-$previousSword=@('076BB784437A1DA09643585C54526CE196A29B018C232CF2D453D80F1CB0C775','9D409B2AB8EB0C340E20D743BDCA8941F991F8B924A78CB9FDB94FA39CA204C9')
+$previousLock=@('211039A143F7666748E57CB85089662D677EB5092141ACFF8045D054905E6D17','F25FDB25FB0B5E98F4A026314271A2864F7B64DBC2FEAF55E67BCBAB2D17B70B','B779835522819DBAC763C28898C09CB48E1CCE19D4CA2BB4EEE6E3CE15E7ECEF')
+$shortCacheSword=@('076BB784437A1DA09643585C54526CE196A29B018C232CF2D453D80F1CB0C775','9D409B2AB8EB0C340E20D743BDCA8941F991F8B924A78CB9FDB94FA39CA204C9')
+$previousSword=$shortCacheSword+@('71B3DF7A6FE7D1675089F0BE8C53D53F0567CF082D5516F3AA016D2399861FF0')
 $exe='ToukidenKiwami_tw.exe'
 $exeHash='4d63f5b47d0e15a8dc182bca186df778cee1ad4c3ad540b0a9edc030b298f7b2'
 $receipt='tools\installed.txt'
@@ -65,16 +66,16 @@ function Read-KlsData([string]$Root,[bool]$Installed,[string]$Id) {
     $needed=@('tools\Manage.ps1')
     if($Id -eq 'KiwamiLock'){
         $needed+='bin\dinput8.dll'
-        # A known 1.0.0 or 1.0.1 installation is eligible for the two-module
-        # upgrade transaction. Reject it as a payload or as a 0.9.6 runtime.
+        # A known 1.0.0 through 1.0.2 installation is eligible for the two-module
+        # upgrade transaction. Reject it as a payload or as a 0.9.7 runtime.
         if($own -eq 'KiwamiLS' -and $digest -ne $requires -and
-           !($Installed -and $Action -eq 'Install' -and $digest -in $previousLock)){throw '请选择配套的自由锁定 1.0.2。现有文件保持不变。'}
+           !($Installed -and $Action -eq 'Install' -and $digest -in $previousLock)){throw '请选择配套的自由锁定 1.0.3。现有文件保持不变。'}
     }else{
         $needed+=@('bin\KiwamiLS.dll','settings.ini','motion\cache\inplace\200.g2a','motion\cache\standard\inplace\200.g2a')
         if(!$Installed -or !$items.ContainsKey('bin\dinput8.dll')){
             if($items.ContainsKey('bin\dinput8.dll')){throw '请使用带独立前置的太刀包。'}
             $needed+=@('manual\basic.png','manual\special.png','manual\timing.html')
-            $last=if($Installed -and $digest -in $previousSword){401}else{411}
+            $last=if($Installed -and $digest -in $shortCacheSword){401}else{411}
             foreach($n in 394..$last){$needed+=@("motion\cache\inplace\$n.g2a","motion\cache\standard\inplace\$n.g2a")}
         }
     }
@@ -362,9 +363,9 @@ function Invoke-KlsChange {
             if(Test-Path -LiteralPath $sword){
                 $s=Read-KlsData $sword $true 'KiwamiLS'
                 if($Action -eq 'Install' -and (Get-KlsHash (Get-KlsChild $sword $catalog)) -in $previousSword){
-                    throw '请直接从太刀 0.9.6 安装包升级。旧版太刀的检查程序只认原来的自由锁定。'
+                    throw '请直接从太刀 0.9.7 安装包升级。旧版太刀的检查程序只认原来的自由锁定。'
                 }
-                if($s.ContainsKey('bin\dinput8.dll')){throw '旧版太刀自带锁定入口。请先从 0.9.6 太刀包升级，或卸载旧版太刀。'}
+                if($s.ContainsKey('bin\dinput8.dll')){throw '旧版太刀自带锁定入口。请先从 0.9.7 太刀包升级，或卸载旧版太刀。'}
             }
             if($Action -in 'Disable','Uninstall' -and (Test-Path -LiteralPath (Get-KlsChild $gameRoot $main))){
                 throw '请先停用太刀，再停用或卸载自由锁定。'
@@ -377,7 +378,7 @@ function Invoke-KlsChange {
     }
     $state=Get-KlsState $own
     if(!$state.Files -and $Action -ne 'Install'){throw "请先安装$title。"}
-    if($state.Legacy -and $Action -ne 'Install'){throw '旧版太刀请使用其自带工具，或从完整的 0.9.6 太刀包升级。'}
+    if($state.Legacy -and $Action -ne 'Install'){throw '旧版太刀请使用其自带工具，或从完整的 0.9.7 太刀包升级。'}
     if($Action -eq 'Install'){
         if($source -eq $homeDir){throw '请使用解压后的独立安装包。'}
         if($state.Files -and (!$state.On -or $state.DisabledFlag)){$activate=$false}
@@ -395,11 +396,11 @@ function Invoke-KlsChange {
         }else{$dep=Get-KlsState $camera}
         $replacing=$dep.Files -and $Action -eq 'Install' -and (Get-KlsHash (Get-KlsChild $dep.Dir $catalog)) -in $previousLock
         if(!$dep.Files -or $replacing){
-            if($Action -ne 'Install'){throw '请先安装前置模组「自由锁定」1.0.2。'}
+            if($Action -ne 'Install'){throw '请先安装前置模组「自由锁定」1.0.3。'}
             $requiredRoot=Get-KlsChild ([IO.Directory]::GetParent($source).FullName) 'requires\KiwamiLock\data'
             $plans+=New-KlsPlan $dep 'Install' ($activate -or $dep.On) $requiredRoot
-            if($replacing){Write-Host '将一并更新自由锁定至 1.0.2。'}
-            else{Write-Host '将一并安装自由锁定 1.0.2。'}
+            if($replacing){Write-Host '将一并更新自由锁定至 1.0.3。'}
+            else{Write-Host '将一并安装自由锁定 1.0.3。'}
         }else{
             Test-KlsFiles $dep.Dir $dep.Files $true
             if(!$dep.On -and $Action -eq 'Check'){throw '自由锁定已停用，请先启用。'}

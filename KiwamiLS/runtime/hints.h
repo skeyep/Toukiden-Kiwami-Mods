@@ -15,6 +15,7 @@ struct Branches : kls::HintPlan {
         case 222:case 223:case 224:case 225:return L"气刃斩Ⅰ";
         case 275:case 276:case 277:case 278:return L"气刃蓄力";
         case 286:case 287:return L"赤刃斩Ⅰ";
+        case 292:return L"气刃大回旋斩";
         case 294:return L"赤刃旋转斩";
         case 460:return L"集中突刺";
         default:return full;

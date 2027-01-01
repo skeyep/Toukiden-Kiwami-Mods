@@ -1,10 +1,10 @@
-﻿《讨鬼传 极》模组管理器 1.3.2
+﻿《讨鬼传 极》模组管理器 1.3.3
 Windows x64 · .NET Framework 4.8 · Steam Build 791838
 
 从旧版升级
-关闭游戏和启动器。已有 0.9.0 至 0.9.5 的玩家在太刀菜单点「更新」，选择 KiwamiLS-0.9.6.zip。升级会一并更新自由锁定，保留自定义设置和原有停用状态。
+关闭游戏和启动器。已有 0.9.0 至 0.9.6 的玩家在太刀菜单点「更新」，选择 KiwamiLS-0.9.7.zip。升级会一并更新自由锁定，保留自定义设置和原有停用状态。
 使用 Steam 启动命令时，若移动管理器目录，请在管理器中重新复制命令并保留自定义参数。
-自由锁定可以单装。太刀 0.9.6 已带这个前置，安装时会自动检查并补齐，不用重复安装。
+自由锁定可以单装。太刀 0.9.7 已带这个前置，安装时会自动检查并补齐，不用重复安装。
 按下右摇杆（R3）选定或取消目标。选定时显示原生标记，镜头保持自由。轻点 LB 向目标转一次。
 静止长按 LB 鬼祓，LB 加 X、Y、B、A 使用御魂技能。鬼祓和使用技能时都不会转镜头。
 要单用自由锁定，停用或卸载太刀即可。要移除两者，先卸载太刀，再卸载自由锁定。
@@ -15,7 +15,7 @@ Windows x64 · .NET Framework 4.8 · Steam Build 791838
 自动查找不到游戏时，点「游戏目录 → 更换目录」选游戏程序，或把游戏文件夹拖进窗口。
 
 安装
-关闭游戏及启动器。完整版内含伤害跳字 1.0.4、简体中文 1.0.0、自由锁定 1.0.2 和太刀 0.9.6，点所需项目的「安装」。
+关闭游戏及启动器。完整版内含伤害跳字 1.0.4、简体中文 1.0.0、自由锁定 1.0.3 和太刀 0.9.7，点所需项目的「安装」。
 独立版可用「导入模组」，也可把本合集的原始发布 ZIP 拖进窗口。安装包保持压缩状态。
 管理器按文件内容识别版本。已有安装会自动显示。遇到同名文件，先检查来源。
 简中安装至少需要 4.1 GiB，不能创建硬链接时请预留约 20 GiB。
@@ -24,9 +24,10 @@ Windows x64 · .NET Framework 4.8 · Steam Build 791838
 可选 60 帧补丁（xueguantou 制作）
 点「60 帧补丁 → 安装 → 下载原包」，把 R26 普通版 ZIP 拖进窗口，也可点「选择 ZIP」导入。
 原页 https://github.com/xueguantou/toukiden-kiwami-tw60/releases/tag/r26
-此补丁保留原版开场，须另下原包。安装太刀和自由锁定后，请先将它们升至 0.9.6 和 1.0.2。
+此补丁保留原版开场，须另下原包。安装太刀和自由锁定后，请先将它们升至 0.9.7 和 1.0.3。
 开启后，用管理器或已关联的 Steam 入口启动。两份 dinput8.dll 请勿互相覆盖。
 补丁启用时，F7 临时切换太刀，F8 留给补丁。跳字设置与其他模组改动在下次启动该副本时读入。
+本版修复了补帧时的太刀界面闪烁。连续慢帧时补丁会回到 30 帧。在任务内帧率稳定后，可按一次 F8 重新开启。
 安装包保存在游戏目录旁的同名 .Kiwami60 文件夹，启动时临时拷贝程序和模组，不改动 Steam 原件。
 存档沿用原版。启动前备份到管理器的 SaveBackups\TW60。删除管理器前，请先移走想保留的备份。
 点补丁状态即可停用或启用。「管理 → 卸载」移除补丁。退出游戏后请等副本关闭，再移动管理器。
@@ -65,7 +66,7 @@ Windows x64 · .NET Framework 4.8 · Steam Build 791838
 
 ──────────────────────────────────────────────────────────────
 
-Toukiden Kiwami Mod Manager 1.3.2
+Toukiden Kiwami Mod Manager 1.3.3
 Windows x64 · .NET Framework 4.8 · Steam build 791838
 
 Extract the complete KiwamiManager folder to a writable location outside the game directory.
@@ -73,7 +74,7 @@ Run KiwamiManager.exe. The interface is in Simplified Chinese.
 To change the detected game, choose 游戏目录 → 更换目录 or drop the game folder on the window.
 
 Exit the game and launcher before installing, checking, changing versions, toggling or uninstalling.
-Full includes KiwamiHits 1.0.4, KiwamiZH 1.0.0, KiwamiLock 1.0.2 and KiwamiLS 0.9.6. Choose 安装 for the desired mod.
+Full includes KiwamiHits 1.0.4, KiwamiZH 1.0.0, KiwamiLock 1.0.2 and KiwamiLS 0.9.7. Choose 安装 for the desired mod.
 With the standalone manager, choose 导入模组 or drop a supported original release ZIP on the window.
 KiwamiZH requires at least 4.1 GiB free, up to 20 GiB without hard links.
 KiwamiLock works on its own. The Long Sword package installs it automatically.

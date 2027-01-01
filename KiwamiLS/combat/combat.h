@@ -25,7 +25,7 @@ struct Input {
     float positionX=0,positionZ=0; // Settled world coordinates in metres before this step.
     unsigned followStock=0;  // One-shot, only on the acknowledged neutral tick.
     bool afterHeavy=false;
-    int stockPrevious=0;      // Last acknowledged Wilds cursor. 202 for a native flip.
+    int stockPrevious=0;      // Thrust / crimson cursor. 202 selects the native flip route.
     int art=0;                // Native residual stance, 0 / 1 / 2.
     int naturalRise=0;        // Only at the host's own wake-up, blade drawn. 161 prone, 165 supine.
     float stamina=-1.f;       // Source units. Negative only for isolated logic without a host.
@@ -50,6 +50,7 @@ struct Options {
     int redHoldFrames=300;    // _AuraStopTime on reaching red and the first red roundslash.
     int yellowFrames=8100;
     int whiteFrames=11700;
+    int wildDamagePercent=100; // Keep source playback neutral. Host preset is 120.
     int chargeHoldFrames=36;
     int redCounterChargeFrames=11; // ceil(.18*60), optional successful red-counter link.
     int spiritLagFrames=6;
@@ -220,6 +221,7 @@ struct Damage {
     int mv=0, clip=0, phase=0, aura=0, epoch=0, rawMv=0;
     float partsBreakRate=1.f,counterPartsBonus=1.f;
     int shellSet=-1;                // wp03_shell.rcol, separate namespace from View::requestSet.
+    bool wound() const noexcept {return clip>=460&&clip<=473;}
 };
 enum class Track : unsigned {
     Normal, Thrust, Fade, Spirit, Counter, Sheath, SpiritThrust, Draw,
@@ -287,7 +289,14 @@ public:
         if(v.clip==295&&t&&v.frame<80&&!releaseCut.target)releaseCut={t,joint};
     }
     void rememberFocus(Token t,std::uint32_t joint) noexcept {
-        if(!t||!focusHit||!v.woundConfirmed||!weakParts.count||weakParts.entries[0].target!=t)return;
+        if(!t||!focusHit||!v.woundConfirmed||!weakParts.count)return;
+        // The collision key can be a logical core alias. Keep the native
+        // joint from this precise contact for its own wound damage event.
+        if(weakParts.entries[weakParts.count-1].target==t&&registeredWounds<weakParts.count){
+            registeredWounds=weakParts.count;
+            armWound(t,joint);
+        }
+        if(weakParts.entries[0].target!=t)return;
         if(!focusMark.target)focusMark={t,joint};
         // The wide edge can enter several wounds in one 30 Hz game frame.
         // Keep their *actual* shapes for the narrower, one-shot point test.
@@ -299,7 +308,7 @@ public:
     Token followTarget() const noexcept {
         const int i=v.clip;
         return focusHit&&v.woundConfirmed&&v.phase>=0&&v.rawMv>0&&
-            (i==465||i==466||(i>=467&&i<=469)||i==473)?focusMark.target:0;
+            (i==466||(i>=467&&i<=469)||i==473)?focusMark.target:0;
     }
     std::uint32_t followJoint() const noexcept {return focusMark.joint;}
     // Set 100 is the narrower point contact, distinct from the main
@@ -381,6 +390,13 @@ private:
     void startDash(Input in) noexcept;
     void dashStep(Input in) noexcept;
     Set weakParts{}, flurryTargets{};
+    // Only one opening delay per Focus Strike. Queued wounds remain bound
+    // to the original generation even after the sword leaves its collider.
+    struct BreakHit {Token token=0;std::uint32_t joint=0;int ordinal=0,clip=0,epoch=0;};
+    BreakHit breaks[Capacity]{};
+    int breakCount=0,breakDelay=-1,registeredWounds=0;
+    void armWound(Token,std::uint32_t) noexcept;
+    void deliverWounds() noexcept;
     struct Resistance {Token target=0;int stock=0,limit=1;};
     Resistance resistance[Capacity]{};
     int startup=0, replaceResistance=0, boostAge=0,boostLink=0,clashArmor=0;

@@ -35,7 +35,7 @@ if($LASTEXITCODE){throw 'Lifecycle test build failed'}
 & "$out\Lifecycle.exe" settings
 if($LASTEXITCODE){throw 'Settings check failed'}
 if(!$isolated){return}
-$sword=(& "$PSScriptRoot\read_sword.ps1" -Archive "$pkgs\KiwamiLS-0.9.6.zip" -Verify).ReleaseFile
+$sword=(& "$PSScriptRoot\read_sword.ps1" -Archive "$pkgs\KiwamiLS-0.9.7.zip" -Verify).ReleaseFile
 [IO.File]::Copy("$root\build\bin\KiwamiManager.exe","$out\KiwamiManager.exe",$false)
 & $compiler @flags /r:System.Xaml.dll @refs "/r:$out\KiwamiManager.exe" "/out:$out\SwordWindowTest.exe" "$root\qa\SwordWindowTest.cs"
 if($LASTEXITCODE){throw 'Window check build failed'}
@@ -45,7 +45,7 @@ $small=Join-Path $out 'quick\test-game'
 [IO.File]::Copy("$game\ToukidenKiwamiLauncher.exe","$small\ToukidenKiwamiLauncher.exe",$false)
 [IO.File]::WriteAllText("$small\controller.ini","fixture, preserve: mapping")
 [IO.File]::WriteAllText("$small\unrelated.txt","fixture, preserve: extra user content")
-& "$out\Lifecycle.exe" $small camera "$pkgs\KiwamiLock-1.0.2.zip" "$pkgs\$sword"
+& "$out\Lifecycle.exe" $small camera "$pkgs\KiwamiLock-1.0.3.zip" "$pkgs\$sword"
 if($LASTEXITCODE){throw 'Independent camera operation failed'}
 & "$out\Lifecycle.exe" $small sword "$pkgs\$sword"
 if($LASTEXITCODE){throw 'Independent sword operation failed'}

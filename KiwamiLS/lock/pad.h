@@ -86,44 +86,4 @@ struct Pad {
         if(combo)g.wButtons&=~WORD(0xf000);
     }
 };
-// LB recentring changes the camera basis, not the desired world tangent.
-// Carry world-space steering across a camera tap. Compare consecutive raw
-// vectors, never the cumulative angle since the tap. Otherwise a continuous
-// circle snaps to the new camera basis part way around the first quadrant.
-struct Walk {
-    bool active=false;
-    float basis=0,x=0,y=0,prior=0;
-    unsigned recenter=0;
-    bool follow=false;
-    void begin(const XINPUT_GAMEPAD& g,float camera,unsigned frame=0){
-        if(!Pad::moving(g)||!std::isfinite(camera))return;
-        if(!active){active=true;basis=camera;x=g.sThumbLX;y=g.sThumbLY;}
-        prior=camera;recenter=frame;follow=false;
-    }
-    void correct(XINPUT_GAMEPAD& g,float camera,unsigned frame=1){
-        if(!active)return;
-        const float u=g.sThumbLX,v=g.sThumbLY;
-        const float dot=u*x+v*y,cross=u*y-v*x;
-        if(!Pad::moving(g)||!std::isfinite(camera)||dot<=0||fabsf(cross)>dot*1.191754f||
-           (g.wButtons&(XINPUT_GAMEPAD_B|XINPUT_GAMEPAD_X|XINPUT_GAMEPAD_Y|XINPUT_GAMEPAD_START))||
-           g.bRightTrigger>30){active=false;return;}
-        // Retain the raw direction before converting g to the host basis.
-        // An A roll inherits this same tangent. A quick new sector,
-        // centring the stick or a fresh attack starts a new basis.
-        x=u;y=v;
-        // RB can be held for the temporary target throughout the turn.
-        // LT changes facing and the gait set. The held left-stick vector
-        // still belongs to the pre-tap world frame, even across LT edges.
-        // Allow analog wobble during the turn, not a deliberate new sector.
-        // Keep the heading through the camera's own turn, then allow
-        // ordinary right-stick changes again while the stick stays down.
-        if(frame-recenter>12||std::abs(int(g.sThumbRX))>9500)follow=true;
-        if(follow)basis=std::remainder(basis+camera-prior,6.2831853f);
-        prior=camera;
-        const float c=cosf(basis-camera),s=sinf(basis-camera);
-        const float a=c*u-s*v,b=s*u+c*v;
-        const float scale=32767.f/std::max(32767.f,std::max(fabsf(a),fabsf(b)));
-        g.sThumbLX=SHORT(std::lround(a*scale));g.sThumbLY=SHORT(std::lround(b*scale));
-    }
-};
 } // namespace ki_lock

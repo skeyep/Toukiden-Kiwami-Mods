@@ -1,6 +1,6 @@
-# 《讨鬼传 极》模组管理器 1.3.2
+# 《讨鬼传 极》模组管理器 1.3.3
 
-[下载完整版](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.3.2/KiwamiManager-1.3.2-Full.zip) · [仅管理器](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.3.2/KiwamiManager-1.3.2.zip) · [中英文说明](README.txt)
+[下载完整版](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.3.3/KiwamiManager-1.3.3-Full.zip) · [仅管理器](https://github.com/skeyep/Toukiden-Kiwami-Mods/releases/download/KiwamiManager-v1.3.3/KiwamiManager-1.3.3.zip) · [中英文说明](README.txt)
 
 完整解压到游戏目录外，双击 `KiwamiManager.exe`。适用 Windows x64、.NET Framework 4.8、Steam Build 791838。
 
@@ -8,12 +8,12 @@
 
 ## 安装和升级
 
-先退出游戏与启动器。在模组旁点「安装」。找不到游戏时，把游戏目录拖进窗口。完整版带有伤害跳字 1.0.4、简体中文 1.0.0、自由锁定 1.0.2、太刀 0.9.6。单独下载管理器时，可以拖入本合集发布的原始 ZIP。
+先退出游戏与启动器。在模组旁点「安装」。找不到游戏时，把游戏目录拖进窗口。完整版带有伤害跳字 1.0.4、简体中文 1.0.0、自由锁定 1.0.3、太刀 0.9.7。单独下载管理器时，可以拖入本合集发布的原始 ZIP。
 
 | 操作 | 入口 |
 | --- | --- |
 | 安装太刀和前置 | 「太刀 → 安装」会一起安装自由锁定 |
-| 从 0.9.0 至 0.9.5 升级太刀 | 「太刀 → 管理 → 更新」，保留设置与启停状态 |
+| 从 0.9.0 至 0.9.6 升级太刀 | 「太刀 → 管理 → 更新」，保留设置与启停状态 |
 | 启用或停用 | 点模组状态，或打开「管理」 |
 | 查看按键和时机 | 「太刀 → 管理 → 连携时机」打开离线出招表 |
 | 调整跳字或太刀 | 「管理 → 设置」，太刀设置下次启动生效 |
